@@ -1,0 +1,231 @@
+---
+pagetitle: "Analiza medicinske slike"
+description-meta: "Analiza medicinske slike — master studije, FTN Novi Sad, 2026–27."
+keywords-meta: "AMS, AMS2026/27, analiza medicinske slike, medical image analysis"
+
+# Početna ima svoj izgled (Bulma, SR/EN, tamna tema); ostale strane koriste _quarto.yml
+format:
+  html:
+    # Bulma šablon: hero (naziv, autori, afilijacija), meni i dugmad za temu/jezik
+    template: _layout/template.html
+    minimal: true
+    theme: none
+    html-math-method: mathjax
+    toc: false
+    include-in-header: []
+    include-before-body: []
+    include-after-body: []
+    lang: sr-Latn
+filters:
+  - _layout/ams.lua
+bulma: true
+
+course:
+  home: index.html
+  title:
+    sr: Analiza medicinske slike
+    en: Medical Image Analysis
+  subtitle:
+    sr:
+    en:
+  authors:
+    - name: Dr Vladimir Petrović
+      url: https://www.ktios.ftn.uns.ac.rs/profesori/vladimir-petrovic/
+    - name: Dr Nebojša Božanić
+      url: https://www.ktios.ftn.uns.ac.rs/asistenti/nebojsa-bozanic/
+  affiliation:
+    - sr: Katedra za telekomunikacije i obradu signala
+      en: Chair of Telecommunications and Signal Processing
+    - sr: Departman za Energetiku, Elektroniku i Telekomunikacije
+      en: Department of Power, Electronic and Communication Engineering
+    - sr: Fakultet Tehničkih Nauka, Univerzitet u Novom Sadu
+      en: Faculty of Technical Sciences, University of Novi Sad
+  buttons:
+    # - icon: fab fa-github
+    #   sr: Repozitorijum
+    #   en: Repository
+    #   href: https://github.com/nebojsa-bozanic/analiza-medicinske-slike
+    - icon: fas fa-flask
+      sr: Projektni zadaci 2026–27
+      en: Projects 2026–27
+      href: projekti/index.html
+  nav:
+    - {sr: Raspored, en: Schedule, href: raspored.html}
+    - sr: Moduli
+      en: Modules
+      menu:
+        - {sr: Pregled modula, en: Module overview, href: moduli/index.html}
+        - divider: true
+        - {sr: "M1 · Osnove medicinskog snimanja", en: "M1 · Fundamentals of medical imaging", href: moduli/m1-osnove-snimanja.html}
+        - {sr: "M2 · Zadaci i metode analize", en: "M2 · Analysis tasks and methods", href: moduli/m2-zadaci-i-metode.html}
+        - {sr: "M3 · Podaci i evaluacija", en: "M3 · Data and evaluation", href: moduli/m3-podaci-i-evaluacija.html}
+        - {sr: "M4 · Pouzdana analiza", en: "M4 · Trustworthy analysis", href: moduli/m4-pouzdana-analiza.html}
+        - {sr: "M5 · Transformeri i foundation modeli", en: "M5 · Transformers and foundation models", href: moduli/m5-transformeri-i-foundation.html}
+        - {sr: "M6 · Multimodalni i generativni modeli", en: "M6 · Multimodal and generative models", href: moduli/m6-multimodalni-i-generativni.html}
+    - {sr: Predavanja, en: Lectures, href: predavanja/index.html}
+    - {sr: Vežbe, en: Labs, href: vezbe/index.html}
+    - sr: Projekti
+      en: Projects
+      menu:
+        - {sr: Pregled tema, en: Topic overview, href: projekti/index.html}
+        - {sr: Pravila i ocenjivanje, en: Rules and grading, href: projekti/pravila.html}
+    - sr: Ostali predmeti
+      en: Other Courses
+      menu:
+        - {sr: Obrada Slike u Medicini, en: Medical Image Processing, href: "https://github.com/nebojsa-bozanic/BMI_OSuM"}
+---
+
+## [Opis predmeta]{.sr}[Course Description]{.en} {#opis .centered}
+
+::: sr
+Predmet uči kako se analizira medicinska slika i, pre svega, kako se proverava da li rezultat analize važi. Kod danas brzo pišu AI agenti. Zato se na ovom predmetu ne ocenjuje koliko koda napišete, nego da li razumete podatke, da li je evaluacija ispravna i da li umete da odbranite zaključak bez pomoći alata.
+:::
+
+::: en
+The course teaches how medical images are analysed and, above all, how to check whether the result of an analysis holds. AI agents now write code quickly. That is why this course does not grade how much code you write, but whether you understand the data, whether the evaluation is sound, and whether you can defend your conclusion without the help of tools.
+:::
+
+## [Šta ćete naučiti]{.sr}[What You Will Learn]{.en} {#ciljevi .full}
+
+::: sr
+- Kako nastaju medicinski snimci (CT, MR, rendgen, mamografija, fluoroskopija, ultrazvuk, endoskopija, histopatologija) i šta to znači za analizu.
+- Koje zadatke rešava analiza slike: klasifikacija, detekcija, segmentacija, registracija, restauracija.
+- Kako se gradi i deli skup podataka, i kako se meri učinak modela tako da broj zaista nešto znači.
+- Kako se koriste savremeni pretrenirani (foundation) modeli i šta poređenje sa njima sme da tvrdi.
+- Kako se proverava pouzdanost: neizvesnost, trijaža, kalibracija, prečice i pomak domena.
+:::
+
+::: en
+- How medical images are formed (CT, MR, X-ray, mammography, fluoroscopy, ultrasound, endoscopy, histopathology) and what that means for analysis.
+- Which tasks image analysis solves: classification, detection, segmentation, registration, restoration.
+- How a dataset is built and split, and how model performance is measured so that the number actually means something.
+- How modern pretrained (foundation) models are used and what a comparison with them is allowed to claim.
+- How reliability is checked: uncertainty, triage, calibration, shortcuts and domain shift.
+:::
+
+## [Kako je predmet organizovan]{.sr}[Course Organisation]{.en} {#organizacija .full}
+
+::: sr
+| Deo | Šta je | Gde |
+|---|---|---|
+| Šest modula | predavanja o domenu i metodologiji | [Moduli](moduli/index.qmd) |
+| Metodološki minimum | zajedničko predavanje pre prve kontrolne tačke projekta | [Predavanja](predavanja/index.qmd) |
+| Dve vežbe | audit evaluacije i audit pouzdanosti; uslov za izbor teme projekta | [Vežbe](vezbe/index.qmd) |
+| Projekat | 12 tema, rad u paru (tema 01 u trojkama), kontrolne tačke K0–K3 i odbrana | [Projekti](projekti/index.qmd) |
+:::
+
+::: en
+| Part | What it is | Where |
+|---|---|---|
+| Six modules | lectures on the domain and methodology | [Modules](moduli/index.qmd) |
+| Methodological minimum | a joint lecture before the first project checkpoint | [Lectures](predavanja/index.qmd) |
+| Two labs | evaluation audit and reliability audit; required before choosing a project topic | [Labs](vezbe/index.qmd) |
+| Project | 10 topics, work in pairs, checkpoints K0–K3 and a defense | [Projects](projekti/index.qmd) |
+:::
+
+## [Nastavni plan i program]{.sr}[Syllabus]{.en} {#plan}
+
+::: sr
+Plan po nedeljama semestra. Tok projekta i detalji su na strani [Raspored](raspored.qmd).
+:::
+
+::: en
+Plan by semester week. Project checkpoints and details are on the [Schedule](raspored.qmd) page.
+:::
+
+::: schedule
+:::
+
+## [Ocenjivanje]{.sr}[Grading]{.en} {#ocenjivanje .full}
+
+::: sr
+| Deo | Bodovi | Napomena |
+|---|---|---|
+| Test (M1–M3) | 20 | pismeni, pojedinačno, 5. nedelja |
+| Projekat | 80 | 100 bodova projekta preračunava se u 80 (vidi [Bodovanje projekta](projekti/pravila.qmd#bodovanje)) |
+| **Ukupno** | **100** | |
+
+<!-- Vežbe ne nose bodove, ali su obe uslov za izbor teme projekta. -->
+
+Za prolaz je potrebno najmanje 51 bod ukupno i najmanje polovina bodova iz pojedinačnog dela projekta (stavke 4, 5 i 7, tj. najmanje 18 od 35 bodova). Bodovi iz zajedničkog dela projekta ne mogu sami da donesu prolaznu ocenu.
+
+Ocena se računa iz ukupnog broja bodova $b$:
+
+$$\text{ocena}(b) = \max\left(5,\ \left\lceil \tfrac{b}{10} \right\rceil\right)$$
+:::
+
+::: en
+| Part | Points | Note |
+|---|---|---|
+| Test (M1–M3) | 20 | written, individual, week 5 |
+| Project | 80 | the project's 100 points are scaled to 80 (see [Project grading](projekti/pravila.qmd#bodovanje)) |
+| **Total** | **100** | |
+
+<!-- The labs carry no points, but both are required before choosing a project topic. -->
+
+To pass, you need at least 51 points in total and at least half of the points from the individual part of the project (items 4, 5 and 7, i.e. at least 18 of 35 points). Points from the joint part of the project cannot by themselves earn a passing grade.
+
+The grade is computed from the total number of points $b$:
+
+$$\text{grade}(b) = \max\left(5,\ \left\lceil \tfrac{b}{10} \right\rceil\right)$$
+:::
+
+## [AI alati]{.sr}[AI Tools]{.en} {#ai-alati .full}
+
+::: sr
+Korišćenje AI asistenata za pisanje koda je očekivano i dozvoljeno. Uz svaki projekat predaje se dnevnik verifikacije: zapis o tome šta ste proverili, kako, i šta se promenilo. Na odbrani deo zadataka radite bez agenta.
+:::
+
+::: en
+Using AI assistants to write code is expected and allowed. Every project is submitted with a verification log: a record of what you checked, how, and what changed as a result. At the defense, part of the tasks is done without an agent.
+:::
+
+## [Kontakt]{.sr}[Contact]{.en} {#kontakt}
+
+vladimir.petrovic@uns.ac.rs\
+bozanic@uns.ac.rs
+
+## [Vreme i lokacija nastave i vežbi]{.sr}[Course Time and Location]{.en} {#vreme}
+
+[Nastava i vežbe:]{.sr}[Lectures and exercises:]{.en} [Petkom, 17:15 - 21:00; Laboratorija 115L]{.sr}[Fridays, 17:15 - 21:00; Laboratory 115L]{.en}\
+[NTP (FTN [Ulaz]{.sr}[Entrance]{.en})](https://maps.app.goo.gl/kiQfg1S9PM545QH5A), [Prvi Sprat]{.sr}[First Floor]{.en}.
+
+## [Preduslovi]{.sr}[Prerequisites]{.en} {#preduslovi}
+
+::: sr
+Osnovno znanje iz mašinskog učenja i dubokog učenja.\
+Osnovne veštine programiranja u programskom jeziku Python.\
+Poznavanje medicinskih slika je korisno, ali nije neophodno.
+:::
+
+::: en
+Basic knowledge of machine learning and deep learning.\
+Basic programming skills in Python programming language.\
+Knowledge of medical imaging is useful, but not necessary.
+:::
+
+## [Literatura]{.sr}[Literature]{.en} {#literatura .wide}
+
+::: sr
+Kurs Stanford Univerziteta: Veštačka Inteligencija u Zdravstvu | [Artificial Intelligence in Healthcare - BIODS220 (CS271, BIOMEDIN220)](https://biods220.stanford.edu/index.html) koja u prvom delu kursa pokriva osnove veštačke inteligencije i medicinsku sliku.
+
+Uvod u Medicinsko Snimanje, [A. A. Bharath (2008). Introductory Medical Imaging. Synthesis Lectures on Biomedical Engineering](https://link.springer.com/book/10.1007/978-3-031-01631-8) koji pokriva inženjerske detalje medicinskog snimanja kao i modalitete medicinske slike.
+
+Kurs Aalto Univerziteta: Analiza Medicinske Slike | [Medical Image Analysis - NBE-E4010 (Koen Van Leemput)](https://leempko.github.io/mia/) koji kroz praktične vežbe u Python-u pokriva glađenje, registraciju, segmentaciju i neuralne mreže za medicinske slike.
+
+Kurs Vanderbilt Univerziteta: Duboko Učenje u Obradi Medicinske Slike | [Deep Learning in Medical Image Computing - CS-8395 (Yuankai Huo)](https://my.vanderbilt.edu/cs8395/) koji pokriva teoriju i praksu dubokog učenja primenjenog na medicinsku sliku.
+
+Biblioteka otvorenog koda za AI u medicinskoj slici, [MONAI - Medical Open Network for AI](https://github.com/Project-MONAI/MONAI) zasnovana na PyTorch-u, koja sadrži alate za učitavanje, transformacije, modele i metrike za duboko učenje na medicinskim slikama.
+:::
+
+::: en
+Stanford University Course: Artificial Intelligence in Healthcare | [Artificial Intelligence in Healthcare - BIODS220 (CS271, BIOMEDIN220)](https://biods220.stanford.edu/index.html) which in the first part of the course covers the basics of artificial intelligence and medical imaging.
+
+Introduction to Medical Imaging, [A. A. Bharath (2008). Introductory Medical Imaging. Synthesis Lectures on Biomedical Engineering](https://link.springer.com/book/10.1007/978-3-031-01631-8) which covers engineering details of medical imaging as well as medical imaging modalities.
+
+Aalto University Course: Medical Image Analysis | [Medical Image Analysis - NBE-E4010 (Koen Van Leemput)](https://leempko.github.io/mia/) which covers smoothing, registration, segmentation and neural networks for medical images through hands-on Python exercises.
+
+Vanderbilt University Course: Deep Learning in Medical Image Computing | [Deep Learning in Medical Image Computing - CS-8395 (Yuankai Huo)](https://my.vanderbilt.edu/cs8395/) which covers the theory and practice of deep learning applied to medical images.
+
+Open-source library for AI in medical imaging, [MONAI - Medical Open Network for AI](https://github.com/Project-MONAI/MONAI), based on PyTorch, which provides tools for loading, transforms, models and metrics for deep learning on medical images.
+:::

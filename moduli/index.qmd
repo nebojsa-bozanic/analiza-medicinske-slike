@@ -1,0 +1,36 @@
+---
+title: "[Moduli]{.sr}[Modules]{.en}"
+pagetitle: "Moduli · Modules"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Predmet ima šest modula. Prva tri daju domen i metodologiju koja je potrebna za svaki projekat, a druga tri savremene modele i proveru pouzdanosti. Osnove mašinskog učenja (backpropagation, optimizacija, trening mreža) ne ponavljaju se, jer se uče na drugim predmetima.
+
+| Modul | Fokus | Teme projekata koje ga najviše koriste |
+|---|---|---|
+| [M1 · Osnove medicinskog snimanja](m1-osnove-snimanja.qmd) | modaliteti, fizika nastanka slike, šum, DICOM, geometrija | 01, 03, 04, 05, 10 |
+| [M2 · Zadaci i metode analize](m2-zadaci-i-metode.qmd) | klasifikacija, detekcija, segmentacija, registracija, restauracija | sve |
+| [M3 · Podaci i evaluacija](m3-podaci-i-evaluacija.qmd) | skupovi, podela, metrike po zadatku, neizvesnost | sve |
+| [M4 · Pouzdana analiza](m4-pouzdana-analiza.qmd) | trijaža, kalibracija, prečice, pomak domena, intervenciona objašnjivost | sve |
+| [M5 · Transformeri i foundation modeli](m5-transformeri-i-foundation.qmd) | ViT, samonadgledano učenje, linear probe, medicinski enkoderi | 02, 06, 07 |
+| [M6 · Multimodalni i generativni modeli](m6-multimodalni-i-generativni.qmd) | slika–tekst modeli, zero-shot, difuzija, sintetički podaci | 07, 08, 03 |
+
+Zajednički metodološki sloj (podela, bootstrap, trijaža, intervencione provere) skupljen je u jedno predavanje pre prve kontrolne tačke projekta: [Metodološki minimum](../predavanja/metodoloski-minimum.qmd). Kako se koncepti iz projekata raspoređuju po modulima, pogledajte u [mapi koncepata](../projekti/index.qmd#mapa-koncepata).
+:::
+
+::: en
+The course has six modules. The first three cover the domain and the methodology every project needs; the other three cover modern models and reliability checks. Machine learning basics (backpropagation, optimisation, network training) are not repeated, as they are taught in other courses.
+
+| Module | Focus | Project topics that use it most |
+|---|---|---|
+| [M1 · Fundamentals of medical imaging](m1-osnove-snimanja.qmd) | modalities, physics of image formation, noise, DICOM, geometry | 01, 03, 04, 05, 10 |
+| [M2 · Analysis tasks and methods](m2-zadaci-i-metode.qmd) | classification, detection, segmentation, registration, restoration | all |
+| [M3 · Data and evaluation](m3-podaci-i-evaluacija.qmd) | datasets, splitting, task-specific metrics, uncertainty | all |
+| [M4 · Trustworthy analysis](m4-pouzdana-analiza.qmd) | triage, calibration, shortcuts, domain shift, interventional explainability | all |
+| [M5 · Transformers and foundation models](m5-transformeri-i-foundation.qmd) | ViT, self-supervised learning, linear probe, medical encoders | 02, 06, 07 |
+| [M5 · Multimodal and generative models](m6-multimodalni-i-generativni.qmd) | image–text models, zero-shot, diffusion, synthetic data | 07, 08, 03 |
+
+The shared methodological layer (splitting, bootstrap, triage, interventional checks) is collected in one lecture before the first project checkpoint: [Methodological minimum](../predavanja/metodoloski-minimum.qmd). To see how the concepts from the projects map onto the modules, see the [concept map](../projekti/index.qmd#mapa-koncepata).
+:::

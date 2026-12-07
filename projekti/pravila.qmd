@@ -1,0 +1,174 @@
+---
+title: "[Pravila i ocenjivanje projekata]{.sr}[Project rules and grading]{.en}"
+pagetitle: "Pravila i ocenjivanje projekata"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Pročitajte uvod i istraživačko pitanje teme koja vas zanima. Pri izboru razmotrite koju vrstu snimka želite da analizirate, kako ćete proveriti rezultat i koje podatke možete da preuzmete. Projekti se rade u paru (2 studenta). Korišćenje AI asistenata za pisanje koda je očekivano i dozvoljeno, pa se ocenjuje prvenstveno ono što agent ne može da uradi umesto vas: razumevanje fizike i biologije podataka, metodološki ispravna podela i evaluacija, provera pouzdanosti i objašnjivosti modela, kao i odbrana zaključaka bez pomoći alata.
+
+> **Pravilo pristupa i spremnosti podataka:** Za skupove sa oznakom „uz registraciju“ i težine zaštićenih modela (UNI/CONCH) podnesite zahtev odmah po izboru teme u prvoj nedelji (K0), jer odobrenje može trajati nekoliko dana. Ukoliko odobrenje ne stigne u roku od 7 dana od izbora teme, tim na K0 prelazi na unapred pripremljeni rezervni skup ili bira drugu temu sa spiska.
+:::
+
+::: en
+Read the introduction and the research question of the topic you are interested in. When choosing, consider which type of image you want to analyse, how you will check the result and which data you can download. Projects are done in pairs (2 students). Using AI assistants to write code is expected and allowed, so grading focuses primarily on what an agent cannot do for you: understanding the physics and biology of the data, a methodologically sound split and evaluation, checking the reliability and explainability of the model, and defending your conclusions without the help of tools.
+
+> **Data access and readiness rule:** For datasets marked "registration required" and for gated model weights (UNI/CONCH), submit your request immediately after choosing a topic, in the first week (K0), because approval can take several days. If approval does not arrive within 7 days of choosing the topic, at K0 the team switches to a pre-prepared backup dataset or chooses another topic from the list.
+:::
+
+## [Organizacija rada]{.sr}[Organisation of work]{.en} {#organizacija}
+
+::: sr
+**Rad u paru:** Oba člana zajedno pripremaju podatke, osnovni model i primarnu evaluaciju (*Osnovni eksperiment*). Svaka tema zatim ima dva obavezna eksperimentalna bloka sa imenovanim vlasnikom: **B1** vodi Član 1, a **B2** vodi Član 2. Oba člana moraju da razumeju i na odbrani obrazlože oba dela.
+
+**Ujednačavanje obima po težini teme:** Na temama **03** i **10** tim za stavku 5 sprovodi obaveznu dodatnu analizu navedenu u opisu teme. Kod zahtevnijih tema (**02**, **05** i **09**) tim koristi zvanični početni kod izazova i unapred pripremljenu skriptu za učitavanje, a obim dodatne analize može biti uži uz dogovor sa mentorom na K1.
+:::
+
+::: en
+**Working in pairs:** Both members jointly prepare the data, the baseline model and the primary evaluation (*Baseline experiment*). Each topic then has two mandatory experimental blocks with a named owner: **B1** is led by Member 1 and **B2** by Member 2. Both members must understand and be able to explain both parts at the defense.
+
+**Balancing workload by topic difficulty:** For topics **03** and **10**, the team carries out the mandatory additional analysis listed in the topic description for item 5. For the more demanding topics (**02**, **05** and **09**), the team uses the official challenge starter code and a pre-prepared loading script, and the scope of the additional analysis may be narrower by agreement with the mentor at K1.
+:::
+
+## [Tok projekta]{.sr}[Checkpoints]{.en} {#kontrolne-tacke}
+
+::: sr
+Rokovi se računaju od izbora teme.
+
+| Presek stanja| Šta tim pokazuje | Posledica / korekcija |
+| ----- | ----- | ----- |
+| **K0 – Provera spremnosti** | Izvor, verzija i status pristupa; učitavanje i prikaz 3 primera sa referencom. Ako odobrenje traje, prilaže se potvrda zahteva i dogovara probni skup. | Obavezna promena teme ako podaci nisu dostupni ni do dogovorenog roka |
+| **K1 – Podaci i baseline** | Sačuvan spisak podele po nezavisnoj jedinici, raspodela klasa/cilja, početna metoda, ručni obračun jedne metrike, procena vremena obrade i potvrda podele uloga (B1/B2). | Dogovor primarne metrike i definicije velike greške; korekcija podele pre nastavka |
+| **K2 – Glavni model** | Glavni rezultat na validaciji, prve tri dokumentovane provere u dnevniku i precizan plan za B1/B2. | Obavezna korekcija početne metode ili podele pre daljih poređenja |
+| **K3 – Pre predaje** | Završen razvoj na validaciji; sačuvan kod, težine, pragovi, spisak poređenja, metrike, unapred definisane podgrupe i nacrt slajdova. | Spremnost za jedinstveno otvaranje test skupa |
+
+: {tbl-colwidths="[18,12,45,25]"}
+:::
+
+::: en
+Deadlines are counted from topic selection.
+
+| Checkpoint | What the team shows | Consequence / correction |
+| ----- | ----- | ----- |
+| **K0 – Readiness check** | Source, version and access status; loading and displaying 3 examples with their reference. If approval is pending, the request confirmation is attached and a trial dataset is agreed. | Mandatory change of topic if the data is not available even by the agreed deadline |
+| **K1 – Data and baseline** | Saved split list by independent unit, class/target distribution, baseline method, one metric computed by hand, estimate of processing time and confirmation of the division of roles (B1/B2). | Agreement on the primary metric and the definition of a large error; correction of the split before continuing |
+| **K2 – Main model** | Main result on validation, the first three documented checks in the log and a precise plan for B1/B2. | Mandatory correction of the baseline method or split before further comparisons |
+| **K3 – Before submission** | Development finished on validation; saved code, weights, thresholds, list of comparisons, metrics, predefined subgroups and draft slides. | Ready for the single opening of the test set |
+
+: {tbl-colwidths="[18,12,45,25]"}
+:::
+
+## [Završni test]{.sr}[Final test]{.en} {#zavrsni-test}
+
+::: sr
+**Pravilo završnog testa (posle K3):** Pokrenite **jedan** završni krug evaluacije za sve unapred dogovorene konfiguracije na izdvojenom testu. Zabeležite datum i verziju koda. Svaku naknadnu ispravku dokumentujte uz razlog i prethodni rezultat, a dodatna poređenja nastala nakon uvida u test eksplicitno označite kao *istraživačka*.
+:::
+
+::: en
+**Final test rule (after K3):** Run **one** final round of evaluation for all pre-agreed configurations on the held-out test set. Record the date and the code version. Document every later correction with the reason and the previous result, and explicitly mark any additional comparisons made after seeing the test results as *exploratory*.
+:::
+
+## [Evaluacija, objašnjivost i dnevnik verifikacije]{.sr}[Evaluation, explainability and the verification log]{.en} {#evaluacija}
+
+::: sr
+- **Podela i poređenje:** Grupišite isključivo po nezavisnoj jedinici: pacijentu, proceduri, akviziciji ili preparatu. Sve izvedene slike i isečke držite uz njihov izvor. Parametre normalizacije učite na treningu, a konfiguraciju i pragove birajte na validaciji. Namerno curenje u temi 06 ograničeno je na jasno označenu eksperimentalnu kontrolu.
+- **Neizvesnost:** Navedite tačan broj nezavisnih jedinica i slika. Za glavnu metriku procenite **95% interval poverenja** ponovnim uzorkovanjem (*bootstrap*) nezavisnih jedinica. Kod uparenog poređenja uzorkujte iste jedinice za obe metode. Ako je nezavisnih akvizicija premalo (< 5), prikažite pojedinačne rezultate i objasnite ograničenje.
+- **Pouzdanost, objašnjivost i trijaža:** Prikažite konkretan slučaj, intervencionu ili strukturnu proveru pretpostavke o ponašanju modela (na čemu model zasniva odluku) i jasnu granicu onoga što podaci dozvoljavaju da tvrdite. Za kvantitativnu trijažu koristite isključivo signal dostupan pri primeni, sa pragom podešenim na validaciji. Na testu prijavite uhvaćene velike greške među svim velikim greškama i nepotrebna upozorenja među ispravnim slučajevima, sa brojiocem i imeniocem.
+- **AI alati i dnevnik (2–3 strane, 10 bodova):** AI asistenti su dozvoljeni. Zabeležite najmanje **pet važnih provera**, od kojih se bar **tri** moraju odnositi na mesta visokog rizika (podela podataka, jedinica na kojoj se računa metrika, normalizacija, koordinatni sistem i izbor praga/konfiguracije). Za svaku proveru navedite: (1) tvrdnju ili pretpostavku, (2) razlog za proveru, (3) test i rezultat uz vezu ka kodu, i (4) ispravku i uticaj na rezultat (vrednuje se i uspešna provera ispravnog koda).
+:::
+
+::: en
+- **Splitting and comparison:** Group strictly by independent unit: patient, procedure, acquisition or slide. Keep all derived images and patches with their source. Learn normalisation parameters on the training set, and choose configurations and thresholds on validation. The deliberate leakage in topic 06 is limited to a clearly labelled experimental control.
+- **Uncertainty:** State the exact number of independent units and images. For the main metric, estimate a **95% confidence interval** by resampling (*bootstrap*) independent units. In a paired comparison, resample the same units for both methods. If there are too few independent acquisitions (< 5), show individual results and explain the limitation.
+- **Reliability, explainability and triage:** Show a concrete case, an interventional or structural check of an assumption about the model's behaviour (what the model bases its decision on) and a clear boundary of what the data allow you to claim. For quantitative triage, use only a signal available at deployment, with a threshold tuned on validation. On the test set, report the large errors caught among all large errors and the unnecessary alerts among correct cases, with numerator and denominator.
+- **AI tools and the log (2–3 pages, 10 points):** AI assistants are allowed. Record at least **five important checks**, of which at least **three** must concern high-risk points (data split, the unit on which the metric is computed, normalisation, coordinate system, and the choice of threshold/configuration). For each check, state: (1) the claim or assumption, (2) the reason for checking, (3) the test and result with a link to the code, and (4) the correction and its effect on the result (a successful check of correct code also counts).
+:::
+
+## [Šta se predaje]{.sr}[What to submit]{.en} {#predaja}
+
+::: sr
+**Predaje se:** repozitorijum sa uputstvom za pokretanje, sačuvan spisak podele podataka, popunjena *Kontrolna lista ispravnosti evaluacije* (tabela ispod), dnevnik verifikacije i prezentacija do **10 slajdova** (sa posebnim slajdovima za objašnjivost/pouzdanost, trijažu i granice zaključka).
+:::
+
+::: en
+**Submit:** a repository with instructions for running it, the saved data split list, the completed *Evaluation correctness checklist* (table below), the verification log and a presentation of up to **10 slides** (with dedicated slides on explainability/reliability, triage and the limits of the conclusion).
+:::
+
+### [Kontrolna lista ispravnosti evaluacije]{.sr}[Evaluation correctness checklist]{.en} {#kontrolna-lista}
+
+::: sr
+| Kontrolna tačka evaluacije | Šta tim obavezno potvrđuje i dokumentuje pre odbrane |
+| ----- | ----- |
+| **1. Jedinica podele** | Naveden tačan nivo grupisanja (pacijent / procedura / akvizicija / preparat) i dokaz da je u glavnoj evaluaciji presek ID-jeva između treninga, validacije i testa jednak nuli (kod namerno kontaminirane kontrole u temi 06 potvrđuje se tačno planirano preklapanje). |
+| **2. Transformacije i pragovi** | Potvrda da su normalizacija, izbor hiperparametara i prag trijaže određeni isključivo na treningu i validaciji, pre otvaranja testa. |
+| **3. Nivo agregacije metrike** | Jasno navedena jedinica na kojoj se računa glavna metrika (cela slika, 3D volumen ili pacijent) i pravilo za prazne maske ili neuparene detekcije. |
+| **4. Neizvesnost i datum testa** | Priložen 95% *bootstrap* interval poverenja po nezavisnim jedinicama (odnosno pojedinačni rezultati uz obrazloženje ograničenja ako je nezavisnih akvizicija manje od pet), uz zabeležen tačan datum i verziju koda pri jedinstvenom pokretanju testa. |
+:::
+
+::: en
+| Evaluation checkpoint | What the team must confirm and document before the defense |
+| ----- | ----- |
+| **1. Unit of splitting** | The exact level of grouping is stated (patient / procedure / acquisition / slide), with proof that in the main evaluation the intersection of IDs between training, validation and test is zero (for the deliberately contaminated control in topic 06, the exact planned overlap is confirmed). |
+| **2. Transforms and thresholds** | Confirmation that normalisation, hyperparameter selection and the triage threshold were determined only on training and validation, before opening the test set. |
+| **3. Metric aggregation level** | A clearly stated unit on which the main metric is computed (whole image, 3D volume or patient) and the rule for empty masks or unmatched detections. |
+| **4. Uncertainty and test date** | An attached 95% *bootstrap* confidence interval over independent units (or individual results with an explanation of the limitation if there are fewer than five independent acquisitions), with the exact date and code version recorded for the single test run. |
+:::
+
+## [Odbrana]{.sr}[Defense]{.en} {#odbrana}
+
+::: sr
+**Odbrana i vremenska satnica (25 min za par, 30 min za tročlani tim):** Odbrana se odvija po strogoj satnici kako bi svi timovi imali jednake uslove:
+
+- **0–10 min (Izlaganje):** Sažeta prezentacija problema, metodologije, ključnih rezultata, trijaže i granica zaključka (oba/sva tri člana učestvuju).
+- **10–15 min (Živa inferencija i ručni obračun):** Pokretanje modela na novom primeru koji donosi ispitivač i ručni obračun jedne metrike na malom primeru (na papiru ili tabli).
+- **15–20 min (Živa izmena bez AI agenta):** Ispitivač zadaje jednu izmenu (npr. prag, nivo šuma, maskiranje dela slike ili podskup); student prvo bez alata predviđa efekat, zatim pokreće kod i objašnjava razliku.
+- **20–25 / 30 min (Unakrsna pitanja):** Ispitivač bira člana koji odgovara; svaki član mora da obrazloži i eksperimentalni blok (B1/B2) koji je vodio drugi član tima.
+:::
+
+::: en
+**Defense and timetable (25 min for a pair, 30 min for a team of three):** The defense follows a strict timetable so that all teams have equal conditions:
+
+- **0–10 min (Presentation):** A concise presentation of the problem, methodology, key results, triage and the limits of the conclusion (both/all three members take part).
+- **10–15 min (Live inference and manual calculation):** Running the model on a new example brought by the examiner, and computing one metric by hand on a small example (on paper or the board).
+- **15–20 min (Live change without an AI agent):** The examiner asks for one change (e.g. threshold, noise level, masking part of the image, or a subset); the student first predicts the effect without tools, then runs the code and explains the difference.
+- **20–25 / 30 min (Cross-questions):** The examiner chooses which member answers; each member must also explain the experimental block (B1/B2) led by the other team member.
+:::
+
+## [Bodovanje]{.sr}[Grading]{.en} {#bodovanje}
+
+::: sr
+| Stavka ocenjivanja | Bodovi | Način ocenjivanja |
+| ----- | ----- | ----- |
+| **1. Podaci i razumevanje problema** | 15 | zajednički |
+| **2. Funkcionalno rešenje** | 15 | zajednički |
+| **3. Ispravnost evaluacije** | 25 | zajednički |
+| **4. Sopstveni eksperimentalni blok (B1/B2): dizajn, analiza i ograničenja** | 20 | pojedinačno |
+| **5. Dodatna eksperimentalna analiza** | 5 | pojedinačno |
+| **6. Dnevnik verifikacije** | 10 | zajednički |
+| **7. Odbrana** | 10 | pojedinačno |
+| **Ukupno** | **100** |  |
+:::
+
+::: en
+| Grading item | Points | Assessment |
+| ----- | ----- | ----- |
+| **1. Data and understanding of the problem** | 15 | joint |
+| **2. Working solution** | 15 | joint |
+| **3. Correctness of the evaluation** | 25 | joint |
+| **4. Own experimental block (B1/B2): design, analysis and limitations** | 20 | individual |
+| **5. Additional experimental analysis** | 5 | individual |
+| **6. Verification log** | 10 | joint |
+| **7. Defense** | 10 | individual |
+| **Total** | **100** |  |
+:::
+
+### [Šta je dovoljno za svih 100 bodova]{.sr}[What is enough for full marks]{.en} {#maksimum}
+
+::: sr
+**Šta je dovoljno za svih 100 bodova:** Za maksimalan broj bodova (100/100) **nije potrebno** raditi dodatno izborno proširenje ukoliko tim u potpunosti i metodološki ispravno realizuje sve obavezne stavke iz svog zadatka (*Zajednički eksperiment* + *B1* + *B2*, uz *Dnevnik verifikacije* i *Odbranu*) i u okviru svog B bloka sprovede bar jedno jasno upareno poređenje sa intervalom poverenja (čime se ostvaruje svih 5 bodova u stavci 5). Jedini izuzetak su lakše teme (**03** i **10**), kod kojih je obavezna i dodatna uporedna analiza navedena u opisu teme. Tim može zajednički sprovesti poređenje za stavku 5, a svaki član na odbrani pojedinačno obrazlaže svoj doprinos i tumači rezultat. U ostalim temama *Izborno proširenje* služi kao zamena ukoliko B blok ne sadrži zasebno upareno poređenje, ili kao produbljenje teme za budući master rad. Skromne performanse modela uz besprekoran eksperimentalni dizajn dopuštaju maksimalan broj bodova, dok curenje u glavnoj evaluaciji, podešavanje praga na testu ili pogrešna jedinica analize ograničavaju bodove za evaluaciju (stavka 3) na najviše polovinu.
+:::
+
+::: en
+**What is enough for all 100 points:** For the maximum score (100/100) it is **not necessary** to do an additional optional extension, provided the team fully and methodologically correctly completes all mandatory items of its assignment (*Joint experiment* + *B1* + *B2* together with the *Verification log* and the *Defense*) and, within its B block, carries out at least one clear paired comparison with a confidence interval (which earns all 5 points for item 5). The only exception is the easier topics (**03** and **10**), where the additional comparative analysis listed in the topic description is also mandatory. The team may carry out the comparison for item 5 jointly, and each member explains their own contribution and interprets the result individually at the defense. In the other topics, the *Optional extension* serves as a substitute if the B block does not contain a separate paired comparison, or as a deeper dive into the topic for a future master's thesis. Modest model performance with an impeccable experimental design allows the maximum score, while leakage in the main evaluation, tuning the threshold on the test set or the wrong unit of analysis limit the points for evaluation (item 3) to at most half.
+:::

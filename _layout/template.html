@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="$description-meta$">
+  <meta name="keywords" content="$keywords-meta$">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$pagetitle$</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="_layout/styles.css">
+  <script>
+    // Tema i jezik se postavljaju pre iscrtavanja da ne bi treptalo
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+    document.documentElement.setAttribute('data-lang', localStorage.getItem('language') || 'sr');
+  </script>
+$if(math)$
+  $math$
+$endif$
+$for(header-includes)$
+  $header-includes$
+$endfor$
+</head>
+<body>
+
+<!-- Theme Toggle Button -->
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
+  <i class="fas fa-moon"></i>
+  <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+
+<!-- Language Toggle Button -->
+<button class="language-toggle" onclick="toggleLanguage()" aria-label="Toggle language">
+  <span class="lang-text">EN</span>
+</button>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="$course.home$">
+        <span class="icon"><i class="fas fa-home"></i></span>
+      </a>
+$for(course.nav)$
+$if(it.menu)$
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link"><span class="sr">$it.sr$</span><span class="en">$it.en$</span></a>
+        <div class="navbar-dropdown">
+$for(it.menu)$
+$if(it.divider)$
+          <hr class="navbar-divider">
+$else$
+          <a class="navbar-item" href="$it.href$"><span class="sr">$it.sr$</span><span class="en">$it.en$</span></a>
+$endif$
+$endfor$
+        </div>
+      </div>
+$else$
+      <a class="navbar-item" href="$it.href$"><span class="sr">$it.sr$</span><span class="en">$it.en$</span></a>
+$endif$
+$endfor$
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">
+            <span class="sr">$course.title.sr$</span><span class="en">$course.title.en$</span>
+          </h1>
+$if(course.subtitle)$
+          <p class="subtitle is-4"><span class="sr">$course.subtitle.sr$</span><span class="en">$course.subtitle.en$</span></p>
+$endif$
+          <div class="is-size-5 publication-authors">
+$for(course.authors)$
+            <span class="author-block"><a href="$course.authors.url$">$course.authors.name$</a><sup></sup></span>$sep$,
+$endfor$
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup></sup>
+$for(course.affiliation)$
+              <span class="sr">$course.affiliation.sr$</span><span class="en">$course.affiliation.en$</span>$sep$<br>
+$endfor$
+            </span>
+          </div>
+          <div class="column has-text-centered">
+$for(course.buttons)$
+            <span class="link-block">
+              <a href="$it.href$" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="$it.icon$"></i></span>
+                <span><span class="sr">$it.sr$</span><span class="en">$it.en$</span></span>
+              </a>
+            </span>
+$endfor$
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+$body$
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <span class="sr">Dizajn početne strane prilagođen je iz šablona</span><span class="en">The home page design is adapted from the</span>
+          <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+          <span class="sr">(licenca</span><span class="en">template (licensed under</span>
+          <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+          <span class="sr">Sajt je napravljen u</span><span class="en">Built with</span> <a href="https://quarto.org">Quarto</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="_layout/site.js"></script>
+$for(include-after)$
+$include-after$
+$endfor$
+</body>
+</html>

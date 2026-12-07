@@ -1,0 +1,126 @@
+---
+title: "[AMS27-01 · Kalibracija SPR mape iz dvoenergetskog CT-a]{.sr}[AMS27-01 · Calibrating an SPR map from dual-energy CT]{.en}"
+pagetitle: "AMS27-01 · Kalibracija SPR mape iz dvoenergetskog CT-a"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** srednja · **Resursi:** CPU · **Podaci:** javno (Zenodo)
+
+Pri planiranju protonske terapije važno je proceniti koliko će protoni izgubiti energije duž putanje kroz različita tkiva. Dvoenergetski CT daje dva merenja istog materijala, a fantom omogućava da se procena uporedi sa poznatom ili izvedenom vrednošću. Promena doze snimanja otvara praktično pitanje koliko šum menja fizičku veličinu koju želimo da izmerimo.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** medium · **Resources:** CPU · **Data:** public (Zenodo)
+
+When planning proton therapy, it is important to estimate how much energy protons will lose along their path through different tissues. Dual-energy CT gives two measurements of the same material, and a phantom allows the estimate to be compared with a known or derived value. Changing the imaging dose raises the practical question of how much noise changes the physical quantity we want to measure.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko smanjenje doze menja procenu relativne zaustavne moći protona (SPR) po materijalu fantoma, da li nelinearni modeli donose stvarno poboljšanje u odnosu na fizičku kalibraciju i kako se greška prenosi na vodeno ekvivalentnu dužinu putanje (WEPL)?
+:::
+
+::: en
+How much does reducing the dose change the estimate of proton relative stopping power (SPR) per phantom material, do nonlinear models bring a real improvement over physical calibration, and how does the error propagate to the water-equivalent path length (WEPL)?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Dva poravnata CT snimka istog fantoma (niska i visoka energija) pri istoj dozi, na tri nivoa doze. Izlaz je SPR u odnosu na vodu, po vokselu i po umetku. Na K1 prijavite broj nezavisnih akvizicija po dozi, erodirane maske umetaka (sa tačnim radijusom erozije) i poreklo referentnog SPR-a.
+:::
+
+::: en
+Two registered CT scans of the same phantom (low and high energy) at the same dose, at three dose levels. The output is SPR relative to water, per voxel and per insert. At K1, report the number of independent acquisitions per dose, the eroded insert masks (with the exact erosion radius) and the origin of the reference SPR.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+1. Raspodela intenziteta na obe energije po materijalu i dozi.
+2. Podela po akvizicijama pre izdvajanja preseka; ako je akvizicija manje od pet, koristite *leave-one-acquisition-out*.
+3. Poređenje fizičke kalibracije (preko elektronske gustine $\rho_e$ i efektivnog atomskog broja $Z_{\text{eff}}$, ili stehiometrijske) i linearne regresije iz para intenziteta.
+4. MAE i srednja potpisana greška po materijalu i dozi, uz ručnu proveru znaka greške na jednom umetku.
+:::
+
+::: en
+1. Intensity distribution at both energies per material and dose.
+2. Split by acquisition before extracting slices; if there are fewer than five acquisitions, use *leave-one-acquisition-out*.
+3. Comparison of physical calibration (via electron density $\rho_e$ and effective atomic number $Z_{\text{eff}}$, or stoichiometric) and linear regression from the intensity pair.
+4. MAE and mean signed error per material and dose, with a manual check of the sign of the error on one insert.
+:::
+
+## [B1 · Modeli i generalizacija (Član 1)]{.sr}[B1 · Models and generalisation (Member 1)]{.en} {#b1}
+
+::: sr
+- Nelinearni model nad statistikama ROI-ja (npr. *gradient boosting*), upoređen sa fizičkom kalibracijom na istim akvizicijama. Prijavite razliku MAE sa uparenim 95% *bootstrap* intervalom poverenja po akvizicijama, posebno za svaku dozu: da li se prednost nelinearnog modela (ako postoji) održava i pri niskoj dozi?
+- Test generalizacije na izostavljeni materijal (*leave-one-material-out*): kolika je greška na materijalu koji model nije video, u poređenju sa fizičkom kalibracijom na istom materijalu?
+- Analiza važnosti karakteristika i provera da model ne pamti prostorni položaj umetka.
+:::
+
+::: en
+- A nonlinear model on ROI statistics (e.g. *gradient boosting*), compared with physical calibration on the same acquisitions. Report the MAE difference with a paired 95% *bootstrap* confidence interval over acquisitions, separately for each dose: does the advantage of the nonlinear model (if any) hold at low dose?
+- A generalisation test on a held-out material (*leave-one-material-out*): how large is the error on a material the model has not seen, compared with physical calibration on the same material?
+- Feature-importance analysis and a check that the model does not memorise the spatial position of the insert.
+:::
+
+## [B2 · Od šuma do greške dometa (Član 2)]{.sr}[B2 · From noise to range error (Member 2)]{.en} {#b2}
+
+::: sr
+- Krive rasipanja (SD) i pristrasnosti procene SPR-a kroz smanjenje doze, po materijalu i metodi; izdvajanje materijala sa stabilnom, ali sistematski pomerenom procenom.
+- Signal za ručnu proveru zasnovan na lokalnom šumu u ROI-ju, sa pragom izabranim na validaciji. Na testu prijavite uhvaćene velike greške među svim velikim greškama i nepotrebna upozorenja među ispravnim procenama, sa brojiocem i imeniocem.
+- **WEPL.** Na K1 tim fiksira putanje: najmanje pet pravih linija na centralnom preseku, svaka kroz centar jednog umetka, pod uglovima $0^\circ$, $45^\circ$ i $90^\circ$. Referentna mapa nastaje kada se svakom vokselu unutar erodirane maske umetka dodeli referentni SPR tog materijala, a ostatku fantoma referentni SPR osnovnog materijala. Referentni WEPL je integral te mape duž putanje, a procenjeni WEPL isti integral nad procenjenom mapom. Prijavite razliku u mm vode po putanji, metodi i dozi, uz upareno poređenje apsolutne greške WEPL-a između fizičke kalibracije i linearne regresije (95% *bootstrap* interval po akvizicijama), i obrazložite pod kojim pretpostavkama ova razlika služi kao procena greške dometa.
+:::
+
+::: en
+- Curves of the spread (SD) and bias of the SPR estimate as the dose is reduced, per material and method; identification of materials with a stable but systematically shifted estimate.
+- A signal for manual review based on local noise in the ROI, with a threshold chosen on validation. On test, report the large errors caught among all large errors and the unnecessary alerts among correct estimates, with numerator and denominator.
+- **WEPL.** At K1 the team fixes the paths: at least five straight lines on the central slice, each through the centre of one insert, at angles of $0^\circ$, $45^\circ$ and $90^\circ$. The reference map is created by assigning each voxel inside an insert's eroded mask the reference SPR of that material, and the rest of the phantom the reference SPR of the base material. The reference WEPL is the integral of that map along the path, and the estimated WEPL is the same integral over the estimated map. Report the difference in mm of water per path, method and dose, with a paired comparison of the absolute WEPL error between physical calibration and linear regression (95% *bootstrap* interval over acquisitions), and explain under which assumptions this difference serves as an estimate of range error.
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Uticaj radijusa erozije maski na procenu SPR-a i WEPL-a, ili poređenje dva skenera iz istog skupa (dvoenergetski i *photon-counting* CT) ako su protokoli uporedivi.
+:::
+
+::: en
+The effect of the mask erosion radius on the SPR and WEPL estimates, or a comparison of the two scanners in the same dataset (dual-energy and photon-counting CT) if the protocols are comparable.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Tabela materijal × doza × metoda (MAE, potpisana greška, broj akvizicija); fizička kalibracija kao baseline; test *leave-one-material-out*; signal trijaže; krive rasipanja i pristrasnosti kroz dozu; WEPL odstupanje po putanji i granice fizičkog zaključka.
+:::
+
+::: en
+A material × dose × method table (MAE, signed error, number of acquisitions); physical calibration as the baseline; the *leave-one-material-out* test; the triage signal; spread and bias curves across dose; WEPL deviation per path and the limits of the physical conclusion.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Umeci su na fiksnim pozicijama — nikada ne koristite prostorne koordinate kao ulaz.
+2. Granice umetaka trpe efekat parcijalnog volumena — erodirajte maske i prijavite za koliko piksela.
+3. Ako je referenca izračunata iz visokodoznog DECT-a, rezultat meri slaganje sa tom procenom, ne apsolutnu tačnost.
+:::
+
+::: en
+1. The inserts are at fixed positions — never use spatial coordinates as input.
+2. Insert boundaries suffer from the partial-volume effect — erode the masks and report by how many pixels.
+3. If the reference is computed from high-dose DECT, the result measures agreement with that estimate, not absolute accuracy.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+[Zenodo · DECT fantom skup na tri nivoa doze (5, 20 i 40 mGy)](https://doi.org/10.5281/zenodo.17119205). Na K0 u README dokumentaciji potvrdite dostupne nivoe doze i protokole skenera pre fiksiranja tabele eksperimenata.
+:::
+
+::: en
+[Zenodo · DECT phantom dataset at three dose levels (5, 20 and 40 mGy)](https://doi.org/10.5281/zenodo.17119205). At K0, confirm the available dose levels and scanner protocols in the README documentation before fixing the table of experiments.
+:::

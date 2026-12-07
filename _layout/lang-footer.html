@@ -1,0 +1,25 @@
+<script>
+  // Prekidači teme i jezika na podstranama. Izbor se čuva u localStorage
+  // pod istim ključevima kao na početnoj, pa važi na celom sajtu.
+  function setLang(lang) {
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.lang = lang === 'en' ? 'en' : 'sr-Latn';
+    localStorage.setItem('language', lang);
+    var b = document.querySelector('.language-toggle .lang-text');
+    if (b) b.textContent = lang === 'sr' ? 'EN' : 'SR';
+    var brand = document.querySelector('.navbar-title');
+    if (brand) brand.textContent = lang === 'sr' ? 'Analiza medicinske slike' : 'Medical Image Analysis';
+    var t = document.getElementById('toc-title');
+    if (t) t.textContent = lang === 'sr' ? 'Na ovoj strani' : 'On this page';
+  }
+  function toggleLanguage() {
+    setLang(document.documentElement.getAttribute('data-lang') === 'sr' ? 'en' : 'sr');
+  }
+  function toggleTheme() {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    if (window.quartoToggleColorScheme) window.quartoToggleColorScheme();
+  }
+  setLang(localStorage.getItem('language') || 'sr');
+</script>

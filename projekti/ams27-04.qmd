@@ -1,0 +1,100 @@
+---
+title: "[AMS27-04 · Registracija i vremensko filtriranje fluoroskopskih sekvenci]{.sr}[AMS27-04 · Registration and temporal filtering of fluoroscopy sequences]{.en}"
+pagetitle: "AMS27-04 · Registracija i vremensko filtriranje fluoroskopskih sekvenci"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** teža · **Resursi:** GPU poželjan · **Podaci:** nastavni materijal (fluoroskopske sekvence)
+
+Fluoroskopija prikazuje anatomiju i instrumente u pokretu. Susedni kadrovi daju više merenja iste strukture sve dok se njen položaj malo menja. Kada se instrument naglo pomeri, vremensko usrednjavanje može ostaviti njegov prethodni obris na novom kadru.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** harder · **Resources:** GPU preferred · **Data:** course material (fluoroscopy sequences)
+
+Fluoroscopy shows anatomy and instruments in motion. Adjacent frames give several measurements of the same structure as long as its position changes little. When an instrument moves suddenly, temporal averaging can leave its previous outline on the new frame.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Da li kompenzacija kretanja deformabilnom registracijom uklanja dvostruki trag pokretnog instrumenta pri vremenskom usrednjavanju i kada polju pomeraja ne treba verovati?
+:::
+
+::: en
+Does motion compensation by deformable registration remove the double trace of a moving instrument during temporal averaging, and when should the displacement field not be trusted?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Fluoroskopske sekvence sa mirnim tkivom i pokretnim instrumentima, uz ručno označene orijentire i sintetičke deformacije.
+:::
+
+::: en
+Fluoroscopy sequences with stationary tissue and moving instruments, with manually annotated landmarks and synthetic deformations.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+Podela po proceduri ili pacijentu; verifikacija znaka i redosleda koordinata vektora pomeraja na poznatoj translaciji; definisanje inicijalizacije prvih kadrova i resetovanja stanja između klipova.
+:::
+
+::: en
+Split by procedure or patient; verification of the sign and coordinate order of displacement vectors on a known translation; defining the initialisation of the first frames and resetting the state between clips.
+:::
+
+## [B1 · Registracija i pouzdanost polja (Član 1)]{.sr}[B1 · Registration and field reliability (Member 1)]{.en} {#b1}
+
+::: sr
+Poređenje nultog polja, globalne translacije i deformabilne registracije (optički tok, npr. Farnebäck, ili naučena mreža). Evaluacija: krajnja greška vektora (EPE) na sintetici i greška orijentira na stvarnim kadrovima, odvojeno. Pouzdanost: dvosmerna konzistentnost (*forward–backward*) i primer gde dvosmerno slaganje na homogenoj pozadini uliva lažno poverenje.
+:::
+
+::: en
+Comparison of a zero field, a global translation and deformable registration (optical flow, e.g. Farnebäck, or a learned network). Evaluation: end-point error (EPE) on synthetic data and landmark error on real frames, separately. Reliability: forward–backward consistency, and an example where forward–backward agreement on a homogeneous background inspires false confidence.
+:::
+
+## [B2 · Vremensko filtriranje i trijaža (Član 2)]{.sr}[B2 · Temporal filtering and triage (Member 2)]{.en} {#b2}
+
+::: sr
+Poređenje pojedinačnog kadra, običnog kauzalnog proseka i filtriranja sa kompenzacijom kretanja. Evaluacija: smanjenje šuma u mirnoj regiji, profil intenziteta kroz putanju instrumenta (trajanje traga u kadrovima) i latencija po kadru. Trijaža: isključivanje kompenzacije u regionima gde greška povratka prelazi prag sa validacije.
+:::
+
+::: en
+Comparison of a single frame, a plain causal average and motion-compensated filtering. Evaluation: noise reduction in a stationary region, an intensity profile across the instrument's path (duration of the trace in frames) and latency per frame. Triage: switching off compensation in regions where the round-trip error exceeds a threshold from validation.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Provera koordinata na translaciji; odvojena EPE i greška orijentira; poređenje traga instrumenta i šuma sa i bez kompenzacije; izmerena latencija po kadru.
+:::
+
+::: en
+The coordinate check on a translation; EPE and landmark error reported separately; comparison of the instrument trace and noise with and without compensation; measured latency per frame.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Mala fotometrijska greška na jednoličnom tkivu ne znači tačno polje pomeraja.
+2. Sintetičke glatke deformacije ne modeluju naglo pomeranje katetera ili žice.
+:::
+
+::: en
+1. A small photometric error on uniform tissue does not mean an accurate displacement field.
+2. Synthetic smooth deformations do not model the sudden movement of a catheter or wire.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+Nastavni materijal — fluoroskopske sekvence i orijentiri dobijaju se od mentora na K0.
+:::
+
+::: en
+Course material — fluoroscopy sequences and landmarks are provided by the mentor at K0.
+:::

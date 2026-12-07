@@ -1,0 +1,103 @@
+---
+title: "[M5 · Transformeri i foundation modeli]{.sr}[M4 · Transformers and foundation models]{.en}"
+pagetitle: "M5 · Transformeri i foundation modeli · Transformers and foundation models"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Savremena analiza sve češće ne počinje od nule, nego od velikog pretreniranog enkodera. Modul ne uči kako se arhitekture prave, nego kako se koriste i šta poređenje sa njima sme da tvrdi.
+:::
+
+::: en
+Modern analysis increasingly starts not from scratch but from a large pretrained encoder. The module does not teach how these architectures are built, but how they are used and what a comparison with them is allowed to claim.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- objasni osnovnu ideju vizuelnog transformera (isečci kao tokeni, pažnja) i po čemu se razlikuje od CNN-a;
+- objasni samonadgledano pretreniranje i zašto daje upotrebljive reprezentacije bez oznaka;
+- napravi linear probe nad zamrznutim enkoderom i pravilno pripremi ulaz (veličina, normalizacija, kanali);
+- izabere odgovarajući medicinski enkoder i proveri uslove pristupa i licencu;
+- protumači razliku između modela od nule i zamrznutog enkodera, bez preteranih zaključaka.
+:::
+
+::: en
+After the module, the student is able to:
+
+- explain the basic idea of the vision transformer (patches as tokens, attention) and how it differs from a CNN;
+- explain self-supervised pretraining and why it yields useful representations without labels;
+- build a linear probe on a frozen encoder and prepare the input correctly (size, normalisation, channels);
+- choose a suitable medical encoder and check its access conditions and licence;
+- interpret the difference between a model trained from scratch and a frozen encoder without over-claiming.
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Od CNN-a do ViT-a: tokeni, pažnja, pozicijsko kodiranje.
+2. Samonadgledano učenje: kontrastivno učenje, maskirano modelovanje, DINO/DINOv2.
+3. Transfer učenje: fino podešavanje, zamrznut enkoder, linear probe, lagani dekoder za segmentaciju.
+4. Medicinski enkoderi: UNI i CONCH (histopatologija), RAD-DINO (rendgen grudnog koša), MedSAM (segmentacija uz prompt).
+5. Šta poređenje sme da tvrdi: kapacitet, broj parametara koji se uče, curenje kroz pretreniranje, pomak domena.
+:::
+
+::: en
+1. From CNN to ViT: tokens, attention, positional encoding.
+2. Self-supervised learning: contrastive learning, masked modelling, DINO/DINOv2.
+3. Transfer learning: fine-tuning, frozen encoder, linear probe, a lightweight decoder for segmentation.
+4. Medical encoders: UNI and CONCH (histopathology), RAD-DINO (chest X-ray), MedSAM (promptable segmentation).
+5. What a comparison may claim: capacity, number of trainable parameters, leakage through pretraining, domain shift.
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+::: {.dopuna}
+**Za dopunu:** slajdovi modula (Dodati 5 „Noviji modeli vizije: Transformeri“ nema linkovan materijal). 
+<!-- Predlog: jedan kratki notebook sa linear probe-om nad DINOv2 na malom javnom skupu. -->
+:::
+:::
+
+::: en
+<!-- ::: {.dopuna}
+**To be completed:** slides for the module (the old lecture 5, "Newer vision models: Transformers", has no linked material). Suggestion: one short notebook with a linear probe on DINOv2 on a small public dataset.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+| Tema projekta | Šta iz ovog modula koristi |
+|---|---|
+| 02 · Histopatologija | UNI ili CONCH sa lakim dekoderom |
+| 06 · Tumor mozga | zamrznut enkoder pod curenjem podataka |
+| 07 · Endoskopija | DINOv2 linear probe, prenos u drugu bazu |
+| 11 · Pneumotoraks | RAD-DINO linear probe |
+:::
+
+::: en
+| Project topic | What it uses from this module |
+|---|---|
+| 02 · Histopathology | UNI or CONCH with a lightweight decoder |
+| 06 · Brain tumour | frozen encoder under data leakage |
+| 07 · Endoscopy | DINOv2 linear probe, transfer to another dataset |
+| 11 · Pneumothorax | RAD-DINO linear probe |
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Zamrznuti enkoder sa linearnom glavom dobije manje od curenja podataka nego mali CNN. Da li to znači da bolje uopštava? Šta još treba proveriti?
+2. Pristup UNI težinama traži odobrenje. Kada se prijavljujete, i šta radite ako odobrenje ne stigne do K1?
+3. Zašto ulaz u enkoder pretreniran na prirodnim slikama treba normalizovati njegovim, a ne vašim statistikama?
+:::
+
+::: en
+1. A frozen encoder with a linear head gains less from data leakage than a small CNN. Does that mean it generalises better? What else needs to be checked?
+2. Access to the UNI weights requires approval. When do you apply, and what do you do if approval has not arrived by K1?
+3. Why should the input to an encoder pretrained on natural images be normalised with its statistics rather than yours?
+::: -->

@@ -1,0 +1,79 @@
+---
+title: "[Vežbe]{.sr}[Labs]{.en}"
+pagetitle: "Vežbe · Labs"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Dve vežbe uče isto što se traži na projektu: da proverite izlaz agenta i razumete rezultat, umesto da ga samo prepišete. Obe se rade na stvarnim medicinskim slikama. **Uspešno urađene obe vežbe uslov su za izbor teme projekta.**
+:::
+
+::: en
+The two labs teach the same thing the project asks for: to check the agent's output and understand the result instead of just copying it. Both are done on real medical images. **Successfully completing both labs is required before choosing a project topic.**
+:::
+
+## [Vežba 1 · Audit evaluacije]{.sr}[Lab 1 · Evaluation audit]{.en} {#vezba-1}
+
+::: sr
+Dobijate gotov model, spisak podele i rezultate. Zadatak je da nađete šta u evaluaciji ne valja.
+
+| Zadatak | Šta učite | Koristi se u projektima |
+|---|---|---|
+| 1. Iz spiskova `patient_id` za trening i test nađite curenje podataka i procenite koliko je rezultat precenjen. | podela po nezavisnoj jedinici | sve teme |
+| 2. Model ima visok Dice, ali propušta male lezije. Pronađite ih crtanjem primera i Dice-a po veličini lezije. | jedinica metrike, šta prosek sakriva | 02, 05, 09 |
+
+**Notebook:** [Otvori u Google Colab-u](https://colab.research.google.com/github/nebojsa-bozanic/analiza-medicinske-slike/blob/main/vezbe/Vezba_evaluacija.ipynb) · [preuzmi .ipynb](https://github.com/nebojsa-bozanic/analiza-medicinske-slike/raw/main/vezbe/Vezba_evaluacija.ipynb)
+:::
+
+::: en
+You are given a trained model, a split list and results. The task is to find what is wrong with the evaluation.
+
+| Task | What you learn | Used in projects |
+|---|---|---|
+| 1. From the training and test `patient_id` lists, find the data leakage and estimate how much the result is overestimated. | splitting by independent unit | all topics |
+| 2. The model has a high Dice but misses small lesions. Find them by plotting examples and Dice by lesion size. | the unit of a metric, what an average hides | 02, 05, 09 |
+
+**Notebook:** [Open in Google Colab](https://colab.research.google.com/github/nebojsa-bozanic/analiza-medicinske-slike/blob/main/vezbe/Vezba_evaluacija.ipynb) · [download .ipynb](https://github.com/nebojsa-bozanic/analiza-medicinske-slike/raw/main/vezbe/Vezba_evaluacija.ipynb)
+:::
+
+## [Vežba 2 · Audit pouzdanosti]{.sr}[Lab 2 · Reliability audit]{.en} {#vezba-2}
+
+::: sr
+Isti model ispitujete sa strane pouzdanosti: kada mu verovati, na čemu zasniva odluku i kako se ponaša van uslova u kojima je treniran.
+
+| Zadatak | Šta učite | Koristi se u projektima |
+|---|---|---|
+| 1. Izračunajte 95% interval poverenja za Dice bootstrapom po pacijentima, pa ponovite uzorkujući preseke. Uporedite širine intervala i objasnite razliku. | neizvesnost procene, jedinica uzorkovanja | sve teme |
+| 2. Na validaciji izaberite prag entropije za slanje na ručnu proveru. Na testu prijavite uhvaćene velike greške među svim velikim greškama i nepotrebna upozorenja među ispravnim slučajevima, sa brojiocem i imeniocem. | trijaža | sve teme |
+| 3. Nacrtajte dijagram pouzdanosti i izračunajte ECE, uz broj primera po grupi. | kalibracija | 07 |
+| 4. Zaklonite leziju, pa kontrolnu oblast iste veličine van lezije. Uporedite promenu skora i objasnite šta test dozvoljava da zaključite. | intervenciona objašnjivost | 06, 07 |
+| 5. Primenite malu kontrolisanu promenu intenziteta i izmerite koliko se predikcije menjaju. | robusnost | 03 |
+
+<!-- ::: {.dopuna}
+**Za dopunu:** linkovi ka notebook-ima (Colab ili `vezbe/*.ipynb` u ovom repou). Zadaci 1 i 2 u vežbi 2 su nove dopune; ako ih nema u postojećim notebook-ima, treba ih dodati, jer se bootstrap i trijaža traže u svih 10 tema projekta.
+::: -->
+:::
+
+::: en
+You examine the same model from the reliability side: when to trust it, what it bases its decision on, and how it behaves outside the conditions it was trained in.
+
+| Task | What you learn | Used in projects |
+|---|---|---|
+| 1. Compute a 95% confidence interval for Dice by bootstrapping over patients, then repeat by resampling slices. Compare the interval widths and explain the difference. | estimation uncertainty, the unit of resampling | all topics |
+| 2. On validation, choose an entropy threshold for sending cases to manual review. On test, report the large errors caught among all large errors and the unnecessary alerts among correct cases, with numerator and denominator. | triage | all topics |
+| 3. Draw a reliability diagram and compute ECE, with the number of examples per bin. | calibration | 07 |
+| 4. Occlude the lesion, then a control region of the same size outside the lesion. Compare the change in score and explain what the test allows you to conclude. | interventional explainability | 06, 07 |
+| 5. Apply a small controlled intensity change and measure how much the predictions change. | robustness | 03 |
+
+:::
+
+<!-- ## [Kako se predaje]{.sr}[How to submit]{.en} {#predaja}
+
+::: sr
+Notebook sa izvršenim ćelijama i kratkim odgovorima na pitanja (2–5 rečenica po zadatku). Odgovori se pišu sami, bez agenta; agent sme da piše kod.
+:::
+
+::: en
+A notebook with executed cells and short answers to the questions (2–5 sentences per task). Answers are written by you, without an agent; the agent may write the code.
+::: -->

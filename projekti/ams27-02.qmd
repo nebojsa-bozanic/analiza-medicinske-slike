@@ -1,0 +1,114 @@
+---
+title: "[AMS27-02 · Segmentacija tumora na histopatološkim slikama]{.sr}[AMS27-02 · Tumour segmentation in histopathology images]{.en}"
+pagetitle: "AMS27-02 · Segmentacija tumora na histopatološkim slikama"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** teža · **Resursi:** GPU · **Podaci:** javno, uz registraciju (DigestPath2019)
+
+Na digitalnom histopatološkom preparatu mala tumorska regija može zauzimati tek delić slike. Podelom na isečke čuvaju se sitni detalji uz razumnu potrošnju memorije, ali ista žlezda može biti potpuno vidljiva u sredini jednog isečka i presečena na ivici drugog. Tek rekonstrukcija maske celog preparata pokazuje koliko takve lokalne odluke utiču na konačnu konturu.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** harder · **Resources:** GPU · **Data:** public, registration required (DigestPath2019)
+
+On a digital histopathology slide, a small tumour region may occupy only a tiny fraction of the image. Splitting the image into patches preserves fine detail with reasonable memory use, but the same gland can be fully visible in the middle of one patch and cut off at the edge of another. Only reconstructing the mask of the whole slide shows how much such local decisions affect the final contour.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko preklapanje susednih isečaka poboljšava kontinuitet segmentacije na spojevima, kolika je cena u vremenu obrade i da li patološki foundation enkoder menja osetljivost na male tumorske regije?
+:::
+
+::: en
+How much does overlapping adjacent patches improve the continuity of segmentation at the seams, what is the cost in processing time, and does a pathology foundation encoder change the sensitivity to small tumour regions?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Standardizovani podskup od 20–30 velikih regiona kolorektalnog tkiva (do \~10.000 × 10.000 px) sa jasnim referentnim maskama iz DigestPath2019. Prijavite rezoluciju, udeo tkiva i tumora i dostupnost ID-ja pacijenta.
+:::
+
+::: en
+A standardised subset of 20–30 large regions of colorectal tissue (up to ~10,000 × 10,000 px) with clear reference masks from DigestPath2019. Report the resolution, the proportion of tissue and tumour, and the availability of patient IDs.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Podela po pacijentu (ili preparatu ako ID ne postoji) pre sečenja. (2) Verifikacija da se isečena maska rekonstruiše u original bez gubitka. (3) Isečci 512 × 512 px; jedan lagani segmentacioni model treniran od nule ili sa ImageNet težinama. (4) Inferencija na celim test regionima bez preklapanja i sa 50% preklapanja (usrednjavanje verovatnoća), uz obradu rubnih isečaka. (5) Dice i IoU po celom regionu (sa pravilom za prazne maske), greška u pojasu oko spojeva i vreme obrade po slici.
+:::
+
+::: en
+(1) Split by patient (or by slide if no ID exists) before patching. (2) Verification that the patched mask reconstructs to the original without loss. (3) 512 × 512 px patches; one lightweight segmentation model trained from scratch or with ImageNet weights. (4) Inference on whole test regions without overlap and with 50% overlap (averaging probabilities), with handling of border patches. (5) Dice and IoU over the whole region (with a rule for empty masks), the error in a band around the seams, and processing time per image.
+:::
+
+## [B1 · Stabilnost i trijaža (Član 1)]{.sr}[B1 · Stability and triage (Member 1)]{.en} {#b1}
+
+::: sr
+Pomeranje mreže isečaka za pola koraka na test regionima i merenje udela nestabilnih piksela uz granicu tumora; vizuelna provera da li nestabilnost prati ivice isečaka ili morfologiju tkiva; signal za proveru (udeo nestabilnih piksela ili entropija) sa pragom sa validacije.
+:::
+
+::: en
+Shifting the patch grid by half a step on the test regions and measuring the proportion of unstable pixels near the tumour boundary; a visual check of whether instability follows patch edges or tissue morphology; a review signal (proportion of unstable pixels or entropy) with a threshold from validation.
+:::
+
+## [B2 · Foundation enkoder i male regije (Član 2)]{.sr}[B2 · Foundation encoder and small regions (Member 2)]{.en} {#b2}
+
+::: sr
+Zamrznuti patološki enkoder (UNI ili CONCH) sa lakim dekoderom u konfiguraciji sa 50% preklapanja, upoređen sa modelom iz osnovnog eksperimenta na istim test regionima; poređenje osetljivosti po veličini tumorske regije (npr. male naspram velikih lezija), uz upareni interval poverenja.
+:::
+
+::: en
+A frozen pathology encoder (UNI or CONCH) with a lightweight decoder in the 50%-overlap configuration, compared with the baseline model on the same test regions; comparison of sensitivity by tumour region size (e.g. small vs large lesions), with a paired confidence interval.
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Gaussovo težinjenje pri spajanju isečaka naspram prostog proseka, ili uticaj uzorkovanja praznih isečaka na lažno pozitivne oblasti.
+:::
+
+::: en
+Gaussian weighting when merging patches versus a simple average, or the effect of sampling empty patches on false-positive areas.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Provera rekonstrukcije maske pre obuke; Dice/IoU po celom regionu; poređenje bez i sa preklapanjem uz vreme obrade; poređenje sa UNI/CONCH po veličini regije; galerija sa jednom propuštenom malom lezijom i jednom lažno pozitivnom oblašću.
+:::
+
+::: en
+A mask-reconstruction check before training; Dice/IoU over the whole region; comparison without and with overlap, including processing time; comparison with UNI/CONCH by region size; a gallery with one missed small lesion and one false-positive area.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Dice prosečen po isečcima je veštački visok zbog praznih isečaka.
+2. Normalizacija boje računata na celom skupu izaziva curenje.
+3. Visok globalni Dice može da sakrije potpuni promašaj malih tumorskih žarišta.
+4. Pristup UNI/CONCH na Hugging Face zahteva odobrenje — prijavite se odmah na K0.
+:::
+
+::: en
+1. Dice averaged over patches is artificially high because of empty patches.
+2. Colour normalisation computed on the whole dataset causes leakage.
+3. A high global Dice can hide a complete miss of small tumour foci.
+4. Access to UNI/CONCH on Hugging Face requires approval — apply right away at K0.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+DigestPath2019 Challenge (<https://digestpath2019.grand-challenge.org/Dataset/>).
+:::
+
+::: en
+DigestPath2019 Challenge (<https://digestpath2019.grand-challenge.org/Dataset/>).
+:::

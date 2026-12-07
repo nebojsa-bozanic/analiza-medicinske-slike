@@ -1,0 +1,120 @@
+---
+title: "[M3 · Podaci i evaluacija]{.sr}[M3 · Data and evaluation]{.en}"
+pagetitle: "M3 · Podaci i evaluacija · Data and evaluation"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Broj koji model daje vredi onoliko koliko je ispravna evaluacija iza njega. Ovaj modul uči kako se skupovi grade, dele i mere, i zašto ista metrika može da znači sasvim različite stvari.
+:::
+
+::: en
+The number a model produces is only worth as much as the evaluation behind it. This module teaches how datasets are built, split and measured, and why the same metric can mean very different things.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- odredi nezavisnu jedinicu (pacijent, procedura, akvizicija, preparat) i napravi podelu bez curenja;
+- razlikuje ulogu trening, validacionog i test skupa i zna šta sme da se bira na kom skupu;
+- za svaki tip zadatka izabere metriku i jedinicu na kojoj se ona računa;
+- prepozna kada visoka metrika sakriva grešku (prazni isečci, male lezije, nebalansirane klase).
+:::
+
+::: en
+After the module, the student is able to:
+
+- determine the independent unit (patient, procedure, acquisition, slide) and make a split without leakage;
+- distinguish the roles of the training, validation and test sets and know what may be chosen on which set;
+- choose, for each task type, a metric and the unit on which it is computed;
+- recognise when a high metric hides an error (empty patches, small lesions, imbalanced classes).
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Javni skupovi: poreklo, uslovi pristupa, verzije, poznati problemi (duplikati, spojeni izvori).
+2. Podela po nezavisnoj jedinici; izvedene slike i isečci nasleđuju podelu izvora.
+3. Klasifikacija: matrica zabune, osetljivost, specifičnost, PPV, macro-F1, ROC i PR krive; uticaj prevalence.
+4. Segmentacija: Dice i IoU po slici ili volumenu, pravilo za prazne maske, Hausdorffovo rastojanje (HD95).
+5. Detekcija: tolerancija uparivanja, jedan-prema-jedan, FROC i FP po slici.
+6. Restauracija: PSNR i SSIM u zadatom opsegu, slika razlike, profil intenziteta.
+7. Regresija i merenja: MAE, potpisana greška, Bland–Altman.
+8. Broj bez konteksta nije rezultat: uz svaku metriku prijavite broj nezavisnih jedinica. Kako se računa interval poverenja, uči se u [metodološkom minimumu](../predavanja/metodoloski-minimum.qmd) i u [M4](m4-pouzdana-analiza.qmd).
+:::
+
+::: en
+1. Public datasets: provenance, access conditions, versions, known problems (duplicates, merged sources).
+2. Splitting by independent unit; derived images and patches inherit the split of their source.
+3. Classification: confusion matrix, sensitivity, specificity, PPV, macro-F1, ROC and PR curves; the effect of prevalence.
+4. Segmentation: Dice and IoU per image or volume, the rule for empty masks, Hausdorff distance (HD95).
+5. Detection: matching tolerance, one-to-one matching, FROC and FP per image.
+6. Restoration: PSNR and SSIM over a fixed range, difference image, intensity profile.
+7. Regression and measurement: MAE, signed error, Bland–Altman.
+8. A number without context is not a result: report the number of independent units with every metric. How a confidence interval is computed is taught in the [methodological minimum](../predavanja/metodoloski-minimum.qmd) and in [M4](m4-pouzdana-analiza.qmd).
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+- Polazni slajdovi iz 2024: [AMS24-4 · Evaluacija](../materijali/ams24/AMS24-4_Evaluacija.pptx) (matrica zabune, nebalansirane klase, ROC i PR, PPV primer sa mamografijom).
+- [Metodološki minimum](../predavanja/metodoloski-minimum.qmd): podela po nezavisnoj jedinici na ručnim primerima.
+- [Vežba 1 · Audit evaluacije](../vezbe/index.qmd#vezba-1).
+
+::: {.dopuna}
+**Za dopunu:** slajdovi redizajniranog modula. Dodati verziju koja pokriva bolje teme 2 (podela po pacijentu), kao i 5 (FROC) i 6 (restauracija), a tema 4 je samo osnovna.
+:::
+:::
+
+::: en
+- Starting slides from 2024 (in Serbian): [AMS24-4 · Evaluation](../materijali/ams24/AMS24-4_Evaluacija.pptx) (confusion matrix, imbalanced classes, ROC and PR, a PPV example with mammography).
+- [Methodological minimum](../predavanja/metodoloski-minimum.qmd): splitting by independent unit on worked examples.
+- [Lab 1 · Evaluation audit](../vezbe/index.qmd#vezba-1).
+
+<!-- ::: {.dopuna}
+**To be completed:** slides for the redesigned module. The old version does not cover topics 2 (patient-level split), 5 (FROC) and 6 (restoration), and topic 4 is only covered at a basic level.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+Svaka tema projekta koristi temu 2. Ostalo po porodicama zadataka:
+
+| Porodica | Teme projekata | Teme modula |
+|---|---|---|
+| Klasifikacija | 06, 07, 11 | 3 |
+| Segmentacija | 02, 09, 12 | 4 |
+| Detekcija | 05, 10 | 5 |
+| Restauracija | 03, 04, 08 | 6 |
+| Merenje fizičke veličine | 01, 12 | 7 |
+:::
+
+::: en
+Every project topic uses topic 2. The rest, by task family:
+
+| Family | Project topics | Module topics |
+|---|---|---|
+| Classification | 06, 07, 11 | 3 |
+| Segmentation | 02, 09, 12 | 4 |
+| Detection | 05, 10 | 5 |
+| Restoration | 03, 04, 08 | 6 |
+| Measuring a physical quantity | 01, 12 | 7 |
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Skup ima 233 pacijenta i 3064 preseka. Zašto nasumična podela po presecima precenjuje rezultat na novom pacijentu?
+2. Dice prosečen po isečcima je 0,91, a po celoj slici 0,74. Kako je to moguće, i koji broj prijavljujete?
+3. Prevalenca bolesti u test skupu je 1%, osetljivost 90%, a specifičnost 91%. Koliki je PPV, i zašto je toliko nizak?
+:::
+
+::: en
+1. A dataset has 233 patients and 3064 slices. Why does a random split by slices overestimate the result on a new patient?
+2. Dice averaged over patches is 0.91, but over whole images it is 0.74. How is that possible, and which number do you report?
+3. Disease prevalence in the test set is 1%, sensitivity is 90% and specificity is 91%. What is the PPV, and why is it so low?
+::: -->

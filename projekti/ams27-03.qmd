@@ -1,0 +1,120 @@
+---
+title: "[AMS27-03 · Suzbijanje šuma na rendgenskim snimcima]{.sr}[AMS27-03 · Denoising X-ray images]{.en}"
+pagetitle: "AMS27-03 · Suzbijanje šuma na rendgenskim snimcima"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** lakša · **Resursi:** GPU poželjan · **Podaci:** nastavni materijal (RTG)
+
+Šum na rendgenskoj slici može prikriti slabo kontrastan detalj. Istovremeno, filter koji snažno zaglađuje sliku može ukloniti i tanku anatomsku ivicu. Kontrolisano dodavanje šuma omogućava da se vidi koje je strukture metoda sačuvala, kao i šta je odnela zajedno sa šumom.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** easier · **Resources:** GPU preferred · **Data:** course material (X-ray)
+
+Noise on an X-ray image can hide a low-contrast detail. At the same time, a filter that smooths the image strongly can also remove a thin anatomical edge. Adding noise in a controlled way makes it possible to see which structures a method preserved, and what it removed together with the noise.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko kvantnog šuma metoda može da ukloni uz očuvanje tankih anatomskih ivica i kako se ponaša pri nivou i tipu šuma koji nisu viđeni tokom obuke?
+:::
+
+::: en
+How much quantum noise can a method remove while preserving thin anatomical edges, and how does it behave at a noise level and type not seen during training?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Polazni RTG snimci sa malo vidljivog šuma služe kao referenca. Ako je poznata veza sa brojem fotona, koristite Poisson–Gaussov model; za slike obrađene za prikaz definišite kontrolisanu simulaciju u dostupnom prostoru intenziteta i obrazložite granice fizičke interpretacije. Ispitajte dva nivoa šuma tokom razvoja i jedan unapred određen jači nivo isključivo na testu.
+:::
+
+::: en
+Starting X-ray images with little visible noise serve as the reference. If the relationship to the photon count is known, use the Poisson–Gaussian model; for images processed for display, define a controlled simulation in the available intensity space and explain the limits of the physical interpretation. Examine two noise levels during development and one predefined stronger level only on the test set.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Podela po pacijentu pre dodavanja šuma. (2) Poređenje neobrađenog ulaza, klasičnog filtera (BM3D ili NLM) i naučene mreže (npr. DnCNN ili U-Net) na istim realizacijama šuma. (3) PSNR i SSIM uz eksplicitno definisan zajednički opseg intenziteta, uz prikaz ulaza, reference, izlaza i *uklonjenog signala* (razlike).
+:::
+
+::: en
+(1) Split by patient before adding noise. (2) Comparison of the unprocessed input, a classical filter (BM3D or NLM) and a learned network (e.g. DnCNN or U-Net) on the same noise realisations. (3) PSNR and SSIM with an explicitly defined common intensity range, showing the input, reference, output and the *removed signal* (difference).
+:::
+
+## [B1 · Očuvanje ivica i trijaža (Član 1)]{.sr}[B1 · Edge preservation and triage (Member 1)]{.en} {#b1}
+
+::: sr
+Profil intenziteta preko tanke koštane ili vaskularne ivice kroz više nezavisnih realizacija šuma; primer gde viši PSNR prikriva zamućenje ivice; signal za proveru: korelacija uklonjenog signala sa mapom ivica ulazne slike, sa pragom sa validacije.
+:::
+
+::: en
+An intensity profile across a thin bone or vascular edge over several independent noise realisations; an example where a higher PSNR hides edge blurring; a review signal: the correlation of the removed signal with the edge map of the input image, with a threshold from validation.
+:::
+
+## [B2 · Generalizacija na novi tip šuma (Član 2)]{.sr}[B2 · Generalisation to a new noise type (Member 2)]{.en} {#b2}
+
+::: sr
+Ponašanje obe metode na tipu šuma koji nije korišćen u obuci (npr. prostorno korelisanom šumu iste varijanse); prijavite pad PSNR/SSIM i promenu na profilu ivice uz upareni interval poverenja i pokažite na kom delu slike naučena mreža greši više od klasičnog filtera.
+:::
+
+::: en
+The behaviour of both methods on a noise type not used in training (e.g. spatially correlated noise of the same variance); report the drop in PSNR/SSIM and the change in the edge profile with a paired confidence interval, and show in which part of the image the learned network makes more errors than the classical filter.
+:::
+
+## [Obavezna dodatna analiza (5 bodova iz stavke 5)]{.sr}[Mandatory additional analysis (5 points of item 5)]{.en} {#dodatna}
+
+::: sr
+Na postojećim rezultatima uporedite očuvanje slabih i jakih anatomskih ivica pri različitim nivoima šuma (profili i lokalni kontrast za klasični filter naspram naučene mreže).
+:::
+
+::: en
+Using the existing results, compare the preservation of weak and strong anatomical edges at different noise levels (profiles and local contrast for the classical filter versus the learned network).
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Samonadgledana metoda (Noise2Void ili Noise2Noise) na stvarno šumovitim snimcima bez reference, uz posebnu kvalitativnu ocenu.
+:::
+
+::: en
+A self-supervised method (Noise2Void or Noise2Noise) on genuinely noisy images without a reference, with a separate qualitative assessment.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Opravdan model šuma; podela po pacijentu pre simulacije; PSNR/SSIM u istom opsegu; prikaz uklonjenog signala i profila preko slabih i jakih ivica kroz nivoe šuma; rezultat na neviđenom nivou i tipu šuma.
+:::
+
+::: en
+A justified noise model; patient-level split before simulation; PSNR/SSIM over the same range; the removed signal and profiles across weak and strong edges through the noise levels; the result on an unseen noise level and type.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Aditivni Gaussov šum na log-komprimovanoj slici nije realističan rendgenski šum.
+2. Ovaj eksperiment ne dokazuje mogućnost smanjenja kliničke doze zračenja bez procene detektabilnosti patologije.
+:::
+
+::: en
+1. Additive Gaussian noise on a log-compressed image is not realistic X-ray noise.
+2. This experiment does not prove that the clinical radiation dose can be reduced without an assessment of pathology detectability.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+Nastavni materijal — RTG snimci i uputstvo za preuzimanje dobijaju se od mentora na K0.
+:::
+
+::: en
+Course material — X-ray images and download instructions are provided by the mentor at K0.
+:::

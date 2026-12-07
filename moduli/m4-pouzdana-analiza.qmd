@@ -1,0 +1,124 @@
+---
+title: "[M4 · Pouzdana analiza]{.sr}[M6 · Trustworthy analysis]{.en}"
+pagetitle: "M4 · Pouzdana analiza · Trustworthy analysis"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Dobar prosečan rezultat nije dovoljan. Model treba da zna kada da ne odluči sam, da njegove verovatnoće nešto znače, i da odluku zasniva na patologiji, a ne na drenu, natpisu ili uređaju.
+:::
+
+::: en
+A good average result is not enough. A model should know when not to decide on its own, its probabilities should mean something, and it should base its decision on the pathology, not on a drain, a text overlay or the device.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- razlikuje neizvesnost procene (koliko bi se metrika promenila sa drugim pacijentima) od neizvesnosti predikcije (koliko je model siguran u jedan slučaj);
+- izračuna interval poverenja bootstrapom po nezavisnim jedinicama i upareno uporedi dve metode;
+- definiše signal za ručnu proveru dostupan pri primeni, podesi prag na validaciji i prijavi rezultat trijaže sa brojiocem i imeniocem;
+- nacrta dijagram pouzdanosti, izračuna ECE i protumači ga uz broj primera po grupi;
+- osmisli intervencionu proveru (okluzija, maskiranje) sa kontrolnom oblašću;
+- prepozna prečicu i napravi test koji je razotkriva (podgrupe, balansiran test, variranje korelacije);
+- proceni pad pri prelasku na drugu bazu, uređaj ili centar i razdvoji uzroke tog pada.
+:::
+
+::: en
+After the module, the student is able to:
+
+- distinguish estimation uncertainty (how much the metric would change with different patients) from prediction uncertainty (how confident the model is about a single case);
+- compute a confidence interval by bootstrapping over independent units and compare two methods in a paired way;
+- define a signal for manual review that is available at deployment, tune its threshold on validation, and report the triage result with numerator and denominator;
+- draw a reliability diagram, compute ECE and interpret it together with the number of examples per bin;
+- design an interventional check (occlusion, masking) with a control region;
+- recognise a shortcut and build a test that exposes it (subgroups, a balanced test, varying the correlation);
+- estimate the drop when moving to another dataset, device or centre, and separate the causes of that drop.
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Neizvesnost procene: bootstrap po jedinicama, zašto se uzorkuju pacijenti a ne preseci, upareno poređenje, rad sa malim skupovima (manje od pet jedinica).
+2. Trijaža i selektivna predikcija: entropija, maksimalna verovatnoća, neslaganje varijanti, nestabilnost; pokrivenost i tačnost.
+3. Kalibracija: šta znači skor 0,9; dijagram pouzdanosti; ECE; temperaturno skaliranje.
+4. Objašnjivost: zašto mape značajnosti nisu dokaz; intervencione provere; kontrolna oblast; artefakti zaklona.
+5. Prečice: torakalni dren, natpisi i okviri, izvor klase, oznake bolnice.
+6. Pomak domena: drugi uređaj, proizvođač, centar, protokol; eksterna validacija.
+7. Robusnost: stabilnost pri pomeranju mreže isečaka, ponovnom uzorkovanju i malim promenama intenziteta.
+:::
+
+::: en
+1. Estimation uncertainty: bootstrapping over units, why patients rather than slices are resampled, paired comparison, working with small datasets (fewer than five units).
+2. Triage and selective prediction: entropy, maximum probability, disagreement between variants, instability; coverage and accuracy.
+3. Calibration: what a score of 0.9 means; reliability diagram; ECE; temperature scaling.
+4. Explainability: why saliency maps are not evidence; interventional checks; control region; occlusion artefacts.
+5. Shortcuts: chest drain, text overlays and frames, class source, hospital markers.
+6. Domain shift: another device, vendor, centre, protocol; external validation.
+7. Robustness: stability under shifting the patch grid, resampling and small intensity changes.
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+- [Metodološki minimum](../predavanja/metodoloski-minimum.qmd): bootstrap, trijaža, kalibracija i intervencione provere na ručnim primerima.
+- [Vežba 2 · Audit pouzdanosti](../vezbe/index.qmd#vezba-2).
+
+::: {.dopuna}
+**Za dopunu:** Dodati poslednja predavanja.
+:::
+:::
+
+::: en
+- [Methodological minimum](../predavanja/metodoloski-minimum.qmd): bootstrap, triage, calibration and interventional checks on worked examples.
+- [Lab 2 · Reliability audit](../vezbe/index.qmd#vezba-2).
+
+<!-- ::: {.dopuna}
+**To be completed:** slides for the redesigned module.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+Svaka tema traži signal za ručnu proveru i jednu intervencionu ili strukturnu proveru. Najdirektnije:
+
+| Tema projekta | Šta iz ovog modula koristi |
+|---|---|
+| 07 · Endoskopija | kalibracija, prečice (okviri, natpisi), eksterna baza |
+| 11 · Pneumotoraks | prečica (dren), variranje korelacije, maskiranje |
+| 12 · Kardio MR | pomak domena (proizvođač), stabilnost pri promeni intenziteta |
+| 02, 05 | stabilnost pri pomeranju mreže isečaka |
+:::
+
+::: en
+Every topic requires a signal for manual review and one interventional or structural check. Most directly:
+
+| Project topic | What it uses from this module |
+|---|---|
+| 07 · Endoscopy | calibration, shortcuts (frames, text overlays), external dataset |
+| 11 · Pneumothorax | shortcut (drain), varying the correlation, masking |
+| 12 · Cardiac MR | domain shift (vendor), stability under intensity changes |
+| 02, 05 | stability under shifting the patch grid |
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Zašto bootstrap treba da uzorkuje pacijente, a ne preseke, i šta se dešava sa intervalom ako uzorkujete preseke?
+2. Intervali za metode A i B se preklapaju, a interval uparene razlike ne obuhvata nulu. Šta zaključujete, i zašto?
+3. Signal za trijažu označi 30 od 200 test slučajeva, a među njima je 14 od ukupno 20 velikih grešaka. Kako glasi izveštaj, i šta je „cena“ ove trijaže?
+4. Zaklanjanje tumora smanjuje skor predviđene klase. Zašto to samo po sebi ne dokazuje da model gleda tumor?
+5. Klasifikator pneumotoraksa ima AUROC 0,93. Koji jedan broj biste tražili pre nego što mu poverujete?
+:::
+
+::: en
+1. Why should the bootstrap resample patients rather than slices, and what happens to the interval if you resample slices?
+2. The intervals for methods A and B overlap, but the interval of the paired difference does not include zero. What do you conclude, and why?
+3. A triage signal flags 30 of 200 test cases, and among them are 14 of the 20 large errors in total. How should the report read, and what is the "cost" of this triage?
+4. Occluding the tumour lowers the score of the predicted class. Why does that alone not prove that the model is looking at the tumour?
+5. A pneumothorax classifier has an AUROC of 0.93. Which single number would you ask for before believing it?
+::: -->

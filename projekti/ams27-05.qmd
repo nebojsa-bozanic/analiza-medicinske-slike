@@ -1,0 +1,112 @@
+---
+title: "[AMS27-05 · Lokalizacija mikrokalcifikacija na mamogramima]{.sr}[AMS27-05 · Localising microcalcifications in mammograms]{.en}"
+pagetitle: "AMS27-05 · Lokalizacija mikrokalcifikacija na mamogramima"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** teža · **Resursi:** GPU · **Podaci:** javno (Zenodo)
+
+Mikrokalcifikacije se na mamogramu mogu videti kao veoma sitne svetle strukture. Smanjenje cele slike olakšava obradu, ali može izbrisati upravo detalj koji se traži. Obrada u izvornoj rezoluciji čuva taj detalj i uvodi drugi izazov: kako izdvojiti sumnjiva mesta među brojnim svetlim strukturama koje potiču od normalnog tkiva.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** harder · **Resources:** GPU · **Data:** public (Zenodo)
+
+Microcalcifications can appear on a mammogram as very small bright structures. Downsizing the whole image makes processing easier, but can erase exactly the detail being sought. Processing at native resolution preserves that detail and introduces another challenge: how to single out suspicious spots among many bright structures that come from normal tissue.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Kako veličina i preklapanje isečaka u izvornoj rezoluciji utiču na osetljivost detekcije mikrokalcifikacija pri strogo ograničenom broju lažno pozitivnih nalaza po slici?
+:::
+
+::: en
+How do the size and overlap of patches at native resolution affect the sensitivity of microcalcification detection at a strictly limited number of false positives per image?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Projekcije dojke u punoj rezoluciji (uključujući negativne snimke) i koordinate mikrokalcifikacija. Sve projekcije iste pacijentkinje moraju biti u istoj podeli.
+:::
+
+::: en
+Full-resolution breast views (including negative images) and microcalcification coordinates. All views of the same patient must be in the same split.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+Napravite početni detektor nad isečcima. Prenesite detekcije u celu sliku i spojite duplikate. Pre testa utvrdite prostornu toleranciju i uparivanje jedan-prema-jedan. Prikažite FROC i osetljivost pri 0,5 i 1 FP po slici ako ih kriva podržava. Posebno prijavite osetljivost i ostvareni FP po slici pri fiksnom pragu izabranom na validaciji.
+:::
+
+::: en
+Build a baseline patch-level detector. Map detections back to the whole image and merge duplicates. Before testing, fix the spatial tolerance and one-to-one matching. Show FROC and the sensitivity at 0.5 and 1 FP per image if the curve supports them. Separately report the sensitivity and the achieved FP per image at a fixed threshold chosen on validation.
+:::
+
+## [B1 · Greške i trijaža (Član 1)]{.sr}[B1 · Errors and triage (Member 1)]{.en} {#b1}
+
+::: sr
+Prikažite najjače lažne detekcije i propuštene anotacije u izvornoj rezoluciji; sumnju u nepotpunu anotaciju označite za stručno očitavanje. Proverite stabilnost detekcija pri pomeranju mreže isečaka i koliko signal na nivou slike (poput neslaganja između dva prolaza) otkriva slike sa propuštenim nalazom.
+:::
+
+::: en
+Show the strongest false detections and missed annotations at native resolution; flag suspected incomplete annotations for expert reading. Check the stability of detections when the patch grid is shifted, and how well an image-level signal (such as disagreement between two passes) reveals images with a missed finding.
+:::
+
+## [B2 · Veličina i preklapanje isečaka (Član 2)]{.sr}[B2 · Patch size and overlap (Member 2)]{.en} {#b2}
+
+::: sr
+Jedna promena veličine ili preklopa isečaka naspram početnog detektora na istim test slikama; upareno poređenje osetljivosti pri fiksnom FP po slici uz interval poverenja ponovnim uzorkovanjem pacijentkinja, i razlika po veličini kalcifikacija.
+:::
+
+::: en
+One change of patch size or overlap versus the baseline detector on the same test images; a paired comparison of sensitivity at a fixed FP per image, with a confidence interval obtained by resampling patients, and the difference by calcification size.
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Kvantifikacija gubitka osetljivosti pri smanjenju rezolucije (npr. $2\times$ i $4\times$ downsampling) po veličini kalcifikacija.
+:::
+
+::: en
+Quantifying the loss of sensitivity when the resolution is reduced (e.g. $2\times$ and $4\times$ downsampling), by calcification size.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Pravilo uparivanja definisano pre testa; FROC sa negativnim slikama u imeniocu; prag sa validacije; vizuelna provera transformacije koordinata; galerija grešaka 1:1.
+:::
+
+::: en
+A matching rule defined before testing; FROC with negative images in the denominator; a threshold from validation; a visual check of the coordinate transformation; a 1:1 error gallery.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. FP po slici = ukupan broj neuparenih detekcija na svim test slikama / broj **svih** test slika (uključujući snimke bez mikrokalcifikacija).
+2. Visok skor pojedinačne detekcije sam po sebi ne procenjuje verovatnoću maligniteta.
+3. Mali broj pacijentkinja daje široke intervale poverenja; razlike između konfiguracija tumačite oprezno.
+:::
+
+::: en
+1. FP per image = total number of unmatched detections over all test images / number of **all** test images (including images without microcalcifications).
+2. A high score for an individual detection does not by itself estimate the probability of malignancy.
+3. A small number of patients gives wide confidence intervals; interpret differences between configurations with caution.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+Zenodo skup uzastopnih mamograma sa anotacijama mikrokalcifikacija (<https://doi.org/10.5281/zenodo.5036062>).
+:::
+
+::: en
+Zenodo dataset of consecutive mammograms with microcalcification annotations (<https://doi.org/10.5281/zenodo.5036062>).
+:::

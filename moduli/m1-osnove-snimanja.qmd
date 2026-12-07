@@ -1,0 +1,112 @@
+---
+title: "[M1 · Osnove medicinskog snimanja]{.sr}[M1 · Fundamentals of medical imaging]{.en}"
+pagetitle: "M1 · Osnove medicinskog snimanja · Fundamentals of medical imaging"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Analiza počinje od razumevanja kako je slika nastala. Isti piksel znači nešto drugo na CT-u, MR-u ili mamogramu, a šum, geometrija i obrada za prikaz određuju šta model sme da nauči.
+:::
+
+::: en
+Analysis starts with understanding how the image was formed. The same pixel means something different on CT, MR or a mammogram, and noise, geometry and display processing determine what a model is allowed to learn.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- objasni princip nastanka slike za CT, MR, digitalnu radiografiju, mamografiju, fluoroskopiju, ultrazvuk, PET, endoskopiju i digitalnu histopatologiju;
+- razlikuje sirove intenzitete detektora od slike obrađene za prikaz i kaže zašto je to važno za simulaciju šuma;
+- opiše kvantni (Poissonov) i elektronski šum rendgenske slike i njihovu zavisnost od doze;
+- radi sa 2D, 3D i 4D podacima, anizotropnim vokselima, presecima i MPR prikazom;
+- pročita DICOM zaglavlje i nađe razmak piksela, orijentaciju i parametre akvizicije.
+:::
+
+::: en
+After the module, the student is able to:
+
+- explain the principle of image formation for CT, MR, digital radiography, mammography, fluoroscopy, ultrasound, PET, endoscopy and digital histopathology;
+- distinguish raw detector intensities from an image processed for display, and say why this matters for noise simulation;
+- describe quantum (Poisson) and electronic noise in X-ray images and how they depend on dose;
+- work with 2D, 3D and 4D data, anisotropic voxels, slices and MPR views;
+- read a DICOM header and find pixel spacing, orientation and acquisition parameters.
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Medicinska dijagnostika, radiološki tok rada, PACS, RIS i DICOM.
+2. Rendgenski modaliteti: radiografija, mamografija, fluoroskopija, angiografija; kolimacija i polje zračenja.
+3. CT: atenuacija, Hounsfieldove jedinice, dvoenergetski CT i procena materijala.
+4. MR: sekvence, kontrast (T1, T2, postkontrast), cine MR.
+5. Ultrazvuk, PET, endoskopija; digitalna histopatologija i preparati velike rezolucije.
+6. Šum i doza: Poisson–Gaussov model, odnos signal–šum, log transformacija i obrada za prikaz.
+7. Geometrija: dimenzionalnost, anizotropija, interpolacija, koordinatni sistemi i orijentacija.
+:::
+
+::: en
+1. Medical diagnostics, radiology workflow, PACS, RIS and DICOM.
+2. X-ray modalities: radiography, mammography, fluoroscopy, angiography; collimation and the radiation field.
+3. CT: attenuation, Hounsfield units, dual-energy CT and material estimation.
+4. MR: sequences, contrast (T1, T2, post-contrast), cine MR.
+5. Ultrasound, PET, endoscopy; digital histopathology and whole-slide images.
+6. Noise and dose: the Poisson–Gaussian model, signal-to-noise ratio, log transform and display processing.
+7. Geometry: dimensionality, anisotropy, interpolation, coordinate systems and orientation.
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+- Polazni slajdovi iz 2024: [AMS24-1 · Uvod](../materijali/ams24/AMS24-1_Uvod.pptx) (modaliteti, dimenzionalnost, anizotropija, DICOM).
+
+::: {.dopuna}
+**Za dopunu:** slajdovi redizajniranog modula. Dopuniti teme 3 (dvoenergetski CT), 5 (histopatologija) i 6 (model rendgenskog šuma), pošto se na njih se direktno oslanjaju projekti 01, 02 i 03.
+:::
+:::
+
+::: en
+- Starting slides from 2024 (in Serbian): [AMS24-1 · Introduction](../materijali/ams24/AMS24-1_Uvod.pptx) (modalities, dimensionality, anisotropy, DICOM).
+
+<!-- ::: {.dopuna}
+**To be completed:** slides for the redesigned module. The old version lacks topics 3 (dual-energy CT), 5 (histopathology) and 6 (X-ray noise model), which projects 01, 02 and 03 rely on directly.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+| Tema projekta | Šta iz ovog modula koristi |
+|---|---|
+| 01 · SPR iz DECT-a | dvoenergetski CT, šum i doza |
+| 03 · Šum na RTG | Poisson–Gaussov model, sirovi i obrađeni intenziteti |
+| 04 · Fluoroskopija | dinamička slika, šum pri niskoj dozi |
+| 05 · Mikrokalcifikacije | mamografija, projekcije CC i MLO, rezolucija |
+| 10 · Kolimacija | geometrija snimanja, polje zračenja, razmak piksela |
+:::
+
+::: en
+| Project topic | What it uses from this module |
+|---|---|
+| 01 · SPR from DECT | dual-energy CT, noise and dose |
+| 03 · X-ray noise | Poisson–Gaussian model, raw and processed intensities |
+| 04 · Fluoroscopy | dynamic imaging, low-dose noise |
+| 05 · Microcalcifications | mammography, CC and MLO views, resolution |
+| 10 · Collimation | imaging geometry, radiation field, pixel spacing |
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Zašto aditivni Gaussov šum dodat na log-komprimovanu sliku nije realističan rendgenski šum?
+2. Kako anizotropija voksela utiče na računanje zapremine leve komore iz maski 2D preseka?
+3. Gde u DICOM zaglavlju tražite razmak piksela, i šta se dešava sa merenjem u milimetrima ako ga zanemarite?
+:::
+
+::: en
+1. Why is additive Gaussian noise added to a log-compressed image not realistic X-ray noise?
+2. How does voxel anisotropy affect computing left-ventricle volume from 2D slice masks?
+3. Where in the DICOM header do you find pixel spacing, and what happens to measurements in millimetres if you ignore it?
+::: -->

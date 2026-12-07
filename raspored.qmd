@@ -1,0 +1,42 @@
+---
+title: "[Raspored]{.sr}[Schedule]{.en}"
+pagetitle: "Raspored · Schedule"
+body-classes: raspored
+filters:
+  - _layout/ams.lua
+---
+
+::: sr
+Raspored je dat po nedeljama semestra. Tok projekta (K0–K3) se računa od izbora teme, pa su ovde upisane u nedelju semestra u koju padaju.
+:::
+
+::: en
+The schedule is given by semester week. Project checkpoints (K0–K3) are counted from topic selection, so they are listed here in the semester week in which they fall.
+:::
+
+::: schedule
+:::
+
+## [Tok projekta]{.sr}[Project checkpoints]{.en} {#kontrolne-tacke}
+
+::: sr
+| Presek stanja | Šta pokazujete |
+|---|---|
+| K0 | izvor, verzija i status pristupa; učitavanje i prikaz tri primera sa referencom |
+| K1 | spisak podele po nezavisnoj jedinici, raspodela klasa ili cilja, početna metoda, ručni obračun jedne metrike, podela uloga |
+| K2 | glavni rezultat na validaciji, prve tri provere u dnevniku, plan za B1 i B2 |
+| K3 | razvoj završen na validaciji; sačuvani kod, težine, pragovi, spisak poređenja i nacrt slajdova |
+
+Posle K3 test skup se otvara jednom. Detalji su na strani [Pravila i ocenjivanje projekata](projekti/pravila.qmd#kontrolne-tacke).
+:::
+
+::: en
+| Checkpoint | What you show |
+|---|---|
+| K0 | source, version and access status; loading and displaying three examples with their reference |
+| K1 | split list by independent unit, class or target distribution, baseline method, one metric computed by hand, division of roles |
+| K2 | main result on validation, first three checks in the log, plan for B1 and B2 |
+| K3 | development finished on validation; saved code, weights, thresholds, list of comparisons and draft slides |
+
+After K3 the test set is opened once. Details are on the [project rules and grading](projekti/pravila.qmd#kontrolne-tacke) page.
+:::

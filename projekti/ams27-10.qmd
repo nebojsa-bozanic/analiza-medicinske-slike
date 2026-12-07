@@ -1,0 +1,110 @@
+---
+title: "[AMS27-10 · Lokalizacija polja kolimacije i detekcija otkaza]{.sr}[AMS27-10 · Localising the collimation field and detecting failures]{.en}"
+pagetitle: "AMS27-10 · Lokalizacija polja kolimacije i detekcija otkaza"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** lakša · **Resursi:** CPU · **Podaci:** nastavni materijal (sirovi RTG snimci)
+
+Kolimator ograničava koji deo anatomije prima rendgensko zračenje. Sirova slika sa detektora često obuhvata i područje izvan tog polja. Tačno određena ivica omogućava pravilno izdvajanje ozračenog regiona, dok slabo vidljiva granica ili kontrastna anatomska ivica mogu povući procenjeno teme na pogrešnu stranu.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** easier · **Resources:** CPU · **Data:** course material (raw X-ray images)
+
+The collimator limits which part of the anatomy receives X-ray radiation. The raw detector image often also covers the area outside that field. An accurately determined edge makes it possible to extract the irradiated region correctly, while a faintly visible boundary or a high-contrast anatomical edge can pull the estimated vertex to the wrong side.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko precizno i brzo geometrijski algoritam pronalazi četiri temena ozračenog polja, može li da prepozna sopstveni veliki promašaj i da li laki naučeni model to radi bolje u okviru istog vremenskog budžeta?
+:::
+
+::: en
+How accurately and quickly does a geometric algorithm find the four vertices of the irradiated field, can it recognise its own large miss, and does a lightweight learned model do better within the same time budget?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Sirovi snimci detektora i koordinate četiri temena pravougaonog ili trapeznog ozračenog polja.
+:::
+
+::: en
+Raw detector images and the coordinates of the four vertices of a rectangular or trapezoidal irradiated field.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Podela po pregledu ili akviziciji. (2) Početna geometrijska metoda (detekcija ivica i Hough ili RANSAC fitovanje pravih) i jedna poboljšana varijanta za slabe ili prekinute ivice. (3) Metrika invarijantna na ciklični redosled temena, proverena na rotiranom primeru: srednja greška, 95. percentil greške (u mm ili px) i stopa katastrofalnih promašaja. (4) Merenje ukupne latencije (uključujući učitavanje i predobradu) na imenovanom hardveru u poređenju sa budžetom od 40 ms.
+:::
+
+::: en
+(1) Split by examination or acquisition. (2) A baseline geometric method (edge detection and Hough or RANSAC line fitting) and one improved variant for weak or broken edges. (3) A metric invariant to the cyclic order of vertices, verified on a rotated example: mean error, 95th percentile of error (in mm or px) and the rate of catastrophic misses. (4) Measuring total latency (including loading and preprocessing) on named hardware, compared with a budget of 40 ms.
+:::
+
+## [B1 · Pokazatelj pouzdanosti (Član 1)]{.sr}[B1 · Reliability indicator (Member 1)]{.en} {#b1}
+
+::: sr
+Kvantitativni pokazatelj pouzdanosti (udeo ivica pronađenog četvorougla podržan jakim gradijentom i geometrijska provera konveksnosti i uglova), prag sa validacije; vizuelni prikaz jednog promašaja gde je kontrastna anatomska ivica (npr. rebro ili kontura tela) prevarila detektor.
+:::
+
+::: en
+A quantitative reliability indicator (the proportion of the found quadrilateral's edges supported by a strong gradient, and a geometric check of convexity and angles), with a threshold from validation; a visual example of a miss where a high-contrast anatomical edge (e.g. a rib or the body contour) fooled the detector.
+:::
+
+## [B2 · Laki naučeni model (Član 2)]{.sr}[B2 · A lightweight learned model (Member 2)]{.en} {#b2}
+
+::: sr
+Regresija temena ili segmentacija polja kolimacije malom mrežom, uz istu podelu i metriku; poređenje sa geometrijskom metodom po tačnosti, 95. percentilu greške, stopi promašaja i latenciji na istom hardveru, uz upareni interval poverenja.
+:::
+
+::: en
+Vertex regression or segmentation of the collimation field with a small network, using the same split and metric; comparison with the geometric method in accuracy, 95th percentile of error, miss rate and latency on the same hardware, with a paired confidence interval.
+:::
+
+## [Obavezna dodatna analiza (5 bodova iz stavke 5)]{.sr}[Mandatory additional analysis (5 points of item 5)]{.en} {#dodatna}
+
+::: sr
+Obrada u nižoj rezoluciji uz završno preciziranje temena u punoj rezoluciji (analiza odnosa brzine i preciznosti u odnosu na obradu direktno u punoj rezoluciji).
+:::
+
+::: en
+Processing at a lower resolution with final vertex refinement at full resolution (analysis of the speed–accuracy trade-off compared with processing directly at full resolution).
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Ciklična invarijantnost metrike dokazana na primeru; srednja greška, 95. percentil i udeo otkaza za obe metode; realna latencija u punoj rezoluciji; signal trijaže; poređenje brzine i preciznosti sa obradom u nižoj rezoluciji.
+:::
+
+::: en
+Cyclic invariance of the metric demonstrated on an example; mean error, 95th percentile and failure rate for both methods; real latency at full resolution; the triage signal; comparison of speed and accuracy with lower-resolution processing.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Unapred definišite prag katastrofalnog promašaja po snimku.
+2. Merite ukupnu latenciju na punoj rezoluciji uz navedeni hardver i korake obrade; odvojeno navedite prvi prolaz i vreme nakon zagrevanja.
+:::
+
+::: en
+1. Define the catastrophic-miss threshold per image in advance.
+2. Measure total latency at full resolution, stating the hardware and processing steps; report the first run and the time after warm-up separately.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+Nastavni materijal — sirovi snimci detektora, anotacije i čitač dobijaju se od mentora na K0.
+:::
+
+::: en
+Course material — raw detector images, annotations and a reader are provided by the mentor at K0.
+:::

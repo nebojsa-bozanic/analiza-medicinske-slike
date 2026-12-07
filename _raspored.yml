@@ -1,0 +1,91 @@
+# Raspored po nedeljama. Iz ovoga se pravi tabela na početnoj strani (SR/EN)
+# i na strani Raspored (SR). Tekst može da sadrži Markdown (linkove, **bold**).
+# highlight: test (žuto) ili session (plavo) — boji red na početnoj strani.
+schedule:
+  - week: 1
+    lecture:
+      sr: "[M1 · Osnove medicinskog snimanja](moduli/m1-osnove-snimanja.qmd) (1/2)"
+      en: "[M1 · Fundamentals of medical imaging](moduli/m1-osnove-snimanja.qmd) (1/2)"
+    lab: {sr: "—", en: "—"}
+    project: {sr: "—", en: "—"}
+  - week: 2
+    lecture:
+      sr: "[M1 · Osnove medicinskog snimanja](moduli/m1-osnove-snimanja.qmd) (2/2)"
+      en: "[M1 · Fundamentals of medical imaging](moduli/m1-osnove-snimanja.qmd) (2/2)"
+    lab:
+      sr: "Okruženje: Colab, GPU, učitavanje DICOM-a"
+      en: "Environment: Colab, GPU, loading DICOM"
+    project: {sr: "—", en: "—"}
+  - week: 3
+    # highlight: session
+    lecture:
+      sr: "[M2 · Zadaci i metode analize](moduli/m2-zadaci-i-metode.qmd)"
+      en: "[M2 · Analysis tasks and methods](moduli/m2-zadaci-i-metode.qmd)"
+    lab: {sr: "—", en: "—"}
+    project: {sr: "—", en: "—"}
+  - week: 4
+    lecture:
+      sr: "[M3 · Podaci i evaluacija](moduli/m3-podaci-i-evaluacija.qmd)"
+      en: "[M3 · Data and evaluation](moduli/m3-podaci-i-evaluacija.qmd)"
+    lab:
+      sr: "[Vežba 1 · Audit evaluacije](vezbe/index.qmd#vezba-1)"
+      en: "[Lab 1 · Evaluation audit](vezbe/index.qmd#vezba-1)"
+    project: {sr: "—", en: "—"}
+  - week: 5
+    highlight: test
+    lecture:
+      sr: "Test (M1–M3)"
+      en: "Test (M1–M3)"
+  - week: 6
+    lecture:
+      sr: "[M4 · Pouzdana analiza](moduli/m4-pouzdana-analiza.qmd)"
+      en: "[M4 · Trustworthy analysis](moduli/m4-pouzdana-analiza.qmd)"
+    lab:
+      sr: "[Vežba 2 · Audit pouzdanosti](vezbe/index.qmd#vezba-2)"
+      en: "[Lab 2 · Reliability audit](vezbe/index.qmd#vezba-2)"
+    project: {sr: "Objava tema", en: "Topics announced"}
+  - week: 7
+    lecture:
+      sr: "[Metodološki minimum](predavanja/metodoloski-minimum.qmd)"
+      en: "[Methodological minimum](predavanja/metodoloski-minimum.qmd)"
+    lab: {sr: "—", en: "—"}
+    project:
+      sr: "Izbor teme; zahtevi za pristup podacima"
+      en: "Topic selection; data access requests"
+  - week: 8
+    lecture:
+      sr: "[M5 · Transformeri i foundation modeli](moduli/m5-transformeri-i-foundation.qmd)"
+      en: "[M5 · Transformers and foundation models](moduli/m5-transformeri-i-foundation.qmd)"
+    lab: {sr: "Konsultacije", en: "Consultations"}
+    project:
+      sr: "**K0** — provera spremnosti podataka"
+      en: "**K0** — data readiness check"
+  - week: 9
+    lecture:
+      sr: "[M6 · Multimodalni i generativni modeli](moduli/m6-multimodalni-i-generativni.qmd)"
+      en: "[M6 · Multimodal and generative models](moduli/m6-multimodalni-i-generativni.qmd)"
+    lab: {sr: "Konsultacije", en: "Consultations"}
+    project:
+      sr: "**K1** — podela, baseline, ručni obračun metrike"
+      en: "**K1** — data split, baseline, metric computed by hand"
+  - week: 10
+    lecture: {sr: "—", en: "—"}
+    lab: {sr: "Konsultacije", en: "Consultations"}
+    project:
+      sr: "**K2** — glavni model, plan za B1/B2"
+      en: "**K2** — main model, plan for B1/B2"
+  - week: 11
+    lecture:
+      sr: "Sesija: dnevnik verifikacije i česte greške"
+      en: "Session: verification log and common mistakes"
+    lab: {sr: "Konsultacije", en: "Consultations"}
+    project: {sr: "—", en: "—"}
+  - week: 12
+    lecture: {sr: "—", en: "—"}
+    lab: {sr: "Konsultacije", en: "Consultations"}
+    project:
+      sr: "**K3** — razvoj završen na validaciji"
+      en: "**K3** — development finished on validation"
+  - week: 13
+    highlight: test
+    lecture: {sr: "Odbrane", en: "Defenses"}

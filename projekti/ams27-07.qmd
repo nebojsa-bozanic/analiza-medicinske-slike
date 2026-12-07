@@ -1,0 +1,112 @@
+---
+title: "[AMS27-07 · Generalizacija klasifikatora endoskopskih nalaza]{.sr}[AMS27-07 · Generalisation of an endoscopic findings classifier]{.en}"
+pagetitle: "AMS27-07 · Generalizacija klasifikatora endoskopskih nalaza"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** srednja · **Resursi:** GPU poželjan · **Podaci:** javno (HyperKvasir + OSF)
+
+Isti endoskopski nalaz može izgledati drugačije zbog osvetljenja, ugla kamere ili korišćenog uređaja. Baze se razlikuju i po okvirima, natpisima i zastupljenosti nalaza. Prenos klasifikatora u drugu bazu zato pruža priliku da se ispita prepoznaje li model promenu na sluzokoži i u drugačijim uslovima snimanja.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** medium · **Resources:** GPU preferred · **Data:** public (HyperKvasir + OSF)
+
+The same endoscopic finding can look different because of lighting, camera angle or the device used. Datasets also differ in frames, text overlays and the prevalence of findings. Transferring a classifier to another dataset is therefore an opportunity to examine whether the model recognises the change in the mucosa under different imaging conditions too.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko se kvalitet i kalibracija klasifikatora narušavaju pri prelasku na snimke sa druge opreme, i koliko se model oslanja na okvire slike, tekstualne natpise i artefakte endoskopa?
+:::
+
+::: en
+How much do the quality and calibration of a classifier degrade when moving to images from other equipment, and how much does the model rely on image frames, text overlays and endoscope artefacts?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Zajedničke klase patoloških nalaza i anatomskih orijentira usaglašene pre obuke između HyperKvasir-a i eksterne baze.
+:::
+
+::: en
+Shared classes of pathological findings and anatomical landmarks, harmonised before training between HyperKvasir and the external dataset.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Grupisanje po proceduri ili pacijentu gde postoje identifikatori i uklanjanje duplikata. (2) Obuka na prvoj bazi, evaluacija na internom testu i na potpuno neviđenoj eksternoj bazi (macro-F1, odziv po klasi, tačan broj primera).
+:::
+
+::: en
+(1) Grouping by procedure or patient where identifiers exist, and removal of duplicates. (2) Training on the first dataset, evaluation on the internal test set and on a completely unseen external dataset (macro-F1, per-class recall, exact number of examples).
+:::
+
+## [B1 · Kalibracija i trijaža (Član 1)]{.sr}[B1 · Calibration and triage (Member 1)]{.en} {#b1}
+
+::: sr
+Dijagrami pouzdanosti i očekivana greška kalibracije (ECE) na internoj i eksternoj bazi, uz broj primera po grupi; trijaža pomoću praga maksimalne verovatnoće sa interne validacije (pokrivenost i tačnost prihvaćenih slučajeva na obe baze); analiza jedne samouverene greške.
+:::
+
+::: en
+Reliability diagrams and expected calibration error (ECE) on the internal and external datasets, with the number of examples per bin; triage using a maximum-probability threshold from internal validation (coverage and accuracy of accepted cases on both datasets); analysis of one confident error.
+:::
+
+## [B2 · Prečice i pretrenirani enkoder (Član 2)]{.sr}[B2 · Shortcuts and a pretrained encoder (Member 2)]{.en} {#b2}
+
+::: sr
+Ponovna evaluacija modela nakon maskiranja crnih okvira, uglova i natpisa (uz proveru da klinički sadržaj nije isečen); poređenje sa zamrznutim DINOv2 enkoderom i linearnom glavom (koji model više gubi pri prelasku u eksternu bazu i pri maskiranju?), uz upareni interval poverenja na istim slikama.
+:::
+
+::: en
+Re-evaluating the model after masking black frames, corners and text overlays (checking that clinical content has not been cropped); comparison with a frozen DINOv2 encoder and a linear head (which model loses more when moving to the external dataset and under masking?), with a paired confidence interval on the same images.
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Uticaj ciljane augmentacije boje i osvetljenja tokom obuke ili temperaturnog skaliranja na očuvanje kalibracije pri prelasku na eksternu bazu.
+:::
+
+::: en
+The effect of targeted colour and lighting augmentation during training, or of temperature scaling, on preserving calibration when moving to the external dataset.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Usaglašena tabela klasa pre obuke; interni i eksterni rezultati po klasi; eksperiment sa maskiranjem okvira i natpisa; poređenje sa DINOv2; ECE i dijagram kalibracije.
+:::
+
+::: en
+A harmonised class table before training; internal and external results per class; the frame and text-overlay masking experiment; comparison with DINOv2; ECE and the calibration diagram.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Nasumična podela HyperKvasir-a po slikama izaziva curenje uzastopnih kadrova iste procedure.
+2. Pad performansi na eksternoj bazi može poticati i od razlike u kriterijumima označavanja, ne samo od hardvera.
+3. Klase sa nekoliko eksternih primera daju odziv bez statističke snage — navedite broj uz svaki rezultat.
+:::
+
+::: en
+1. A random image-level split of HyperKvasir leaks consecutive frames of the same procedure.
+2. The performance drop on the external dataset may also come from differences in labelling criteria, not only from hardware.
+3. Classes with only a few external examples give recall without statistical power — state the count with every result.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+HyperKvasir (<https://datasets.simula.no/hyper-kvasir/> i <https://osf.io/mh9sj/>); eksterni endoskopski skup dobija se preko linka u materijalima predmeta na K0.
+:::
+
+::: en
+HyperKvasir (<https://datasets.simula.no/hyper-kvasir/> and <https://osf.io/mh9sj/>); the external endoscopy dataset is available via a link in the course materials at K0.
+:::

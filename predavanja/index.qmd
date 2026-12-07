@@ -1,0 +1,50 @@
+---
+title: "[Predavanja]{.sr}[Lectures]{.en}"
+pagetitle: "Predavanja · Lectures"
+filters:
+  - ../_layout/ams.lua
+---
+
+<!-- ## 2026–27 {#predavanja-2026}
+
+::: sr
+| Predavanje | Modul | Slajdovi |
+|---|---|---|
+| Metodološki minimum: podela, neizvesnost, trijaža, intervencione provere | zajedničko, pre K1 | [otvori slajdove](metodoloski-minimum.qmd) |
+
+::: {.dopuna}
+**Za dopunu:** slajdovi modula M1–M6, kako budu gotovi. Svaki modul ima svoju stranu pod [Moduli](../moduli/index.qmd).
+:::
+:::
+
+::: en
+| Lecture | Module | Slides |
+|---|---|---|
+| Methodological minimum: splitting, uncertainty, triage, interventional checks | shared, before K1 | [open slides](metodoloski-minimum.qmd) (in Serbian) |
+
+::: {.dopuna}
+**To be completed:** slides for modules M1–M6 as they are finished. Each module has its own page under [Modules](../moduli/index.qmd).
+:::
+::: -->
+
+<!-- ## [Arhiva 2024 (pptx)]{.sr}[2024 archive (pptx)]{.en} {#arhiva}-->
+
+::: sr
+
+| Predavanje | Sadržaj | Fajl |
+|---|---|---|
+| Uvod | dijagnostika, modaliteti, dimenzionalnost, anizotropija, DICOM | [preuzmi](../materijali/ams24/AMS24-1_Uvod.pptx) |
+| Analiza medicinske slike | tipovi analize, segmentacija, modelovanje, registracija | [preuzmi](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) |
+| Konvolucione neuralne mreže | CNN, arhitekture, primer lanca obrade | [preuzmi](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) |
+| Evaluacija | metrike klasifikacije, ROC/PR, PPV, segmentacija, FID | [preuzmi](../materijali/ams24/AMS24-4_Evaluacija.pptx) |
+:::
+
+::: en
+
+| Lecture | Contents | File |
+|---|---|---|
+| AMS24-1 · Introduction | diagnostics, modalities, dimensionality, anisotropy, DICOM | [download](../materijali/ams24/AMS24-1_Uvod.pptx) |
+| AMS24-2 · Medical image analysis | types of analysis, segmentation, modelling, registration | [download](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) |
+| AMS24-3 · Convolutional neural networks | CNNs, architectures, an example processing chain | [download](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) |
+| AMS24-4 · Evaluation | classification metrics, ROC/PR, PPV, segmentation, FID | [download](../materijali/ams24/AMS24-4_Evaluacija.pptx) |
+:::

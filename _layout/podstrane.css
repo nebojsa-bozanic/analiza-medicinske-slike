@@ -1,0 +1,30 @@
+/* Dodatni stilovi sajta */
+.dopuna {
+  border-left: 4px solid #e8a33d;
+  background: #fdf6ea;
+  padding: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+table td, table th { vertical-align: top; }
+.status-rupa { color: #b3261e; font-weight: 600; }
+.status-ok { color: #1e7b34; font-weight: 600; }
+.status-del { color: #9a6700; font-weight: 600; }
+[data-theme="dark"] .dopuna {
+  background: #3a2f1c;
+}
+/* Raspored: razmak iznad "Kontrolne tačke projekta" i bez linija ispod naslova */
+#kontrolne-tacke > h2 {
+  margin-top: 2.5rem;
+  border-bottom: none;
+}
+#kontrolne-tacke table {
+  border-top: none;
+}
+/* Raspored: bez linije iznad zaglavlja i ispod poslednjeg reda tabela */
+.raspored main table {
+  border-top: none;
+  border-bottom: none;
+}
+.raspored main table > tbody > tr:last-child > td {
+  border-bottom: none;
+}

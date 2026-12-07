@@ -1,0 +1,110 @@
+---
+title: "[AMS27-08 · Suzbijanje senki rebara na snimcima grudnog koša]{.sr}[AMS27-08 · Suppressing rib shadows on chest X-rays]{.en}"
+pagetitle: "AMS27-08 · Suzbijanje senki rebara na snimcima grudnog koša"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** srednja · **Resursi:** GPU poželjan · **Podaci:** javno (JSRT i BSE-JSRT)
+
+Na frontalnom snimku grudnog koša senke rebara preklapaju se sa krvnim sudovima i drugim strukturama pluća. Digitalno potiskivanje koštanih senki može olakšati pregled mekog tkiva, ali i oslabiti detalj koji se nalazi na istom mestu kao rebro. Slika razlike između ulaza i izlaza pomaže da se vidi šta je algoritam zapravo uklonio.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** medium · **Resources:** GPU preferred · **Data:** public (JSRT and BSE-JSRT)
+
+On a frontal chest X-ray, rib shadows overlap with blood vessels and other lung structures. Digitally suppressing bone shadows can make soft tissue easier to read, but can also weaken a detail located in the same place as a rib. The difference image between input and output helps show what the algorithm actually removed.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko efikasno mreža potiskuje senke rebara uz očuvanje vaskularnih struktura i nodula, i koja su ograničenja učenja kada je „zlatna“ referenca i sama izlaz algoritma?
+:::
+
+::: en
+How effectively does a network suppress rib shadows while preserving vascular structures and nodules, and what are the limits of learning when the "gold" reference is itself the output of an algorithm?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Upareni snimci grudnog koša (JSRT) i slike sa potisnutim kostima (BSE-JSRT), uz maske plućnog polja i anotacije nodula.
+:::
+
+::: en
+Paired chest X-rays (JSRT) and bone-suppressed images (BSE-JSRT), with lung-field masks and nodule annotations.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Podela po pacijentu i provera prostornog poravnanja parova. (2) Baseline: neizmenjen ulazni snimak ocenjen prema referenci. (3) Model koji direktno predviđa očišćenu sliku. (4) Evaluacija greške i SSIM-a isključivo unutar maske plućnog polja, uz prikaz ulaza, izlaza i *oduzete koštane komponente* u istom prozoru prikaza.
+:::
+
+::: en
+(1) Split by patient and check the spatial alignment of pairs. (2) Baseline: the unchanged input image evaluated against the reference. (3) A model that directly predicts the cleaned image. (4) Evaluation of the error and SSIM only inside the lung-field mask, showing the input, the output and the *subtracted bone component* in the same display window.
+:::
+
+## [B1 · Očuvanje detalja i trijaža (Član 1)]{.sr}[B1 · Detail preservation and triage (Member 1)]{.en} {#b1}
+
+::: sr
+Profili intenziteta preko rebra i susednog krvnog suda; analiza ukrštanja rebra sa označenom nodulom (da li model briše nodulu zajedno sa rebrom); signal trijaže: energija oduzete komponente izvan očekivane anatomije rebara ili nagli pad kontrasta lokalnih struktura, sa pragom sa validacije.
+:::
+
+::: en
+Intensity profiles across a rib and an adjacent blood vessel; analysis of a rib crossing an annotated nodule (does the model erase the nodule together with the rib?); a triage signal: the energy of the subtracted component outside the expected rib anatomy, or a sudden drop in the contrast of local structures, with a threshold from validation.
+:::
+
+## [B2 · Druga formulacija izlaza (Član 2)]{.sr}[B2 · An alternative output formulation (Member 2)]{.en} {#b2}
+
+::: sr
+Isti model koji predviđa koštanu komponentu koja se oduzima, umesto očišćene slike; upareno poređenje obe formulacije u plućnom polju i na mestima nodula (koja bolje čuva kontrast nodula ispod rebra?).
+:::
+
+::: en
+The same model predicting the bone component to be subtracted instead of the cleaned image; a paired comparison of both formulations in the lung field and at nodule locations (which better preserves the contrast of a nodule under a rib?).
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Kvalitativna i strukturna provera generalizacije na RTG snimke iz drugog izvora (bez BSE reference), ili poređenje detekcije nodula pre i posle potiskivanja rebara.
+:::
+
+::: en
+A qualitative and structural check of generalisation to X-rays from another source (without a BSE reference), or a comparison of nodule detection before and after rib suppression.
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Neizmenjen ulaz kao baseline; metrike isključivo u plućnom polju; prikaz oduzete koštane komponente; profili preko rebra i nodula; poređenje dve formulacije; jasna ograda o prirodi reference.
+:::
+
+::: en
+The unchanged input as the baseline; metrics only within the lung field; the subtracted bone component; profiles across ribs and nodules; comparison of the two formulations; a clear caveat about the nature of the reference.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Model koji savršeno imitira BSE-JSRT nasleđuje sve artefakte referentnog algoritma i ne može se smatrati boljim od njega na osnovu te reference.
+2. Mali broj snimaka u JSRT-u zahteva obaveznu prijavu greške i na treningu radi kontrole preprilagođavanja.
+:::
+
+::: en
+1. A model that perfectly imitates BSE-JSRT inherits all the artefacts of the reference algorithm and cannot be considered better than it on the basis of that reference.
+2. The small number of images in JSRT makes it mandatory to also report the training error, to control for overfitting.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+JSRT baza (<http://imgcom.jsrt.or.jp/download/> i <https://www.jsrt.or.jp/data/english/members/digital-image-database/>); upareni BSE-JSRT skup i maske plućnog polja dostupni su preko linka u materijalima predmeta na K0.
+:::
+
+::: en
+JSRT database (<http://imgcom.jsrt.or.jp/download/> and <https://www.jsrt.or.jp/data/english/members/digital-image-database/>); the paired BSE-JSRT dataset and lung-field masks are available via a link in the course materials at K0.
+:::

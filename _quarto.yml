@@ -1,0 +1,100 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - _layout/styles.css
+    - _layout/site.js
+    - materijali/
+
+lang: sr-Latn
+
+# Raspored po nedeljama: jedan izvor za tabelu na početnoj i na strani Raspored
+metadata-files:
+  - _raspored.yml
+
+website:
+  title: "Analiza medicinske slike"
+  description: "Master studije, FTN Novi Sad, 2026–27"
+  site-url: "https://nebojsa-bozanic.github.io/analiza-medicinske-slike/"
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: "[Početna]{.sr}[Home]{.en}"
+      - href: raspored.qmd
+        text: "[Raspored]{.sr}[Schedule]{.en}"
+      - text: "[Moduli]{.sr}[Modules]{.en}"
+        menu:
+          - href: moduli/index.qmd
+            text: "[Pregled modula]{.sr}[Module overview]{.en}"
+          - text: "---"
+          - href: moduli/m1-osnove-snimanja.qmd
+            text: "[M1 · Osnove medicinskog snimanja]{.sr}[M1 · Fundamentals of medical imaging]{.en}"
+          - href: moduli/m2-zadaci-i-metode.qmd
+            text: "[M2 · Zadaci i metode analize]{.sr}[M2 · Analysis tasks and methods]{.en}"
+          - href: moduli/m3-podaci-i-evaluacija.qmd
+            text: "[M3 · Podaci i evaluacija]{.sr}[M3 · Data and evaluation]{.en}"
+          - href: moduli/m4-pouzdana-analiza.qmd
+            text: "[M4 · Pouzdana analiza]{.sr}[M4 · Trustworthy analysis]{.en}"
+          - href: moduli/m5-transformeri-i-foundation.qmd
+            text: "[M5 · Transformeri i foundation modeli]{.sr}[M5 · Transformers and foundation models]{.en}"
+          - href: moduli/m6-multimodalni-i-generativni.qmd
+            text: "[M6 · Multimodalni i generativni modeli]{.sr}[M6 · Multimodal and generative models]{.en}"
+      - href: predavanja/index.qmd
+        text: "[Predavanja]{.sr}[Lectures]{.en}"
+      - href: vezbe/index.qmd
+        text: "[Vežbe]{.sr}[Labs]{.en}"
+      - text: "[Projekti]{.sr}[Projects]{.en}"
+        menu:
+          - href: projekti/index.qmd
+            text: "[Pregled tema]{.sr}[Topic overview]{.en}"
+          - href: projekti/pravila.qmd
+            text: "[Pravila i ocenjivanje]{.sr}[Rules and grading]{.en}"
+    sidebar:
+    - id: projekti
+      title: "[Projekti]{.sr}[Projects]{.en}"
+      style: docked
+      contents:
+        - projekti/index.qmd
+        - projekti/pravila.qmd
+        - section: "[Teme]{.sr}[Topics]{.en}"
+          contents:
+          - href: projekti/ams27-01.qmd
+            text: "01 · Kalibracija SPR mape iz dvoenergetskog CT-a"
+          - href: projekti/ams27-02.qmd
+            text: "02 · Segmentacija tumora na histopatološkim slikama"
+          - href: projekti/ams27-03.qmd
+            text: "03 · Suzbijanje šuma na rendgenskim snimcima"
+          - href: projekti/ams27-04.qmd
+            text: "04 · Registracija i vremensko filtriranje fluoroskopskih sekvenci"
+          - href: projekti/ams27-05.qmd
+            text: "05 · Lokalizacija mikrokalcifikacija na mamogramima"
+          - href: projekti/ams27-06.qmd
+            text: "06 · Klasifikacija tumora mozga i provera curenja podataka"
+          - href: projekti/ams27-07.qmd
+            text: "07 · Generalizacija klasifikatora endoskopskih nalaza"
+          - href: projekti/ams27-08.qmd
+            text: "08 · Suzbijanje senki rebara na snimcima grudnog koša"
+          - href: projekti/ams27-09.qmd
+            text: "09 · Segmentacija i identifikacija zuba na 3D skenu"
+          - href: projekti/ams27-10.qmd
+            text: "10 · Lokalizacija polja kolimacije i detekcija otkaza"
+  page-footer:
+    left: "[Analiza medicinske slike]{.sr}[Medical Image Analysis]{.en} · [FTN]{.sr}[FTS]{.en}  · 2026–27"
+
+# Podstrane (početna ima svoj izgled, vidi index.qmd)
+format:
+  html:
+    # Svetla i tamna tema + dugmad za temu i jezik (ista kao na početnoj) na svim stranama
+    theme:
+      light: cosmo
+      dark: [cosmo, _layout/dark.scss]
+    css:
+      - _layout/podstrane.css
+      - _layout/toggles.css
+    toc: true
+    toc-title: "Na ovoj strani"
+    include-in-header: _layout/lang-header.html
+    include-before-body: _layout/toggles.html
+    include-after-body: _layout/lang-footer.html
+    lang: sr-Latn

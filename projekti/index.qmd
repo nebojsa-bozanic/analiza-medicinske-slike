@@ -1,0 +1,134 @@
+---
+title: "[Projekti 2026–27]{.sr}[Projects 2026–27]{.en}"
+pagetitle: "Projekti · Projects 2026–27"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Svaki tim bira jednu od 10 tema. Projekti se rade u paru. Svaka tema ima svoju stranu sa projektnim pitanjem, podacima, eksperimentima i zamkama (kliknite na broj teme u tabeli). Presek stanja, pravila evaluacije, odbrana i bodovanje su zajednički za sve teme:
+
+**[Pravila i ocenjivanje projekata](pravila.qmd)**
+:::
+
+::: en
+Each team chooses one of 10 topics. Projects are done in pairs. Each topic has its own page with the project question, data, experiments and pitfalls (click the topic number in the table). Checkpoints, evaluation rules, the defense and grading are shared by all topics:
+
+**[Project rules and grading](pravila.qmd)**
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+| Tema | Projektni zadatak | Tim | Težina | Resursi | Podaci |
+|---|---|---|---|---|---|
+| [01](ams27-01.qmd) | Kalibracija SPR mape iz dvoenergetskog CT-a | 2 člana | srednja/teža | CPU | javno (Zenodo) |
+| [02](ams27-02.qmd) | Segmentacija tumora na histopatološkim slikama | 2 člana | teža | GPU | javno, uz registraciju |
+| [03](ams27-03.qmd) | Suzbijanje šuma na rendgenskim snimcima | 2 člana | lakša | GPU poželjan | od mentora na K0 |
+| [04](ams27-04.qmd) | Registracija i vremensko filtriranje fluoroskopskih sekvenci | 2 člana | teža | GPU poželjan | od mentora na K0 |
+| [05](ams27-05.qmd) | Lokalizacija mikrokalcifikacija na mamogramima | 2 člana | teža | GPU | javno (Zenodo) |
+| [06](ams27-06.qmd) | Klasifikacija tumora mozga i provera curenja podataka | 2 člana | srednja | GPU poželjan | javno (figshare) |
+| [07](ams27-07.qmd) | Generalizacija klasifikatora endoskopskih nalaza | 2 člana | srednja | GPU poželjan | javno |
+| [08](ams27-08.qmd) | Suzbijanje senki rebara na snimcima grudnog koša | 2 člana | srednja | GPU poželjan | javno |
+| [09](ams27-09.qmd) | Segmentacija i identifikacija zuba na 3D skenu | 2 člana | teža | GPU (≥16 GB) | javno |
+| [10](ams27-10.qmd) | Lokalizacija polja kolimacije i detekcija otkaza | 2 člana | lakša | CPU | od mentora na K0 |
+
+: {tbl-colwidths="[6,42,10,10,14,18]"}
+
+Za skupove „uz registraciju“ i za zaštićene težine modela (UNI/CONCH) prijavite se odmah po izboru teme, jer odobrenje može trajati nekoliko dana.
+:::
+
+::: en
+| Topic | Project assignment | Team | Difficulty | Resources | Data |
+|---|---|---|---|---|---|
+| [01](ams27-01.qmd) | Calibrating an SPR map from dual-energy CT | 2 members | medium/hard | CPU | public (Zenodo) |
+| [02](ams27-02.qmd) | Tumour segmentation in histopathology images | 2 members | harder | GPU | public, registration required |
+| [03](ams27-03.qmd) | Denoising X-ray images | 2 members | easier | GPU preferred | from the mentor at K0 |
+| [04](ams27-04.qmd) | Registration and temporal filtering of fluoroscopy sequences | 2 members | harder | GPU preferred | from the mentor at K0 |
+| [05](ams27-05.qmd) | Localising microcalcifications in mammograms | 2 members | harder | GPU | public (Zenodo) |
+| [06](ams27-06.qmd) | Brain tumour classification and a data-leakage check | 2 members | medium | GPU preferred | public (figshare) |
+| [07](ams27-07.qmd) | Generalisation of an endoscopic findings classifier | 2 members | medium | GPU preferred | public |
+| [08](ams27-08.qmd) | Suppressing rib shadows on chest X-rays | 2 members | medium | GPU preferred | public |
+| [09](ams27-09.qmd) | Tooth segmentation and identification on 3D scans | 2 members | harder | GPU (≥16 GB) | public |
+| [10](ams27-10.qmd) | Localising the collimation field and detecting failures | 2 members | easier | CPU | from the mentor at K0 |
+
+: {tbl-colwidths="[6,42,10,10,14,18]"}
+
+For datasets that require registration and for gated model weights (UNI/CONCH), apply as soon as you have chosen your topic, because approval can take several days.
+:::
+
+## [Pre izbora teme]{.sr}[Before choosing a topic]{.en} {#pre-izbora}
+
+::: sr
+<!-- 1. Uradite obe [vežbe](../vezbe/index.qmd); to je uslov za izbor teme. -->
+1. Pročitajte uvod i projektno pitanje na stranama nekoliko tema.
+2. Proverite da li možete da preuzmete podatke i da li imate potreban GPU.
+:::
+
+::: en
+<!-- 1. Complete both [labs](../vezbe/index.qmd); this is required before choosing a topic. -->
+1. Read the introduction and project question on the pages of several topics.
+2. Check that you can download the data and that you have the GPU you need.
+:::
+
+<!-- ## [Mapa koncepata]{.sr}[Concept map]{.en} {#mapa-koncepata}
+
+::: sr
+Koncepti koje projekti traže i gde se uče na predmetu. Zajednički koncepti (prvi blok) traže se u svim temama i pokriveni su pre K1. Koncepti specifični za temu dobijate na kartici teme na K0.
+
+| Koncept | Teme | Gde se uči |
+|---|---|---|
+| **Zajedničko za sve teme** | | |
+| Podela po nezavisnoj jedinici; validacija i test; test se otvara jednom | sve | [M3](../moduli/m3-podaci-i-evaluacija.qmd), [metodološki minimum](../predavanja/metodoloski-minimum.qmd), vežba 1 |
+| Bootstrap interval poverenja i upareno poređenje | sve | [metodološki minimum](../predavanja/metodoloski-minimum.qmd), [M4](../moduli/m4-pouzdana-analiza.qmd), vežba 2 |
+| Trijaža: signal, prag sa validacije, brojilac i imenilac | sve | [metodološki minimum](../predavanja/metodoloski-minimum.qmd), [M4](../moduli/m4-pouzdana-analiza.qmd), vežba 2 |
+| Intervenciona provera sa kontrolnom oblašću; prečice | sve | [metodološki minimum](../predavanja/metodoloski-minimum.qmd), [M4](../moduli/m4-pouzdana-analiza.qmd), vežba 2 |
+| **Porodice zadataka** | | |
+| Dice/IoU po slici ili volumenu, prazne maske, HD95 | 02, 09 | [M3](../moduli/m3-podaci-i-evaluacija.qmd), vežba 1 |
+| Macro-F1, odziv po klasi, nebalansirane klase | 06, 07 | [M3](../moduli/m3-podaci-i-evaluacija.qmd) |
+| PSNR/SSIM, uklonjeni signal, profil intenziteta | 03, 04, 08 | [M3](../moduli/m3-podaci-i-evaluacija.qmd) |
+| Zamrznut enkoder, linear probe | 02, 06, 07 | [M5](../moduli/m5-transformeri-i-foundation.qmd) |
+| Kalibracija, ECE | 07 | [M4](../moduli/m4-pouzdana-analiza.qmd), vežba 2 |
+| Pomak domena, eksterna validacija | 07 | [M4](../moduli/m4-pouzdana-analiza.qmd) |
+| **Specifično za temu (kartica teme na K0)** | | |
+| DECT, SPR, WEPL | 01 | [M1](../moduli/m1-osnove-snimanja.qmd), kartica teme |
+| Model rendgenskog šuma | 03 | [M1](../moduli/m1-osnove-snimanja.qmd), kartica teme |
+| Deformabilna registracija, EPE, dvosmerna konzistentnost | 04 | [M2](../moduli/m2-zadaci-i-metode.qmd), kartica teme |
+| FROC, uparivanje detekcija | 05 | [M3](../moduli/m3-podaci-i-evaluacija.qmd), kartica teme |
+| Površinske mreže, FDI oznake | 09 | [M2](../moduli/m2-zadaci-i-metode.qmd), kartica teme |
+| Geometrija kolimacije, latencija | 10 | [M1](../moduli/m1-osnove-snimanja.qmd), kartica teme |
+
+::: {.dopuna}
+**Za dopunu:** kartice tema (jedna strana po temi), na primer kao `projekti/kartica-01.qmd` … `kartica-12.qmd`, i uputstvo za dnevnik verifikacije sa jednim primerom unosa.
+:::
+:::
+
+::: en
+The concepts the projects require and where they are taught in the course. Shared concepts (first block) are required in all topics and are covered before K1. Topic-specific concepts come with the topic card at K0.
+
+| Concept | Topics | Where it is taught |
+|---|---|---|
+| **Shared by all topics** | | |
+| Splitting by independent unit; validation and test; the test set is opened once | all | [M3](../moduli/m3-podaci-i-evaluacija.qmd), [methodological minimum](../predavanja/metodoloski-minimum.qmd), Lab 1 |
+| Bootstrap confidence interval and paired comparison | all | [methodological minimum](../predavanja/metodoloski-minimum.qmd), [M4](../moduli/m4-pouzdana-analiza.qmd), Lab 2 |
+| Triage: signal, threshold from validation, numerator and denominator | all | [methodological minimum](../predavanja/metodoloski-minimum.qmd), [M46](../moduli/m4-pouzdana-analiza.qmd), Lab 2 |
+| Interventional check with a control region; shortcuts | all | [methodological minimum](../predavanja/metodoloski-minimum.qmd), [M4](../moduli/m4-pouzdana-analiza.qmd), Lab 2 |
+| **Task families** | | |
+| Dice/IoU per image or volume, empty masks, HD95 | 02, 09 | [M3](../moduli/m3-podaci-i-evaluacija.qmd), Lab 1 |
+| Macro-F1, per-class recall, imbalanced classes | 06, 07 | [M3](../moduli/m3-podaci-i-evaluacija.qmd) |
+| PSNR/SSIM, removed signal, intensity profile | 03, 04, 08 | [M3](../moduli/m3-podaci-i-evaluacija.qmd) |
+| Frozen encoder, linear probe | 02, 06, 07 | [M5](../moduli/m5-transformeri-i-foundation.qmd) |
+| Calibration, ECE | 07 | [M4](../moduli/m4-pouzdana-analiza.qmd), Lab 2 |
+| Domain shift, external validation | 07 | [M4](../moduli/m4-pouzdana-analiza.qmd) |
+| **Topic-specific (topic card at K0)** | | |
+| DECT, SPR, WEPL | 01 | [M1](../moduli/m1-osnove-snimanja.qmd), topic card |
+| X-ray noise model | 03 | [M1](../moduli/m1-osnove-snimanja.qmd), topic card |
+| Deformable registration, EPE, forward–backward consistency | 04 | [M2](../moduli/m2-zadaci-i-metode.qmd), topic card |
+| FROC, detection matching | 05 | [M3](../moduli/m3-podaci-i-evaluacija.qmd), topic card |
+| Surface meshes, FDI labels | 09 | [M2](../moduli/m2-zadaci-i-metode.qmd), topic card |
+| Collimation geometry, latency | 10 | [M1](../moduli/m1-osnove-snimanja.qmd), topic card |
+
+::: {.dopuna}
+**To be completed:** topic cards (one page per topic), e.g. as `projekti/kartica-01.qmd` … `kartica-12.qmd`, and instructions for the verification log with one example entry.
+:::
+::: -->

@@ -1,0 +1,114 @@
+---
+title: "[M2 · Zadaci i metode analize]{.sr}[M2 · Analysis tasks and methods]{.en}"
+pagetitle: "M2 · Zadaci i metode analize · Analysis tasks and methods"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Analiza medicinske slike rešava nekoliko tipova zadataka. Za svaki je drugačiji izlaz, drugačija referenca i drugačiji način da se pogreši.
+:::
+
+::: en
+Medical image analysis solves several types of tasks. Each has a different output, a different reference and a different way to go wrong.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- za dati klinički problem prepozna tip zadatka i definiše ulaz, izlaz i referencu;
+- objasni zašto se velike slike obrađuju po isečcima i šta to znači za spojeve i rubove;
+- razlikuje krutu, afinu i deformabilnu registraciju i opiše polje pomeraja;
+- objasni šta je restauracija slike i zašto referenca u restauraciji često nije „istina“, nego proizvod drugog algoritma;
+- prepozna gde u lancu obrade (predobrada, model, postobrada) nastaju greške.
+:::
+
+::: en
+After the module, the student is able to:
+
+- recognise the task type for a given clinical problem and define the input, output and reference;
+- explain why large images are processed in patches and what this means for seams and borders;
+- distinguish rigid, affine and deformable registration and describe a displacement field;
+- explain what image restoration is and why the reference in restoration is often not "the truth" but the output of another algorithm;
+- recognise where in the processing chain (preprocessing, model, postprocessing) errors arise.
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Klasifikacija i prepoznavanje: nivo analize (presek, snimak, pacijent) i agregacija.
+2. Detekcija i lokalizacija: tačke, okviri, ključne tačke; uparivanje predikcije i reference.
+3. Segmentacija: semantička i instancna; segmentacija 2D, 3D i površinskih mreža.
+4. Rad sa velikim slikama: isečci, preklapanje, spajanje verovatnoća, rekonstrukcija maske.
+5. Registracija: kruta i afina transformacija, ključne tačke, optimizacija, multiskala; deformabilna registracija i optički tok.
+6. Restauracija: suzbijanje šuma, potiskivanje struktura (kosti), vremensko filtriranje.
+7. Modelovanje anatomije i statistika oblika.
+:::
+
+::: en
+1. Classification and recognition: level of analysis (slice, scan, patient) and aggregation.
+2. Detection and localisation: points, boxes, keypoints; matching predictions to the reference.
+3. Segmentation: semantic and instance; 2D, 3D and surface-mesh segmentation.
+4. Working with large images: patches, overlap, merging probabilities, mask reconstruction.
+5. Registration: rigid and affine transforms, keypoints, optimisation, multiscale; deformable registration and optical flow.
+6. Restoration: denoising, structure suppression (bones), temporal filtering.
+7. Anatomical modelling and shape statistics.
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+- Polazni slajdovi iz 2024: [AMS24-2 · Analiza medicinske slike](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) (tipovi analize, segmentacija, registracija, multiskala) i [AMS24-3 · Konvolucione mreže](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) (primer celog lanca obrade iz projekta INCISIVE).
+
+::: {.dopuna}
+**Za dopunu:** slajdovi redizajniranog modula. Dodati slajdove u kojima su opisane: deformabilna registracija (tema 5), restauracija (tema 6) i rad sa isečcima (tema 4); na njih se oslanjaju projekti 02, 03, 04, 05 i 08.
+:::
+:::
+
+::: en
+- Starting slides from 2024 (in Serbian): [AMS24-2 · Medical image analysis](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) (types of analysis, segmentation, registration, multiscale) and [AMS24-3 · Convolutional networks](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) (an end-to-end processing chain from the INCISIVE project).
+
+<!-- ::: {.dopuna}
+**To be completed:** slides for the redesigned module. The old version lacks deformable registration (topic 5), restoration (topic 6) and patch-based processing (topic 4), which projects 02, 03, 04, 05 and 08 rely on.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+| Tema projekta | Šta iz ovog modula koristi |
+|---|---|
+| 02 · Histopatologija | isečci, preklapanje, rekonstrukcija maske |
+| 04 · Fluoroskopija | deformabilna registracija, vremensko filtriranje |
+| 05 · Mikrokalcifikacije | detekcija u izvornoj rezoluciji, spajanje duplikata |
+| 06 · Tumor mozga | nivo analize, agregacija po pacijentu |
+| 08 · Senke rebara | restauracija sa algoritamskom referencom |
+| 09 · Zubi 3D | segmentacija površinskih mreža, instance i identitet |
+:::
+
+::: en
+| Project topic | What it uses from this module |
+|---|---|
+| 02 · Histopathology | patches, overlap, mask reconstruction |
+| 04 · Fluoroscopy | deformable registration, temporal filtering |
+| 05 · Microcalcifications | detection at native resolution, merging duplicates |
+| 06 · Brain tumour | level of analysis, patient-level aggregation |
+| 08 · Rib shadows | restoration with an algorithmic reference |
+| 09 · 3D teeth | surface-mesh segmentation, instances and identity |
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Model segmentacije radi na isečcima 512 × 512. Šta tačno treba proveriti pre treninga da biste znali da je rekonstrukcija maske ispravna?
+2. Koja je razlika između polja pomeraja „iz A u B“ i „iz B u A“, i kako biste to proverili na poznatoj translaciji?
+3. Ako je referentna slika u restauraciji izlaz drugog algoritma, šta model koji je savršeno imitira može, a šta ne može da tvrdi?
+:::
+
+::: en
+1. A segmentation model works on 512 × 512 patches. What exactly should you check before training to know that mask reconstruction is correct?
+2. What is the difference between an "A to B" and a "B to A" displacement field, and how would you check it on a known translation?
+3. If the reference image in restoration is the output of another algorithm, what can and cannot a model that imitates it perfectly claim?
+::: -->

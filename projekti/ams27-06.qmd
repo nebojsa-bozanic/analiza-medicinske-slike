@@ -1,0 +1,116 @@
+---
+title: "[AMS27-06 · Klasifikacija tumora mozga i provera curenja podataka]{.sr}[AMS27-06 · Brain tumour classification and a data-leakage check]{.en}"
+pagetitle: "AMS27-06 · Klasifikacija tumora mozga i provera curenja podataka"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** srednja · **Resursi:** GPU poželjan · **Podaci:** javno (figshare)
+
+Jedan MR pregled daje više preseka istog tumora i okolne anatomije. Kada se preseci dele nasumično, model može pri učenju videti druge slike pacijenta kojeg kasnije ocenjujemo. Poređenje kontrolisanih podela pokazuje koliko taj izbor utiče na zaključak o prepoznavanju tipa tumora kod novog pacijenta.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** medium · **Resources:** GPU preferred · **Data:** public (figshare)
+
+A single MR examination gives several slices of the same tumour and surrounding anatomy. When slices are split at random, the model may see, during training, other images of the patient we later evaluate. Comparing controlled splits shows how much this choice affects the conclusion about recognising the tumour type in a new patient.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Koliko prisustvo drugih preseka istog pacijenta u treningu utiče na macro-F1 na istim test presecima u poređenju sa strogom podelom po pacijentu, i da li je pretrenirani foundation enkoder manje osetljiv na takvo curenje od malog CNN-a?
+:::
+
+::: en
+How much does the presence of other slices of the same patient in training affect macro-F1 on the same test slices compared with a strict patient-level split, and is a pretrained foundation encoder less sensitive to such leakage than a small CNN?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Koristite isključivo Cheng/figshare skup (tri klase tumora, 2D preseci sa identifikatorima pacijenata; Kaggle skup je izvan zadatka). Ulaz je presek, izlaz su tri skora. Prijavite broj pacijenata i preseka po klasi.
+:::
+
+::: en
+Use only the Cheng/figshare dataset (three tumour classes, 2D slices with patient identifiers; the Kaggle dataset is out of scope). The input is a slice and the output is three scores. Report the number of patients and slices per class.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+Izdvojite pacijente za validaciju i test. Zaključajte iste test preseke za sve uslove, a deo drugih preseka test pacijenata rezervišite za kontrolu curenja. Obučite isti mali 2D CNN u ispravnoj podeli (svi trening preseci od drugih pacijenata) i u namerno kontaminiranoj kontroli (unapred određen, izvodljiv udeo trening preseka zamenjen rezervisanim presecima istih klasa), uz isti ukupan broj trening primera, recept i validaciju.
+:::
+
+::: en
+Set aside patients for validation and test. Lock the same test slices for all conditions, and reserve some other slices of the test patients for the leakage control. Train the same small 2D CNN with a correct split (all training slices from other patients) and in a deliberately contaminated control (a predefined, feasible proportion of training slices replaced by reserved slices of the same classes), with the same total number of training examples, recipe and validation.
+:::
+
+## [B1 · Audit podele i neslaganje po pacijentu (Član 1)]{.sr}[B1 · Split audit and patient-level disagreement (Member 1)]{.en} {#b1}
+
+::: sr
+Broj zajedničkih ID-jeva treninga i testa za oba uslova, matrica zabune i razlika u macro-F1 na istim presecima (interval razlike ponovnim uzorkovanjem istih pacijenata); prikaz pacijenta čiji se skorovi razlikuju između preseka i signal trijaže zasnovan na tom neslaganju (prag sa validacije).
+:::
+
+::: en
+The number of shared training and test IDs for both conditions, the confusion matrix and the difference in macro-F1 on the same slices (interval of the difference by resampling the same patients); a patient whose scores differ between slices, and a triage signal based on that disagreement (threshold from validation).
+:::
+
+## [B2 · Foundation enkoder pod curenjem i analiza po pacijentima (Član 2)]{.sr}[B2 · Foundation encoder under leakage and patient-level analysis (Member 2)]{.en} {#b2}
+
+::: sr
+Ponovite oba uslova (čistu i kontaminiranu podelu) sa zamrznutim pretreniranim enkoderom (DINOv2 ili BiomedCLIP) i linearnom glavom na istim test presecima; uporedite dobitak od curenja sa malim 2D CNN-om (uz upareni interval poverenja), analizirajte razliku po klasama i proverite kako se rezultat menja kada skorove agregirate po pacijentu.
+:::
+
+::: en
+Repeat both conditions (clean and contaminated split) with a frozen pretrained encoder (DINOv2 or BiomedCLIP) and a linear head on the same test slices; compare the gain from leakage with the small 2D CNN (with a paired confidence interval), analyse the difference by class and check how the result changes when scores are aggregated per patient.
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Ponavljanje eksperimenta na još dve nezavisne podele, kriva kontaminacije sa više nivoa udela (npr. 0%, 10%, 25% i 50%), okluzioni test sa zaklanjanjem tumora u odnosu na kontrolnu oblast ili analiza uticaja prostorne blizine preseka (prethodno proveriti da li se redosled preseka unutar iste ravni može pouzdano rekonstruisati).
+:::
+
+::: en
+Repeating the experiment on two more independent splits, a contamination curve with several proportions (e.g. 0%, 10%, 25% and 50%), an occlusion test hiding the tumour compared with a control region, or an analysis of the effect of spatial proximity of slices (first check whether the order of slices within the same plane can be reliably reconstructed).
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Jedan skup, unapred određene podele, izveštaj o preklapanju ID-jeva, poređenje CNN-a i pretreniranog enkodera na istim test presecima u čistom i kontaminiranom režimu, kao i analizu po klasama i agregaciji po pacijentu.
+:::
+
+::: en
+One dataset, predefined splits, an ID-overlap report, a comparison of the CNN and the pretrained encoder on the same test slices in the clean and contaminated regimes, and the per-class and patient-aggregated analysis.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Samo čista podela procenjuje rad na novom pacijentu; prijavite i mali ili obrnut efekat.
+2. Preseci istog pacijenta su korelisani čak i kada nisu susedni.
+3. Proverite da figshare ima dovoljno preseka po pacijentu u svakoj klasi pre definisanja udela kontaminacije.
+4. Manji dobitak od curenja kod zamrznutog enkodera može poticati od manjeg broja parametara koji se uče, a ne od boljeg uopštavanja; uporedite i apsolutni macro-F1 u čistoj podeli.
+5. Za interval poverenja razlike dobitaka koristite bootstrap po pacijentima, u kom se ista uzorkovana grupa pacijenata koristi za sva četiri modela.
+:::
+
+::: en
+1. Only the clean split estimates performance on a new patient; report a small or reversed effect too.
+2. Slices of the same patient are correlated even when they are not adjacent.
+3. Check that figshare has enough slices per patient in each class before defining the contamination proportion.
+4. A smaller gain from leakage for the frozen encoder may come from fewer trainable parameters rather than better generalisation; compare the absolute macro-F1 on the clean split as well.
+5. For the confidence interval of the difference in gains, use a patient-level bootstrap in which the same resampled group of patients is used for all four models.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+Figshare Brain Tumor Dataset – Jun Cheng (<https://doi.org/10.6084/m9.figshare.1512427>).
+:::
+
+::: en
+Figshare Brain Tumor Dataset – Jun Cheng (<https://doi.org/10.6084/m9.figshare.1512427>).
+:::

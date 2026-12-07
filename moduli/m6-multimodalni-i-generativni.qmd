@@ -1,0 +1,92 @@
+---
+title: "[M6 · Multimodalni i generativni modeli]{.sr}[M5 · Multimodal and generative models]{.en}"
+pagetitle: "M6 · Multimodalni i generativni modeli · Multimodal and generative models"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Modeli koji povezuju sliku i tekst omogućavaju klasifikaciju bez treninga, a generativni modeli prave realistične sintetičke snimke. Oba otvaraju nove mogućnosti i nove načine da se rezultat pogrešno protumači.
+:::
+
+::: en
+Models that link images and text make classification possible without training, and generative models produce realistic synthetic scans. Both open new possibilities, and new ways to misinterpret a result.
+:::
+
+## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+
+::: sr
+Posle modula student ume da:
+
+- objasni kako modeli tipa CLIP povezuju sliku i tekst i kako se koriste za zero-shot klasifikaciju;
+- opiše princip difuzionih modela i šta znači uslovno generisanje;
+- kritički proceni metrike generativnih modela (npr. FID) i njihova ograničenja u medicini;
+- proceni kada sintetički podaci pomažu, a kada uvode novu pristrasnost ili curenje.
+:::
+
+::: en
+After the module, the student is able to:
+
+- explain how CLIP-type models link images and text and how they are used for zero-shot classification;
+- describe the principle of diffusion models and what conditional generation means;
+- critically assess metrics for generative models (e.g. FID) and their limitations in medicine;
+- judge when synthetic data helps and when it introduces new bias or leakage.
+:::
+
+## [Teme]{.sr}[Topics]{.en} {#teme}
+
+::: sr
+1. Slika–tekst modeli: CLIP, BiomedCLIP; zero-shot klasifikacija i izbor teksta upita.
+2. Medicinski izveštaji kao slab nadzor.
+3. Generativni modeli: autoenkoderi, difuzija, latentna difuzija; uslovno generisanje.
+4. Evaluacija generisanih slika: FID, stručna procena, korisnost za zadatak.
+5. Sintetički podaci za augmentaciju i rizici: pamćenje trening slika, curenje, lažna raznolikost.
+:::
+
+::: en
+1. Image–text models: CLIP, BiomedCLIP; zero-shot classification and choosing the prompt text.
+2. Medical reports as weak supervision.
+3. Generative models: autoencoders, diffusion, latent diffusion; conditional generation.
+4. Evaluating generated images: FID, expert assessment, usefulness for the task.
+5. Synthetic data for augmentation and its risks: memorisation of training images, leakage, false diversity.
+:::
+
+## [Materijali]{.sr}[Materials]{.en} {#materijali}
+
+::: sr
+- Uvod u generativne modele i FID postoji u [AMS24-4 · Evaluacija](../materijali/ams24/AMS24-4_Evaluacija.pptx).
+
+::: {.dopuna}
+**Za dopunu:** Dodati slajdove.
+:::
+:::
+
+::: en
+- An introduction to generative models and FID is in [AMS24-4 · Evaluation](../materijali/ams24/AMS24-4_Evaluacija.pptx) (in Serbian).
+
+<!-- ::: {.dopuna}
+**To be completed:** slides for the redesigned module.
+::: -->
+:::
+
+## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+
+::: sr
+Modul je izborna podloga za proširenja: zero-shot poređenje u temi 07, generativne pristupe restauraciji u temama 03 i 08, i sintetičke deformacije u temi 04.
+:::
+
+::: en
+The module is an optional basis for extensions: a zero-shot comparison in topic 07, generative approaches to restoration in topics 03 and 08, and synthetic deformations in topic 04.
+:::
+
+<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
+
+::: sr
+1. Zašto se tačnost zero-shot klasifikatora može drastično promeniti samo promenom formulacije teksta upita?
+2. Sintetički snimci napravljeni modelom treniranim na celom skupu koriste se za augmentaciju trening skupa. Gde je curenje?
+:::
+
+::: en
+1. Why can the accuracy of a zero-shot classifier change drastically just by rewording the prompt text?
+2. Synthetic scans produced by a model trained on the whole dataset are used to augment the training set. Where is the leakage?
+::: -->

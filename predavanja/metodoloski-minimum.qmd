@@ -1,0 +1,265 @@
+---
+title: "Metodološki minimum"
+subtitle: "Podela · neizvesnost · trijaža · intervencione provere"
+author: "Analiza medicinske slike · 2026–27"
+format:
+  revealjs:
+    slide-number: true
+    smaller: true
+    scrollable: true
+    theme: simple
+    toc: false
+    lang: sr-Latn
+---
+
+## Zašto ovo predavanje
+
+- Agent za nekoliko minuta napiše trening, evaluaciju i grafikone.
+- Agent **ne zna** šta je u vašem skupu nezavisna jedinica, šta sme da se bira na testu i šta broj sme da tvrdi.
+- Svih 12 tema projekta traži iste četiri stvari:
+
+| Blok | Pitanje na koje odgovara |
+|---|---|
+| 1 · Podela | Da li broj važi za **novog** pacijenta? |
+| 2 · Neizvesnost | Koliko je broj **pouzdan**? |
+| 3 · Trijaža i kalibracija | **Kada** modelu ne treba verovati? |
+| 4 · Intervencione provere | Na **čemu** model zasniva odluku? |
+
+Na K1 svaki tim pokazuje ručni obračun jedne metrike. Danas vežbamo baš to.
+
+# Blok 1 · Jedinica analize i podela {background-color="#eef3f8"}
+
+## Šta je nezavisna jedinica
+
+Jedinica je ono što bi u stvarnoj primeni bilo **novo**.
+
+| Tema | Nezavisna jedinica | Šta je „unutar“ jedinice |
+|---|---|---|
+| 06 · Tumor mozga | pacijent | više preseka istog tumora |
+| 02 · Histopatologija | pacijent (ili preparat) | hiljade isečaka |
+| 05 · Mamografija | pacijentkinja | CC i MLO projekcije, dva kruga skrininga |
+| 07 · Endoskopija | procedura | uzastopni kadrovi |
+| 01 · DECT fantom | akvizicija | preseci istog snimanja |
+
+**Pravilo:** sve što je izvedeno iz iste jedinice (preseci, isečci, augmentacije, šumovite verzije) ide u **istu** podelu.
+
+## Primer: nasumična podela po presecima
+
+Figshare skup tumora mozga: 233 pacijenta, 3064 preseka.
+
+- Nasumična podela preseka: skoro svaki test pacijent ima i preseke u treningu.
+- Model vidi tumor tog pacijenta tokom učenja, pa test meri **prepoznavanje već viđenog**, a ne rad na novom pacijentu.
+- Rezultat izgleda bolje, a pitanje na koje odgovara je pogrešno.
+
+```python
+train_ids = set(df_train.patient_id)
+test_ids  = set(df_test.patient_id)
+assert train_ids.isdisjoint(test_ids), train_ids & test_ids
+```
+
+Ovu proveru pišete i pokrećete **sami**, ne samo agent. Ide u dnevnik verifikacije.
+
+## Tri skupa, tri uloge
+
+| Skup | Šta se na njemu radi | Šta je zabranjeno |
+|---|---|---|
+| Trening | učenje težina; računanje normalizacije | — |
+| Validacija | izbor hiperparametara, praga, konfiguracije, epohe | — |
+| Test | **jedan** završni krug, posle K3 | bilo kakav izbor |
+
+- Normalizacija (srednja vrednost, std, PCA, normalizacija boje) računa se **samo na treningu**.
+- Prag za trijažu ili radnu tačku bira se na **validaciji**.
+- Poređenje napravljeno posle pogleda na test označava se kao **istraživačko**.
+
+## Pitanje za vas
+
+Tim u temi 02 računa normalizaciju boje na svim slikama pre podele, „jer je to samo predobrada“.
+
+1. Da li je to curenje?
+2. Koliko bi to moglo da promeni rezultat?
+3. Kako biste to dokumentovali u dnevniku?
+
+# Blok 2 · Neizvesnost: bootstrap {background-color="#eef3f8"}
+
+## Zašto jedan broj nije dovoljan
+
+- Test skup u većini tema ima **10–40 pacijenata**.
+- Dice 0,80 na 12 pacijenata i Dice 0,80 na 1200 pacijenata nisu ista informacija.
+- Interval poverenja kaže koliko bi se broj promenio da smo imali **drugih** pacijenata iz iste populacije.
+
+Bootstrap to procenjuje bez formula:
+
+1. Iz test skupa izvucite **pacijente**, sa vraćanjem, isto toliko koliko ih ima.
+2. Izračunajte metriku na tom uzorku.
+3. Ponovite 10.000 puta.
+4. 2,5. i 97,5. percentil daju 95% interval poverenja.
+
+## Ručni primer: pet pacijenata
+
+Dice po pacijentu: P1 = 0,90 · P2 = 0,60 · P3 = 0,80 · P4 = 0,85 · P5 = 0,75. Srednji Dice = **0,78**.
+
+| Bootstrap uzorak | Pacijenti | Srednji Dice |
+|---|---|---|
+| 1 | P1, P1, P3, P4, P5 | (0,90 + 0,90 + 0,80 + 0,85 + 0,75) / 5 = **0,84** |
+| 2 | P2, P2, P3, P5, P5 | (0,60 + 0,60 + 0,80 + 0,75 + 0,75) / 5 = **0,70** |
+| 3 | P1, P3, P4, P4, P4 | (0,90 + 0,80 + 0,85 + 0,85 + 0,85) / 5 = **0,85** |
+
+Posle 10.000 uzoraka: 95% interval ≈ **[0,68; 0,86]**.
+
+Isti broj (0,78), a raspon je skoro 20 poena Dice-a. Sa pet pacijenata to je pošten odgovor.
+
+## Uzorkujte jedinicu, ne sliku
+
+Istih pet pacijenata, svaki sa 20 preseka sličnog Dice-a (ukupno 100 preseka):
+
+| Šta se uzorkuje | 95% interval |
+|---|---|
+| pacijenti (5) | **[0,68; 0,86]** |
+| preseci (100) | [0,76; 0,81] |
+
+- Uzorkovanje preseka pretvara se da imamo 100 nezavisnih merenja, a imamo pet.
+- Interval je **lažno uzak**, više od tri puta uži.
+- Ista greška kao kod podele: pogrešna jedinica.
+
+## Upareno poređenje
+
+Dve metode, **istih** 12 test pacijenata.
+
+| | Srednji Dice | 95% interval |
+|---|---|---|
+| Metoda A | 0,794 | [0,726; 0,856] |
+| Metoda B | 0,824 | [0,765; 0,877] |
+| **Razlika B − A** | **0,030** | **[0,020; 0,040]** |
+
+- Pojedinačni intervali se jako preklapaju; zaključak „nema razlike“ bio bi **pogrešan**.
+- B je bolja kod skoro svakog pacijenta. Uparivanje uklanja razliku **između pacijenata**, koja je mnogo veća od razlike između metoda.
+- U bootstrapu se za obe metode koristi **isti** uzorak pacijenata, pa se računa razlika.
+
+## Kod
+
+```python
+rng = np.random.default_rng(0)
+n = len(dice_a)                       # broj pacijenata
+idx = rng.integers(0, n, size=(10_000, n))
+
+razlika = dice_b[idx].mean(1) - dice_a[idx].mean(1)
+ci = np.percentile(razlika, [2.5, 97.5])
+```
+
+- `dice_a[i]` i `dice_b[i]` moraju biti **isti** pacijent i.
+- Za metrike koje se ne računaju po pacijentu (macro-F1, FROC), u svakom ponavljanju izračunajte celu metriku na preseku uzorkovanih pacijenata.
+- Ako nezavisnih jedinica ima manje od pet: prikažite pojedinačne rezultate i ne računajte interval.
+
+# Blok 3 · Trijaža i kalibracija {background-color="#eef3f8"}
+
+## Model ne mora uvek da odluči
+
+U kliničkoj primeni dobar sistem kaže: „ovo pogledaj ti“.
+
+Signal za ručnu proveru mora biti **dostupan pri primeni**, bez reference:
+
+| Signal | Primer teme |
+|---|---|
+| entropija ili maksimalna verovatnoća | 06, 07, 11 |
+| neslaganje predikcija pri maloj promeni ulaza | 12 |
+| nestabilnost pri pomeranju mreže isečaka | 02, 05 |
+| nesaglasnost registracije u oba smera | 04 |
+| udeo ivice bez podrške gradijenta | 10 |
+| lokalni šum u ROI-ju | 01 |
+
+Prag se bira na **validaciji**. Na K1 tim definiše šta je „velika greška“.
+
+## Kako se trijaža prijavljuje
+
+Test: 200 slučajeva, od toga **20 velikih grešaka** i 180 ispravnih. Signal označi **30** slučajeva, među kojima je **14** velikih grešaka.
+
+| Mera | Brojilac / imenilac | Vrednost |
+|---|---|---|
+| Uhvaćene velike greške | 14 / 20 | **70%** |
+| Nepotrebna upozorenja | 16 / 180 | **8,9%** |
+| Opterećenje ručnom proverom | 30 / 200 | 15% |
+
+- Uvek **brojilac i imenilac**, ne samo procenat.
+- Cena trijaže: na svakih 30 pregledanih slučajeva, 16 je bilo nepotrebno, a 6 velikih grešaka je i dalje prošlo.
+
+## Isto pitanje kao PPV
+
+Iz predavanja o evaluaciji: skrining mamografijom, prevalenca 1%, osetljivost 90%, specifičnost 91%.
+
+PPV = (0,01 · 0,90) / (0,01 · 0,90 + 0,99 · 0,09) ≈ **9,2%**
+
+- Kada je stvarnih problema malo, većina upozorenja je lažna, čak i uz dobar test.
+- Trijaža ima isti problem: ako model retko greši, većina označenih slučajeva biće ispravna.
+- Zato se prijavljuju i uhvaćene greške **i** nepotrebna upozorenja.
+
+## Kalibracija: šta znači skor 0,9
+
+Model je kalibrisan ako je, među svim predikcijama sa skorom oko 0,9, tačno oko 90%.
+
+**Dijagram pouzdanosti:** predikcije u grupe po maksimalnoj verovatnoći; za svaku grupu srednja verovatnoća naspram udela tačnih.
+
+$$
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\,\bigl|\,\text{tačnost}_b - \text{pouzdanost}_b\,\bigr|
+$$
+
+gde je $n_b$ broj predikcija u grupi $b$, a $N$ ukupan broj predikcija.
+
+- Uz svaku grupu napišite **broj primera**: grupa sa 4 primera ne govori ništa.
+- Kalibracija se često pokvari pri prelasku u drugu bazu (tema 07), čak i kad tačnost malo padne.
+
+# Blok 4 · Intervencione provere i prečice {background-color="#eef3f8"}
+
+## Mapa značajnosti nije dokaz
+
+- Grad-CAM i slične mape pokazuju **korelaciju** između piksela i skora.
+- Lepo izgledaju i kada model gleda pogrešnu stvar.
+- **Intervencija** menja ulaz i meri promenu skora. To je eksperiment, a ne slika.
+
+## Okluzija sa kontrolnom oblašću
+
+| Uslov | Šta se menja | Šta merimo |
+|---|---|---|
+| Zaklon lezije | lezija se prekrije | pad skora predviđene klase |
+| Kontrolni zaklon | prekrije se oblast **iste veličine** van lezije | pad skora |
+
+- Ako skor padne **samo** pri zaklonu lezije, model se oslanja na leziju.
+- Ako padne podjednako, efekat dolazi od zaklona kao takvog (veštačka ivica, izgubljen kontekst).
+- Bez kontrole test ne dokazuje ništa.
+
+## Prečice
+
+Model nauči nešto što je u podacima povezano sa klasom, a nije bolest.
+
+| Prečica | Tema | Kako se razotkriva |
+|---|---|---|
+| torakalni dren uz pneumotoraks | 11 | osetljivost posebno za grupe sa i bez drena; variranje korelacije u treningu |
+| okviri, natpisi, izgled endoskopa | 07 | ista slika pre i posle maskiranja; druga baza |
+| drugi pacijenti u treningu | 06 | čista naspram kontaminirane podele na istim test presecima |
+| proizvođač skenera | 12 | test na drugom proizvođaču |
+
+Ukupni AUROC sakriva prečicu. Uvek pitajte: **koja podgrupa je najgora, i koliko primera ima u njoj?**
+
+# Završetak {background-color="#eef3f8"}
+
+## Kontrolni spisak pre K1
+
+- [ ] Nezavisna jedinica je imenovana, a podela sačuvana kao spisak ID-jeva.
+- [ ] Provera preseka ID-jeva treninga i testa prolazi (prazan skup).
+- [ ] Normalizacija i svi izbori napravljeni su na treningu i validaciji.
+- [ ] Jedna metrika izračunata ručno na malom primeru i upoređena sa kodom.
+- [ ] Bootstrap uzorkuje nezavisne jedinice; za poređenja je uparen.
+- [ ] „Velika greška“ i signal za trijažu definisani pre testa.
+- [ ] Planirana bar jedna intervenciona provera sa kontrolom.
+
+## Domaći zadatak
+
+Metode A i B na šest test pacijenata (Dice):
+
+| Pacijent | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | 0,82 | 0,64 | 0,90 | 0,71 | 0,88 | 0,59 |
+| B | 0,85 | 0,66 | 0,89 | 0,76 | 0,90 | 0,65 |
+
+1. Izračunajte srednji Dice za A i B i srednju razliku.
+2. Ručno napravite dva bootstrap uzorka **parova** i izračunajte razliku za svaki.
+3. Napišite u dve rečenice zašto je upareno poređenje ovde jače od poređenja dva odvojena intervala.

@@ -1,0 +1,110 @@
+---
+title: "[AMS27-09 · Segmentacija i identifikacija zuba na 3D skenu]{.sr}[AMS27-09 · Tooth segmentation and identification on 3D scans]{.en}"
+pagetitle: "AMS27-09 · Segmentacija i identifikacija zuba na 3D skenu"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+**Tim:** 2 člana · **Težina:** teža · **Resursi:** GPU (preporučeno 16 GB) · **Podaci:** javno (3DTeethSeg22)
+
+Intraoralni skener beleži površinu zubnog luka kao trodimenzionalnu mrežu. Za izdvajanje pojedinačnog zuba potrebno je pronaći granicu prema gingivi i susednim zubima, čak i na mestima gde su krunice u kontaktu. Greška na maloj kontaktnoj površini može spojiti dva zuba iako je najveći deo vilice pravilno označen.
+:::
+
+::: en
+**Team:** 2 members · **Difficulty:** harder · **Resources:** GPU (16 GB recommended) · **Data:** public (3DTeethSeg22)
+
+An intraoral scanner records the surface of the dental arch as a three-dimensional mesh. To isolate an individual tooth, the boundary with the gingiva and the adjacent teeth must be found, even where crowns are in contact. An error on a small contact surface can merge two teeth even though most of the jaw is labelled correctly.
+:::
+
+## [Projektno pitanje]{.sr}[Project question]{.en} {#pitanje}
+
+::: sr
+Može li 3D model pouzdano da razdvoji susedne zube na kontaktnim površinama i dodeli ispravnu FDI oznaku bez zamene leve i desne strane vilice?
+:::
+
+::: en
+Can a 3D model reliably separate adjacent teeth at contact surfaces and assign the correct FDI label without swapping the left and right sides of the jaw?
+:::
+
+## [Podaci i izlaz]{.sr}[Data and output]{.en} {#podaci}
+
+::: sr
+Intraoralni 3D površinski skenovi (mreže temena) i oznake po temenu (gingiva ili FDI broj zuba). Obavezna je verifikacija očuvanja korespondencije oznaka pri poduzorkovanju i interpolaciji nazad na punu mrežu.
+:::
+
+::: en
+Intraoral 3D surface scans (vertex meshes) and per-vertex labels (gingiva or FDI tooth number). It is mandatory to verify that label correspondence is preserved during downsampling and interpolation back to the full mesh.
+:::
+
+## [Osnovni eksperiment (zajedno)]{.sr}[Baseline experiment (joint)]{.en} {#osnovni}
+
+::: sr
+(1) Podela po pacijentu (gornja i donja vilica istog pacijenta u istoj podeli). (2) Polazni model iz 3DTeethSeg22 okvira, bez pisanja 3D arhitekture od nule. (3) IoU po prisutnom zubu, srednji IoU po vilici i eksplicitno pravilo penalizacije za propušten ili lažno predviđen zub.
+:::
+
+::: en
+(1) Split by patient (upper and lower jaw of the same patient in the same split). (2) A baseline model from the 3DTeethSeg22 framework, without writing a 3D architecture from scratch. (3) IoU per present tooth, mean IoU per jaw and an explicit penalty rule for a missed or falsely predicted tooth.
+:::
+
+## [B1 · Stabilnost i tipovi grešaka (Član 1)]{.sr}[B1 · Stability and error types (Member 1)]{.en} {#b1}
+
+::: sr
+Višestruko stohastičko poduzorkovanje istog skena, projekcija na punu mrežu i mapa neslaganja temena; razdvojena analiza tri klase grešaka: (a) spajanje dva susedna zuba, (b) greška granice sa gingivom, (c) zamena FDI identiteta (posebno simetričnih kvadranata 1x/2x i 3x/4x); signal trijaže: udeo nestabilnih temena po zubu.
+:::
+
+::: en
+Repeated stochastic downsampling of the same scan, projection onto the full mesh and a vertex-disagreement map; a separate analysis of three error classes: (a) merging two adjacent teeth, (b) gingival boundary error, (c) swapping FDI identity (especially the symmetric quadrants 1x/2x and 3x/4x); a triage signal: the proportion of unstable vertices per tooth.
+:::
+
+## [B2 · Ciljana izmena modela (Član 2)]{.sr}[B2 · A targeted model change (Member 2)]{.en} {#b2}
+
+::: sr
+Jedna ciljana izmena polaznog modela (npr. gustina uzorkovanja ili dodatne lokalne geometrijske karakteristike: normale, zakrivljenost); upareno poređenje sa polaznim modelom na istim skenovima za svaku od tri klase grešaka (popravlja li izmena kontaktne zone ili samo prosečan IoU?).
+:::
+
+::: en
+One targeted change to the baseline model (e.g. sampling density or additional local geometric features: normals, curvature); a paired comparison with the baseline model on the same scans for each of the three error classes (does the change fix the contact zones or only the average IoU?).
+:::
+
+## [Izborno proširenje]{.sr}[Optional extension]{.en} {#prosirenje}
+
+::: sr
+Otpornost modela na proredu mreže (decimaciju) ili parcijalne zubne lukove (nedostatak zuba).
+:::
+
+::: en
+Robustness of the model to mesh decimation or partial dental arches (missing teeth).
+:::
+
+## [Šta pokazujete na odbrani]{.sr}[What you show at the defense]{.en} {#odbrana}
+
+::: sr
+Provera korespondencije temena pri rekonstrukciji mreže; IoU po zubu i vilici; razdvojena analiza tri tipa greške za oba modela; 3D mapa nestabilnosti.
+:::
+
+::: en
+A vertex-correspondence check during mesh reconstruction; IoU per tooth and per jaw; separate analysis of the three error types for both models; a 3D instability map.
+:::
+
+## [Zamke]{.sr}[Pitfalls]{.en} {#zamke}
+
+::: sr
+1. Visok prosečan IoU po temenima sakriva spajanje dva zuba jer kontaktna zona ima mali broj temena.
+2. Simetrija leve i desne polovine vilice često izaziva zamenu kvadranata koju globalni prosek maskira.
+:::
+
+::: en
+1. A high average per-vertex IoU hides the merging of two teeth, because the contact zone has few vertices.
+2. The symmetry of the left and right halves of the jaw often causes quadrant swaps that the global average masks.
+:::
+
+## [Pristup podacima]{.sr}[Data access]{.en} {#pristup}
+
+::: sr
+3DTeethSeg22 / Teeth3DS repozitorijum (<https://github.com/abenhamadou/3dteethseg22_challenge> i <https://osf.io/xctdy/>).
+:::
+
+::: en
+3DTeethSeg22 / Teeth3DS repository (<https://github.com/abenhamadou/3dteethseg22_challenge> and <https://osf.io/xctdy/>).
+:::
