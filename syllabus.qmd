@@ -40,7 +40,7 @@ This page collects the rules of the course in one place: what is taught, how it 
 :::
 
 ::: sr
-Raspored je okvirno dat po nedeljama semestra. Tok projekta (K0–K3) se računa od dodele teme, pa su preseci stanja ovde upisani u nedelju semestra u koju padaju.
+Raspored je okvirno dat po nedeljama semestra. Tok projekta (K0–K3) se računa od dodele teme, odgovarajući preseci stanja prikazani su u nedeljama semestra u kojima su predviđeni.
 :::
 
 ::: en

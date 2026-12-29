@@ -7,7 +7,8 @@ filters:
 ---
 
 ::: sr
-Za svaki modul postoji kratak kviz za samoproveru. Pitanja su tri vrste: izbor jednog odgovora, računska pitanja sa novim brojevima pri svakom pokušaju i otvorena pitanja čiji se odgovor otkriva klikom. Ništa se ne beleži i kviz možete raditi koliko puta hoćete.
+Rezultati kviza se ne evidentiraju, a broj pokušaja nije ograničen. 
+Kviz ne utiče na ocenu, već služi kao priprema za testove na kojima se pojavljuju pitanja istog tipa.
 
 | Modul | Provera znanja | Pitanja | Na testu |
 |---|---|---|---|
@@ -19,7 +20,7 @@ Za svaki modul postoji kratak kviz za samoproveru. Pitanja su tri vrste: izbor j
 
 : {tbl-colwidths="[50,22,12,16]"}
 
-Kviz nije deo ocene. Pitanja istog tipa, često sa drugim brojevima, dolaze na testove.
+Kviz se ne ocenjuje, ali se na testovima pojavljuju pitanja istog tipa, često sa izmenjenim numeričkim vrednostima.
 :::
 
 ::: en

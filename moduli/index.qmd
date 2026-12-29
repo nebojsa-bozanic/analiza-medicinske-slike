@@ -8,7 +8,7 @@ filters:
 ::: sr
 Predmet ima pet modula, i svaki odgovara na jedno pitanje. Na strani modula je sve što vam za njega treba: predavanje, vežba, šta treba da znate i šta nosite u projekat.
 
-**Kako ide:** na predavanju vidite problem → na vežbi ga sami otkrijete u izlazu agenta → na projektu ga proveravate na svojim podacima, kroz [Listu za praćenje projekta](../projekti/lista.qmd).
+**Svaki modul prati isti princip rada:** na predavanju vidite problem → na vežbi ga sami otkrijete u izlazu agenta → na projektu ga proveravate na svojim podacima, kroz [Listu za praćenje projekta](../projekti/lista.qmd).
 
 | Nedelja | Modul | Pitanje | Vežba | U projektu |
 |---|---|---|---|---|
