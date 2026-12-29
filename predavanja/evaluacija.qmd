@@ -1,0 +1,1499 @@
+---
+title: "[Podaci i evaluacija]{.sr}[Data and evaluation]{.en}"
+subtitle: "[Analiza medicinske slike · M3]{.sr}[Medical Image Analysis · M3]{.en}"
+pagetitle: "Podaci i evaluacija · Data and evaluation"
+lang: sr-Latn
+resources:
+  - evaluacija/anim/*.mp4
+  - evaluacija/anim/*.jpg
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: evaluacija-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M3 · Podaci i evaluacija](../moduli/m3-podaci-i-evaluacija.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](evaluacija-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Animacije su napravljene u [Manim](https://www.manim.community/)-u; izvorni kod animacija i slika je u `predavanja/evaluacija/manim/`.
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M3 · Data and evaluation](../moduli/m3-podaci-i-evaluacija.qmd). **This lecture is also available as slides:** [open slides](evaluacija-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). The animations were made with [Manim](https://www.manim.community/); the source code of the animations and figures is in `predavanja/evaluacija/manim/`.
+:::
+:::
+:::
+
+## [Danas ćemo proći]{.sr}[Today's outline]{.en} {#pregled .zbijeno}
+
+{{< include ../_layout/boje.qmd >}}
+
+::: sr
+:::: {.columns}
+::: {.column width="50%"}
+**Prvi deo (5. nedelja)**
+
+1. **Podaci:** odakle su, ko je pravio referencu, šta je nezavisna jedinica i kako se dele
+2. **Dizajn eksperimenta:** šta tačno poredite i odakle dolazi rasipanje
+3. **Klasifikacija:** matrica zabune, macro-F1, prag, ROC i PR
+4. **Pozitivan nalaz:** zašto pozitivan test nije dijagnoza
+:::
+::: {.column width="50%"}
+**Drugi deo (6. nedelja)**
+
+5. **Segmentacija:** Dice, prazne maske, jedinica računanja, HD95
+6. **Detekcija:** uparivanje i FROC
+7. **Restauracija i merenje:** PSNR, SSIM, Bland–Altman
+8. **Od metrike do zaključka:** koja metrika za koji zadatak i kako se prijavljuje
+:::
+::::
+
+[Za svaku metriku pitamo isto: na čemu se računa, i šta može da sakrije?]{.pitanje}
+:::
+
+::: en
+:::: {.columns}
+::: {.column width="50%"}
+**Part one (week 5)**
+
+1. **Data:** where they come from, who made the reference, what the independent unit is, and how to split
+2. **Experimental design:** what exactly you compare and where the spread comes from
+3. **Classification:** confusion matrix, macro-F1, threshold, ROC and PR
+4. **A positive result:** why a positive test is not a diagnosis
+:::
+::: {.column width="50%"}
+**Part two (week 6)**
+
+5. **Segmentation:** Dice, empty masks, the unit of computation, HD95
+6. **Detection:** matching and FROC
+7. **Restoration and measurement:** PSNR, SSIM, Bland–Altman
+8. **From metric to conclusion:** which metric for which task, and how to report it
+:::
+::::
+
+[For every metric we ask the same thing: what is it computed on, and what can it hide?]{.pitanje}
+:::
+
+## [Kod boja]{.sr}[Colour code]{.en} {#kod-boja}
+
+::: sr
+Ista veličina ima istu boju u formulama, slikama i animacijama.
+
+| simbol | značenje | simbol | značenje |
+|---|---|---|---|
+| $\slika$ | slika (ulaz) | $\prag$ | prag odluke |
+| $\refy$ | referenca (oznaka stručnjaka) | $\skor$ | skor modela |
+| $\pred$ | predikcija modela | $\TPR$, $\FPR$ | stope istinski i lažno pozitivnih |
+| $\TP$, $\TN$ | ispravne odluke | $\FP$, $\FN$ | greške modela |
+:::
+
+::: en
+The same quantity has the same colour in formulas, figures and animations.
+
+| symbol | meaning | symbol | meaning |
+|---|---|---|---|
+| $\slika$ | image (input) | $\prag$ | decision threshold |
+| $\refy$ | reference (expert label) | $\skor$ | model score |
+| $\pred$ | model prediction | $\TPR$, $\FPR$ | true and false positive rates |
+| $\TP$, $\TN$ | correct decisions | $\FP$, $\FN$ | model errors |
+:::
+
+## [Šta merimo]{.sr}[What we measure]{.en} {#tok}
+
+::: sr
+![Model od slike pravi skor, prag ga pretvara u predikciju, a metrika poredi predikciju sa referencom.](evaluacija/slike/tok-evaluacije-sr.png)
+:::
+
+::: en
+![The model turns the image into a score, the threshold turns the score into a prediction, and the metric compares the prediction with the reference.](evaluacija/slike/tok-evaluacije-en.png)
+:::
+
+# [1 · Podaci]{.sr}[1 · Data]{.en} {#podaci background-color="#4a4a4a"}
+
+## [Pre podele: lična karta skupa]{.sr}[Before splitting: the dataset's ID card]{.en} {#licna-karta}
+
+::: sr
+| Pitanje | Zašto je važno |
+|---|---|
+| **Odakle su slike?** Centar, uređaj, period | model može da nauči uređaj umesto bolesti |
+| **Ko je pravio referencu, i kako?** | oznake iz izveštaja nisu isto što i oznake dva radiologa; [više](#referenca) |
+| **Postoji li ID pacijenta?** | bez njega ne možete da dokažete da nema curenja |
+| **Ima li duplikata ili spojenih izvora?** | ista slika u dva skupa, ili svaka klasa iz drugog izvora |
+| **Koja verzija i koja licenca?** | rezultat mora da može da se ponovi |
+
+Odgovore pišete na **K0**. Ako odgovora nema, i to je nalaz koji se prijavljuje.
+:::
+
+::: en
+| Question | Why it matters |
+|---|---|
+| **Where do the images come from?** Site, device, period | the model can learn the device instead of the disease |
+| **Who made the reference, and how?** | labels from reports are not the same as labels from two radiologists; [more](#referenca) |
+| **Is there a patient ID?** | without it you cannot prove there is no leakage |
+| **Are there duplicates or merged sources?** | the same image in two datasets, or each class from a different source |
+| **Which version and which licence?** | the result must be reproducible |
+
+You write the answers at **K0**. If there is no answer, that too is a finding to report.
+:::
+
+## [Koliko verno podaci prikazuju realnost?]{.sr}[How faithfully do the data represent reality?]{.en} {#bias}
+
+::: sr
+![](evaluacija/slike/pristrasnost-sr.png)
+
+Postoji **pristrasnost** (*bias*) u podacima koja se može preneti na model: model ne zna ništa o delu populacije koji nije video.
+:::
+
+::: en
+![](evaluacija/slike/pristrasnost-en.png)
+
+Data can carry **bias** that is passed on to the model: the model knows nothing about the part of the population it has not seen.
+:::
+
+## [Referenca nije istina]{.sr}[The reference is not the truth]{.en} {#referenca .zbijeno}
+
+::: sr
+Referencu je napravio čovek, pa i ona ima grešku, kao svako merenje.
+
+- **Segmentacija:** dva radiologa ne ucrtaju istu granicu. U izazovu BraTS Dice između čitača za delove tumora bio je **0,74–0,85** (Menze i sar., 2015).
+- **Klasifikacija:** isti snimak, dva čitača, dve klase. Slaganje se meri, na primer, Koenovim κ.
+- **Merenje:** isto merenje dva puta daje dva broja (Bland–Altman, deo 7).
+
+[Ako skup ima dva čitača, izračunajte njihovo slaganje istom metrikom kojom ocenjujete model.]{.pitanje}
+:::
+
+::: en
+The reference was made by a person, so it has an error too, like any measurement.
+
+- **Segmentation:** two radiologists do not draw the same boundary. In the BraTS challenge, Dice between readers for tumour sub-regions was **0.74–0.85** (Menze et al., 2015).
+- **Classification:** the same image, two readers, two classes. Agreement is measured, for example, with Cohen's κ.
+- **Measurement:** measuring the same thing twice gives two numbers (Bland–Altman, part 7).
+
+[If the dataset has two readers, compute their agreement with the same metric you use to score the model.]{.pitanje}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Na **K0** u ličnu kartu skupa upisujete: koliko je čitača, da li je svaki slučaj ucrtalo više njih, kako je rešeno neslaganje (konsenzus, glasanje, stariji radiolog) i da li je slaganje objavljeno.
+:::
+::: en
+At **K0** you add to the dataset's ID card: how many readers there were, whether each case was drawn by more than one, how disagreement was resolved (consensus, voting, a senior radiologist) and whether agreement was published.
+:::
+:::
+
+## [Slaganje čitača kao kontekst za rezultat]{.sr}[Reader agreement as context for the result]{.en} {#slaganje-citaca .zbijeno}
+
+::: sr
+![](evaluacija/slike/referenca-sr.png){style="max-height:320px"}
+
+- Siva traka nije interval poverenja. Da li je model 2 bolji od modela 1 kaže tek upareni interval razlike (M4).
+- Model sme da se slaže sa referencom bolje od čitača, jer prosečuje njihove slučajne greške. Proverite da nije naučio stil jednog čitača.
+- Pošteno: model i drugi čitač prema **istoj** referenci, na **istim** slučajevima.
+:::
+
+::: en
+![](evaluacija/slike/referenca-en.png){style="max-height:320px"}
+
+- The grey band is not a confidence interval. Only a paired interval of the difference (M4) says whether model 2 beats model 1.
+- A model may agree with the reference better than the readers do, by averaging out their random errors. Check it has not learned one reader's style.
+- Fair: model and second reader vs the **same** reference, on the **same** cases.
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Podaci na slici su sintetički (40 pacijenata); zadat je i zajednički deo greške, jer je slučaj koji je težak za čitače težak i za modele. Siva traka je raspon od 10. do 90. percentila Dice-a između dva čitača po pacijentu: opisuje koliko se čitači razlikuju, a ne koliko je nesigurna procena proseka. Slaganje čitača nije matematička gornja granica: ako čitači prave nezavisne slučajne greške oko granice, model može biti bliži stvarnoj granici od svakog od njih.
+:::
+::: en
+The data in the figure are synthetic (40 patients); a shared error term is included, because a case that is hard for the readers is also hard for the models. The grey band is the 10th to 90th percentile range of the per-patient Dice between the two readers: it describes how much the readers differ, not how uncertain the estimate of the mean is. Reader agreement is not a mathematical ceiling: if the readers make independent random errors around the boundary, a model can be closer to the true boundary than either of them.
+:::
+:::
+
+## [Šta je nezavisna jedinica]{.sr}[What is the independent unit]{.en} {#jedinica}
+
+::: sr
+Jedinica je ono što bi u stvarnoj primeni bilo **novo**.
+
+| Tema | Nezavisna jedinica | Šta je „unutar“ jedinice |
+|---|---|---|
+| 06 · Tumor mozga | pacijent | više preseka istog tumora |
+| 02 · Histopatologija | pacijent (ili preparat) | hiljade isečaka |
+| 05 · Mamografija | pacijentkinja | CC i MLO projekcije, dva kruga skrininga |
+| 07 · Endoskopija | procedura | uzastopni kadrovi |
+| 01 · DECT fantom | akvizicija | preseci istog snimanja |
+
+**Pravilo:** sve što je izvedeno iz iste jedinice (preseci, isečci, augmentacije, šumovite verzije) ide u **istu** podelu.
+:::
+
+::: en
+The unit is whatever would be **new** in real-world use.
+
+| Topic | Independent unit | What is "inside" the unit |
+|---|---|---|
+| 06 · Brain tumour | patient | several slices of the same tumour |
+| 02 · Histopathology | patient (or specimen) | thousands of patches |
+| 05 · Mammography | patient | CC and MLO views, two screening rounds |
+| 07 · Endoscopy | procedure | consecutive frames |
+| 01 · DECT phantom | acquisition | slices of the same scan |
+
+**Rule:** everything derived from the same unit (slices, patches, augmentations, noisy versions) goes into the **same** split.
+:::
+
+## [Curenje podataka]{.sr}[Data leakage]{.en} {#curenje}
+
+::: sr
+```{=html}
+<video class="ams-media" src="evaluacija/anim/curenje-podataka-sr.mp4" poster="evaluacija/anim/curenje-podataka-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="evaluacija/anim/curenje-podataka-en.mp4" poster="evaluacija/anim/curenje-podataka-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Jedan pacijent daje više preseka. Ako se dele preseci, preseci istog pacijenta završe i u treningu i u testu, pa model na testu „prepoznaje“ pacijenta. Rezultat je tada precenjen u odnosu na rad na novom pacijentu. Zato se deli po **nezavisnoj jedinici**: pacijentu, proceduri ili preparatu.
+:::
+::: en
+One patient contributes several slices. If slices are split, slices of the same patient end up in both training and test, so the model "recognises" the patient at test time. The result is then overestimated compared with performance on a new patient. That is why we split by the **independent unit**: patient, procedure or specimen.
+:::
+:::
+
+::: {.content-hidden when-format="revealjs"}
+
+### [Primer i provera u kodu]{.sr}[Example and a check in code]{.en} {#provera-podele}
+
+::: sr
+Figshare skup tumora mozga: 233 pacijenta, 3064 preseka.
+
+- Nasumična podela preseka: skoro svaki test pacijent ima i preseke u treningu.
+- Model vidi tumor tog pacijenta tokom učenja, pa test meri **prepoznavanje već viđenog**, a ne rad na novom pacijentu.
+- Rezultat izgleda bolje, a pitanje na koje odgovara je pogrešno.
+:::
+
+::: en
+Figshare brain tumour dataset: 233 patients, 3064 slices.
+
+- Random slice split: almost every test patient also has slices in training.
+- The model sees that patient's tumour during training, so the test measures **recognition of something already seen**, not performance on a new patient.
+- The result looks better, but it answers the wrong question.
+:::
+
+```python
+train_ids = set(df_train.patient_id)
+test_ids  = set(df_test.patient_id)
+assert train_ids.isdisjoint(test_ids), train_ids & test_ids
+```
+
+::: sr
+Ovu proveru pišete i pokrećete **sami**, ne samo agent. Ide u dnevnik verifikacije.
+:::
+
+::: en
+You write and run this check **yourselves**, not just the agent. It goes into the verification log.
+:::
+
+:::
+
+## [Tri skupa, tri uloge]{.sr}[Three sets, three roles]{.en} {#tri-skupa}
+
+::: sr
+| Skup | Šta se na njemu radi | Šta je zabranjeno |
+|---|---|---|
+| Trening | učenje težina; računanje normalizacije | — |
+| Validacija | izbor hiperparametara, praga, konfiguracije, epohe | — |
+| Test | **jedan** završni krug, posle K3 | bilo kakav izbor |
+
+- Normalizacija (srednja vrednost, std, PCA, normalizacija boje) računa se **samo na treningu**.
+- Prag za trijažu ili radnu tačku bira se na **validaciji**.
+- Poređenje napravljeno posle pogleda na test označava se kao **istraživačko**.
+:::
+
+::: en
+| Set | What is done on it | What is forbidden |
+|---|---|---|
+| Training | learning weights; computing normalization | — |
+| Validation | choosing hyperparameters, threshold, configuration, epoch | — |
+| Test | **one** final round, after K3 | any kind of choice |
+
+- Normalization (mean, std, PCA, colour normalization) is computed **on training only**.
+- The triage threshold or operating point is chosen on **validation**.
+- A comparison made after looking at the test set is labelled **exploratory**.
+:::
+
+## [Kako podaci utiču na model?]{.sr}[How do data affect the model?]{.en} {#podela}
+
+::: sr
+![Pune tačke su trening, prazne test.](evaluacija/slike/podela-trening-test-sr.png)
+
+[Koja podela je najbolja i zašto?]{.pitanje}
+:::
+
+::: en
+![Filled dots are training, hollow dots are test.](evaluacija/slike/podela-trening-test-en.png)
+
+[Which split is best, and why?]{.pitanje}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Raspodela trening i test skupa treba da bude slična raspodeli cele baze. U podeli B model nikad nije video desnu stranu prostora, a u podeli C gotovo da nije video zdrave. Rezultat na testu tada ne govori mnogo o tome kako će model raditi na novim pacijentima.
+:::
+::: en
+The distribution of the training and test sets should resemble that of the whole dataset. In split B the model never saw the right side of the space, and in split C it barely saw any healthy cases. The test result then says little about how the model will work on new patients.
+:::
+:::
+
+## [Pitanje za vas]{.sr}[A question for you]{.en} {#pitanje-podela}
+
+::: sr
+Tim u temi 02 računa normalizaciju boje na svim slikama pre podele, „jer je to samo predobrada“.
+
+1. Da li je to curenje?
+2. Koliko bi to moglo da promeni rezultat?
+3. Kako biste to dokumentovali u dnevniku?
+:::
+
+::: en
+A team on topic 02 computes colour normalization on all images before splitting, "because it is just preprocessing".
+
+1. Is that leakage?
+2. How much could it change the result?
+3. How would you document it in the log?
+:::
+
+# [2 · Dizajn eksperimenta]{.sr}[2 · Experimental design]{.en} {#dizajn-eksperimenta background-color="#4a4a4a"}
+
+::: sr
+Kako znamo šta je dovelo do poboljšanja?
+:::
+
+::: en
+How do we know what caused the improvement?
+:::
+
+## [Šta tačno poredite]{.sr}[What exactly are you comparing]{.en} {#sta-poredite .zbijeno}
+
+::: sr
+| Poređenje | Šta mora da bude isto | Šta sme da tvrdi |
+|---|---|---|
+| **dva kompletna sistema** | test skup i jedinica računanja | koji je sistem bolji, ali ne i zašto |
+| **dve arhitekture** | podaci, podela, broj koraka, augmentacija, izbor praga | uticaj arhitekture |
+| **ablacija:** isti sistem bez jedne komponente | sve ostalo | doprinos te komponente |
+
+: {tbl-colwidths="[30,40,30]"}
+
+Tri izvora rasipanja, koja treba razlikovati:
+
+- **izbor trening podataka:** druga podela daje drugi model;
+- **inicijalizacija i trening:** isti podaci, drugi *seed*, drugi rezultat;
+- **procena na test skupu:** konačan broj pacijenata (*bootstrap*, M4).
+:::
+
+::: en
+| Comparison | What must stay the same | What it may claim |
+|---|---|---|
+| **two complete systems** | test set and unit of computation | which system is better, but not why |
+| **two architectures** | data, split, number of steps, augmentation, threshold choice | the effect of the architecture |
+| **ablation:** the same system without one component | everything else | the contribution of that component |
+
+: {tbl-colwidths="[30,40,30]"}
+
+Three sources of spread to tell apart:
+
+- **choice of training data:** another split gives another model;
+- **initialisation and training:** the same data, another *seed*, another result;
+- **estimation on the test set:** a finite number of patients (*bootstrap*, M4).
+:::
+
+## [Primer: da li sintetički podaci kvare model?]{.sr}[Example: do synthetic data hurt the model?]{.en} {#sinteticki-primer .zbijeno}
+
+::: sr
+Izmišljen primer, detekcija lezija na mamogramima. FROC sa realnim podacima je 0,808, a sa dodatim sintetičkim 0,801. Agent zaključi: „sintetički podaci pogoršavaju model“. Pre nego što se složite, proverite:
+
+- da li je broj koraka optimizacije isti, i koliko često model sada vidi realne primere;
+- da li su svi ostali parametri isti;
+- da li je razlika stabilna kroz više treninga sa različitim *seed*-om;
+- da li su obe konfiguracije ocenjene na istim pacijentima, uparenim intervalom;
+- da li se pad odnosi na sve podgrupe ili samo na jednu.
+
+[Ako drugi *seed* pomera FROC za ±0,01, šta znači razlika od 0,007?]{.pitanje}
+:::
+
+::: en
+A made-up example, lesion detection on mammograms. FROC is 0.808 with real data and 0.801 with synthetic data added. The agent concludes: "synthetic data make the model worse". Before you agree, check:
+
+- whether the number of optimisation steps is the same, and how often the model now sees real examples;
+- whether all other parameters are the same;
+- whether the difference is stable across several training runs with different *seeds*;
+- whether both configurations were scored on the same patients, with a paired interval;
+- whether the drop applies to all subgroups or only one.
+
+[If another *seed* moves FROC by ±0.01, what does a difference of 0.007 mean?]{.pitanje}
+:::
+
+# [3 · Klasifikacija]{.sr}[2 · Classification]{.en} {#klasifikacija background-color="#4a4a4a"}
+
+## [Klasifikacija]{.sr}[Classification]{.en} {#klasifikacija-tipovi}
+
+:::: {.columns}
+::: {.column width="25%"}
+![[Bez nalaza]{.sr}[No finding]{.en}](evaluacija/rtg-bez-nalaza.jpg)
+:::
+::: {.column width="25%"}
+![[**Binarna:** nalaz da/ne]{.sr}[**Binary:** finding yes/no]{.en}](evaluacija/rtg-binarna.jpg)
+:::
+::: {.column width="25%"}
+![[**Višeklasna:** jedna od više klasa]{.sr}[**Multi-class:** one of several classes]{.en}](evaluacija/rtg-viseklasna.jpg)
+:::
+::: {.column width="25%"}
+![[**Višeznačna:** više oznaka istovremeno]{.sr}[**Multi-label:** several labels at once]{.en}](evaluacija/rtg-viseznacna.jpg)
+:::
+::::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Kod binarne klasifikacije model odlučuje između dve klase (na primer „nalaz“ i „bez nalaza“). Kod višeklasne bira tačno jednu od više klasa. Kod višeznačne (*multi-label*) jedan snimak može istovremeno imati više oznaka, na primer i izliv i uvećano srce.
+:::
+::: en
+In binary classification the model decides between two classes (for example "finding" and "no finding"). In multi-class classification it picks exactly one of several classes. In multi-label classification one image can carry several labels at once, for example both an effusion and an enlarged heart.
+:::
+:::
+
+## [Matrica zabune]{.sr}[Confusion matrix]{.en} {#matrica-zabune}
+
+:::: {.columns}
+::: {.column width="38%"}
+```{=html}
+<table class="matrica">
+  <thead><tr><th></th><th><span class="sr">stvarno bolestan</span><span class="en">actually diseased</span></th><th><span class="sr">stvarno zdrav</span><span class="en">actually healthy</span></th></tr></thead>
+  <tbody>
+    <tr><th><span class="sr">model: bolestan</span><span class="en">model: diseased</span></th><td class="tp"><span class="c-zelena">TP</span><br><small><span class="sr">istinski pozitivno</span><span class="en">true positive</span></small></td><td class="fp"><span class="c-narandzasta">FP</span><br><small><span class="sr">lažno pozitivno</span><span class="en">false positive</span></small></td></tr>
+    <tr><th><span class="sr">model: zdrav</span><span class="en">model: healthy</span></th><td class="fn"><span class="c-roze">FN</span><br><small><span class="sr">lažno negativno</span><span class="en">false negative</span></small></td><td class="tn"><span class="c-zuta">TN</span><br><small><span class="sr">istinski negativno</span><span class="en">true negative</span></small></td></tr>
+  </tbody>
+</table>
+```
+:::
+::: {.column width="62%"}
+::: sr
+![](evaluacija/slike/matrica-tacke-sr.png)
+:::
+::: en
+![](evaluacija/slike/matrica-tacke-en.png)
+:::
+:::
+::::
+
+## [Tačnost, preciznost, odziv]{.sr}[Accuracy, precision, recall]{.en} {#metrike}
+
+::: sr
+$$
+\text{tačnost} = \frac{\TP + \TN}{\TP + \TN + \FP + \FN}
+\qquad
+\text{preciznost} = \frac{\TP}{\TP + \FP}
+$$
+
+$$
+\TPR = \frac{\TP}{\TP + \FN}
+\qquad
+\FPR = \frac{\FP}{\FP + \TN}
+\qquad
+\text{specifičnost} = \frac{\TN}{\TN + \FP}
+$$
+
+$\TPR$ se zove i **odziv** ili **senzitivnost**, a $\FPR = 1 - \text{specifičnost}$.
+:::
+
+::: en
+$$
+\text{accuracy} = \frac{\TP + \TN}{\TP + \TN + \FP + \FN}
+\qquad
+\text{precision} = \frac{\TP}{\TP + \FP}
+$$
+
+$$
+\TPR = \frac{\TP}{\TP + \FN}
+\qquad
+\FPR = \frac{\FP}{\FP + \TN}
+\qquad
+\text{specificity} = \frac{\TN}{\TN + \FP}
+$$
+
+$\TPR$ is also called **recall** or **sensitivity**, and $\FPR = 1 - \text{specificity}$.
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+- **Tačnost:** koliki deo svih odluka je ispravan.
+- **Preciznost:** od svega što je model proglasio pozitivnim, koliko jeste pozitivno.
+- **Odziv (senzitivnost):** od svih stvarno bolesnih, koliko je model pronašao.
+- **Specifičnost:** od svih stvarno zdravih, koliko je model ispravno proglasio zdravim. $\FPR$ je njen komplement.
+
+Više: Google kurs mašinskog učenja, [tačnost](https://developers.google.com/machine-learning/crash-course/classification/accuracy) i [preciznost i odziv](https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall).
+:::
+::: en
+- **Accuracy:** what fraction of all decisions is correct.
+- **Precision:** of everything the model called positive, how much really is positive.
+- **Recall (sensitivity):** of all truly diseased cases, how many the model found.
+- **Specificity:** of all truly healthy cases, how many the model correctly called healthy. $\FPR$ is its complement.
+
+More: Google Machine Learning Crash Course, [accuracy](https://developers.google.com/machine-learning/crash-course/classification/accuracy) and [precision and recall](https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall).
+:::
+:::
+
+## [Nebalansirane klase]{.sr}[Imbalanced classes]{.en} {#nebalansirane}
+
+::: sr
+![](evaluacija/slike/nebalansirane-sr.png){width=85%}
+
+Model koji sve proglašava zdravim ima tačnost 96,9%, a ne pronalazi nijednog bolesnog. Zato tačnost sama nije dovoljna.
+:::
+
+::: en
+![](evaluacija/slike/nebalansirane-en.png){width=85%}
+
+A model that calls everyone healthy has 96.9% accuracy, yet finds no diseased case. That is why accuracy alone is not enough.
+:::
+
+## [Više klasa: F1 i macro-F1]{.sr}[Several classes: F1 and macro-F1]{.en} {#macro-f1 .zbijeno}
+
+$$
+\text{F1} = \frac{2 \cdot \text{P} \cdot \text{R}}{\text{P} + \text{R}} = \frac{2\,\TP}{2\,\TP + \FP + \FN}
+\qquad
+\text{macro-F1} = \frac{1}{K}\sum_{k=1}^{K} \text{F1}_k
+$$
+
+::: sr
+![](evaluacija/slike/macro-f1-sr.png){width=74%}
+
+Model skoro ne prepoznaje ulkus (2 od 10), a tačnost je **87%**. Macro-F1 daje svakoj klasi istu težinu, pa to pokazuje: **0,63**.
+:::
+
+::: en
+![](evaluacija/slike/macro-f1-en.png){width=74%}
+
+The model hardly recognises ulcers (2 of 10), yet accuracy is **87%**. Macro-F1 gives every class the same weight, so it shows: **0.63**.
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+P je preciznost, a R odziv, računaju se za svaku klasu posebno („ta klasa“ naspram „sve ostalo“). Primer za ulkus: model ga je predvideo 5 puta, od toga 2 tačno, pa je P = 2/5 = 0,40. Stvarnih ulkusa je 10, pa je R = 2/10 = 0,20. Iz toga F1 = 2 · 0,40 · 0,20 / 0,60 ≈ 0,27.
+
+- Uz macro-F1 uvek prikažite **odziv po klasi i broj primera** (n). Sa 10 primera u klasi, jedan pacijent menja odziv za 10 poena.
+- Kada svaki primer ima tačno jednu klasu, *micro*-F1 je isto što i tačnost. Zato proverite koju varijantu biblioteka računa.
+- Ako neka klasa nema nijedan primer u testu, njen F1 nije definisan. Napišite kako ste to rešili.
+:::
+::: en
+P is precision and R is recall, computed for each class separately ("this class" versus "everything else"). Example for ulcer: the model predicted it 5 times, 2 of them correct, so P = 2/5 = 0.40. There are 10 true ulcers, so R = 2/10 = 0.20. This gives F1 = 2 · 0.40 · 0.20 / 0.60 ≈ 0.27.
+
+- Next to macro-F1 always show **per-class recall and the number of examples** (n). With 10 examples in a class, a single patient changes recall by 10 points.
+- When every example has exactly one class, *micro*-F1 is the same as accuracy. So check which variant the library computes.
+- If a class has no examples in the test set, its F1 is undefined. State how you handled it.
+:::
+:::
+
+## [Prag odluke i ROC kriva]{.sr}[Decision threshold and the ROC curve]{.en} {#roc}
+
+::: sr
+```{=html}
+<video class="ams-media" src="evaluacija/anim/prag-roc-sr.mp4" poster="evaluacija/anim/prag-roc-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="evaluacija/anim/prag-roc-en.mp4" poster="evaluacija/anim/prag-roc-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Model daje skor $\skor$, a prag $\prag$ odlučuje šta je „bolestan“. Svaki prag daje jednu tačku $(\FPR, \TPR)$; kad se prag pomeri preko svih vrednosti, tačke čine **ROC krivu**. **AUC**, površina ispod krive, ne zavisi od praga: 1 je savršeno razdvajanje, 0,5 nasumično pogađanje. Izvor ideje: [Google ML Crash Course, Classification](https://developers.google.com/machine-learning/crash-course/classification).
+:::
+::: en
+The model outputs a score $\skor$, and the threshold $\prag$ decides what counts as "diseased". Each threshold gives one point $(\FPR, \TPR)$; sweeping the threshold over all values traces the **ROC curve**. **AUC**, the area under the curve, does not depend on the threshold: 1 is perfect separation, 0.5 is random guessing. Idea from: [Google ML Crash Course, Classification](https://developers.google.com/machine-learning/crash-course/classification).
+:::
+:::
+
+## [PR kriva]{.sr}[The PR curve]{.en} {#pr .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+![](evaluacija/slike/pr-kriva-sr.png)
+:::
+::: en
+![](evaluacija/slike/pr-kriva-en.png)
+:::
+:::
+::: {.column width="45%"}
+::: sr
+- Isti model, prevalenca 20%.
+- Visok prag: preciznost visoka, odziv nizak.
+- Nizak prag: odziv visok, preciznost niska.
+- **AP** je površina ispod PR krive; **mAP** je njen prosek po klasama.
+- Kod nebalansiranih klasa PR kriva je informativnija od ROC krive, jer preciznost zavisi od prevalence.
+:::
+::: en
+- Same model, prevalence 20%.
+- High threshold: high precision, low recall.
+- Low threshold: high recall, low precision.
+- **AP** is the area under the PR curve; **mAP** is its mean over classes.
+- With imbalanced classes the PR curve is more informative than the ROC curve, because precision depends on prevalence.
+:::
+:::
+::::
+
+# [4 · Pozitivan nalaz i prevalenca]{.sr}[3 · Positive results and prevalence]{.en} {#prediktivnost background-color="#4a4a4a"}
+
+## [Scenario: mamografski skrining]{.sr}[Scenario: mammography screening]{.en} {#skrining}
+
+::: sr
+50-godišnja žena bez simptoma, rutinski mamografski pregled. **Rezultat je pozitivan.** Želi da zna koliko su joj šanse da ima rak.
+
+- Prevalenca: **1%**
+- Senzitivnost skrininga: **90%**
+- Specifičnost skrininga: **91%**
+
+[Koja je verovatnoća da osoba sa pozitivnim nalazom ima rak dojke?]{.pitanje}
+
+A\) 9/10 · B\) 8/10 · C\) 1/10 · D\) 1/100
+:::
+
+::: en
+A 50-year-old woman without symptoms has a routine mammogram. **The result is positive.** She wants to know how likely it is that she has cancer.
+
+- Prevalence: **1%**
+- Screening sensitivity: **90%**
+- Screening specificity: **91%**
+
+[What is the probability that a person with a positive result has breast cancer?]{.pitanje}
+
+A\) 9/10 · B\) 8/10 · C\) 1/10 · D\) 1/100
+:::
+
+## [Rešenje]{.sr}[Solution]{.en} {#skrining-resenje}
+
+::: sr
+```{=html}
+<video class="ams-media" src="evaluacija/anim/skrining-ppv-sr.mp4" poster="evaluacija/anim/skrining-ppv-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="evaluacija/anim/skrining-ppv-en.mp4" poster="evaluacija/anim/skrining-ppv-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Na 1000 žena: 10 ima rak, 990 nema. Test pronalazi $0{,}9 \cdot 10 = 9$ bolesnih ($\TP$), a lažno uzbunjuje $0{,}09 \cdot 990 \approx 89$ zdravih ($\FP$):
+
+$$
+\text{PPV} = \frac{\TP}{\TP + \FP} = \frac{9}{9 + 89} \approx 0{,}09 \approx \frac{1}{10}
+$$
+
+**Tačan odgovor je C.** Pri niskoj prevalenci većina pozitivnih nalaza je lažno pozitivna, iako su senzitivnost i specifičnost visoke. Video: [3Blue1Brown, medicinski paradoks](https://www.youtube.com/watch?v=lG4VkPoG3ko).
+:::
+::: en
+Out of 1000 women, 10 have cancer and 990 do not. The test finds $0.9 \cdot 10 = 9$ diseased women ($\TP$) and falsely alarms $0.09 \cdot 990 \approx 89$ healthy ones ($\FP$):
+
+$$
+\text{PPV} = \frac{\TP}{\TP + \FP} = \frac{9}{9 + 89} \approx 0.09 \approx \frac{1}{10}
+$$
+
+**The correct answer is C.** At low prevalence most positive results are false positives, even though sensitivity and specificity are high. Video: [3Blue1Brown, the medical test paradox](https://www.youtube.com/watch?v=lG4VkPoG3ko).
+:::
+:::
+
+## [Bajesovo pravilo: isti test, druga populacija]{.sr}[Bayes' rule: same test, different population]{.en} {#bajes-ppv}
+
+$$
+\text{PPV} = \frac{\text{Se} \cdot \pi}{\text{Se} \cdot \pi + (1 - \text{Sp})(1 - \pi)}
+$$
+
+::: sr
+Se je senzitivnost, Sp specifičnost, a $\pi$ prevalenca. Isti test (Se 90%, Sp 91%) u tri populacije:
+
+| Populacija | Prevalenca | PPV |
+|---|---|---|
+| skrining | 1% | **9%** |
+| ambulanta sa simptomima | 20% | **71%** |
+| uravnotežen test skup | 50% | **91%** |
+
+[Vaš test skup ima 50% bolesnih. Šta smete da kažete o primeni u skriningu?]{.pitanje}
+:::
+
+::: en
+Se is sensitivity, Sp specificity and $\pi$ prevalence. The same test (Se 90%, Sp 91%) in three populations:
+
+| Population | Prevalence | PPV |
+|---|---|---|
+| screening | 1% | **9%** |
+| clinic, with symptoms | 20% | **71%** |
+| balanced test set | 50% | **91%** |
+
+[Your test set has 50% diseased cases. What may you claim about use in screening?]{.pitanje}
+:::
+
+# [5 · Segmentacija]{.sr}[4 · Segmentation]{.en} {#segmentacija-metrike background-color="#4a4a4a"}
+
+## [Segmentacija: Dice i IoU]{.sr}[Segmentation: Dice and IoU]{.en} {#greska-segmentacija}
+
+::: sr
+```{=html}
+<video class="ams-media" src="evaluacija/anim/dice-iou-sr.mp4" poster="evaluacija/anim/dice-iou-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="evaluacija/anim/dice-iou-en.mp4" poster="evaluacija/anim/dice-iou-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+$$
+\text{IoU} = \frac{\lvert \refy \cap \pred \rvert}{\lvert \refy \cup \pred \rvert}
+\qquad
+\text{Dice} = \frac{2 \lvert \refy \cap \pred \rvert}{\lvert \refy \rvert + \lvert \pred \rvert} = \frac{2\,\text{IoU}}{1 + \text{IoU}}
+$$
+
+::: sr
+Dice je uvek veći ili jednak IoU za isto preklapanje, pa se brojevi iz radova koji koriste različite metrike ne mogu direktno porediti.
+:::
+::: en
+Dice is always greater than or equal to IoU for the same overlap, so numbers from papers that use different metrics cannot be compared directly.
+:::
+:::
+
+## [Prazne maske: pravilo se bira unapred]{.sr}[Empty masks: choose the rule in advance]{.en} {#prazne-maske .zbijeno}
+
+::: sr
+![](evaluacija/slike/prazne-maske-sr.png){width=88%}
+
+| Referenca | Predikcija | Dice | Dogovor |
+|---|---|---|---|
+| prazna | prazna | 0/0 | 1, ili se izostavlja i broji posebno |
+| prazna | nije prazna | 0 | lažna uzbuna |
+| nije prazna | prazna | 0 | promašaj |
+:::
+
+::: en
+![](evaluacija/slike/prazne-maske-en.png){width=88%}
+
+| Reference | Prediction | Dice | Convention |
+|---|---|---|---|
+| empty | empty | 0/0 | 1, or left out and counted separately |
+| empty | not empty | 0 | false alarm |
+| not empty | empty | 0 | miss |
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Isti model i iste slike daju 0,88 ili 0,60, samo zbog pravila za prazne isečke. Nijedno pravilo nije „tačno“, ali mora da bude izabrano **pre testa**, napisano u izveštaju i isto za sve metode koje poredite.
+
+Najčistiji izveštaj razdvaja dva pitanja: Dice na slučajevima koji sadrže strukturu, i posebno broj lažnih uzbuna na slučajevima koji je ne sadrže. Proverite i šta radi vaša biblioteka: neke vraćaju 1, neke 0, a neke NaN koji se tiho preskoči u proseku.
+:::
+::: en
+The same model and the same images give 0.88 or 0.60, purely because of the rule for empty patches. Neither rule is "right", but it must be chosen **before testing**, stated in the report, and be the same for all methods you compare.
+
+The cleanest report separates two questions: Dice on cases that contain the structure, and separately the number of false alarms on cases that do not. Also check what your library does: some return 1, some 0, and some NaN that is silently skipped in the mean.
+:::
+:::
+
+## [Na čemu se računa Dice?]{.sr}[What is Dice computed on?]{.en} {#jedinica-dice .smaller}
+
+::: sr
+Dva pacijenta, isti model:
+
+| | $\lvert\refy\rvert$ | $\lvert\pred\rvert$ | presek | Dice |
+|---|---|---|---|---|
+| Pacijent 1, velika lezija | 10 000 | 10 000 | 9 500 | 0,95 |
+| Pacijent 2, mala lezija | 100 | 60 | 20 | 0,25 |
+| **Prosek po pacijentu** | | | | **0,60** |
+| **Svi pikseli zajedno** | 10 100 | 10 060 | 9 520 | **0,94** |
+
+- Kada se pikseli saberu, velika lezija potpuno sakrije malu.
+- Računajte po **pacijentu ili volumenu**, ne po isečku ili *batch*-u, pa usrednjite.
+- Uz prosek prikažite i raspodelu: Dice po veličini lezije, najgori slučajevi.
+:::
+
+::: en
+Two patients, the same model:
+
+| | $\lvert\refy\rvert$ | $\lvert\pred\rvert$ | overlap | Dice |
+|---|---|---|---|---|
+| Patient 1, large lesion | 10,000 | 10,000 | 9,500 | 0.95 |
+| Patient 2, small lesion | 100 | 60 | 20 | 0.25 |
+| **Mean per patient** | | | | **0.60** |
+| **All pixels together** | 10,100 | 10,060 | 9,520 | **0.94** |
+
+- When pixels are pooled, the large lesion completely hides the small one.
+- Compute per **patient or volume**, not per patch or batch, and then average.
+- Next to the mean also show the distribution: Dice by lesion size, the worst cases.
+:::
+
+## [Rastojanje ivica: HD i HD95]{.sr}[Boundary distance: HD and HD95]{.en} {#hd95 .zbijeno}
+
+::: sr
+![](evaluacija/slike/hd95-sr.png){width=80%}
+
+Dice je skoro isti, a greške su različite. **HD** je najveće rastojanje između dve ivice, u mm. **HD95** uzima 95. percentil, pa ga ne pokvari nekoliko piksela.
+
+[Malo ostrvo daleko od organa: koju vrednost biste prijavili, i zašto?]{.pitanje}
+:::
+
+::: en
+![](evaluacija/slike/hd95-en.png){width=80%}
+
+Dice is almost the same, but the errors differ. **HD** is the largest distance between the two boundaries, in mm. **HD95** takes the 95th percentile, so a few pixels do not ruin it.
+
+[A small island far from the organ: which value would you report, and why?]{.pitanje}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Za svaku tačku jedne ivice nađe se najbliža tačka druge ivice, i obrnuto. Obična Hausdorffova udaljenost je najveća od svih tih vrednosti:
+
+$$
+\text{HD} = \max\Bigl\{ \max_{a \in \partial \refy} \min_{b \in \partial \pred} \lVert a - b \rVert,\ \max_{b \in \partial \pred} \min_{a \in \partial \refy} \lVert a - b \rVert \Bigr\}
+$$
+
+HD95 umesto unutrašnjeg maksimuma uzima 95. percentil. Na slici je veći od dva usmerena percentila; neki alati percentil računaju na svim rastojanjima zajedno, pa se brojevi malo razlikuju. Zato navedite alat.
+
+- Računa se u **milimetrima**, sa stvarnim razmakom piksela i debljinom preseka.
+- Ako je jedna maska prazna, HD95 nije definisan. Takve slučajeve prebrojte i prijavite posebno.
+- HD95 ignoriše malo ostrvo u srednjem primeru. Ako je baš takva greška klinički važna, prijavite i HD ili broj lažnih ostrva.
+:::
+::: en
+For every point on one boundary the nearest point on the other boundary is found, and vice versa. The ordinary Hausdorff distance is the largest of all these values:
+
+$$
+\text{HD} = \max\Bigl\{ \max_{a \in \partial \refy} \min_{b \in \partial \pred} \lVert a - b \rVert,\ \max_{b \in \partial \pred} \min_{a \in \partial \refy} \lVert a - b \rVert \Bigr\}
+$$
+
+HD95 takes the 95th percentile instead of the inner maximum. The figure uses the larger of the two directed percentiles; some tools compute the percentile over all distances together, so the numbers differ slightly. That is why you should name the tool.
+
+- It is computed in **millimetres**, with the true pixel spacing and slice thickness.
+- If one mask is empty, HD95 is undefined. Count such cases and report them separately.
+- HD95 ignores the small island in the middle example. If exactly this error is clinically important, also report HD or the number of false islands.
+:::
+:::
+
+# [6 · Detekcija]{.sr}[5 · Detection]{.en} {#detekcija background-color="#4a4a4a"}
+
+## [Kada je detekcija pogodak?]{.sr}[When is a detection a hit?]{.en} {#uparivanje .smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+::: sr
+![](evaluacija/slike/uparivanje-sr.png)
+:::
+::: en
+![](evaluacija/slike/uparivanje-en.png)
+:::
+:::
+::: {.column width="42%"}
+::: sr
+Pravilo se piše **pre testa**:
+
+1. **Tolerancija:** rastojanje u mm, ili IoU okvira (npr. 0,5).
+2. **Jedan prema jedan:** jedna lezija sme da ima jedan pogodak.
+3. Uparuje se **od najsigurnije** detekcije.
+
+Na slici: 2 $\TP$, 3 $\FP$, 1 $\FN$. Druga detekcija iste lezije je duplikat i računa se kao $\FP$.
+
+[Šta bi se promenilo sa dvostruko većom tolerancijom?]{.pitanje}
+:::
+::: en
+The rule is written **before testing**:
+
+1. **Tolerance:** a distance in mm, or box IoU (e.g. 0.5).
+2. **One to one:** one lesion may have one hit.
+3. Matching starts **from the most confident** detection.
+
+In the figure: 2 $\TP$, 3 $\FP$, 1 $\FN$. The second detection of the same lesion is a duplicate and counts as $\FP$.
+
+[What would change with twice the tolerance?]{.pitanje}
+:::
+:::
+::::
+
+## [FROC kriva]{.sr}[The FROC curve]{.en} {#froc .smaller}
+
+:::: {.columns}
+::: {.column width="56%"}
+::: sr
+![](evaluacija/slike/froc-sr.png)
+:::
+::: en
+![](evaluacija/slike/froc-en.png)
+:::
+:::
+::: {.column width="44%"}
+::: sr
+- Svaki prag daje jednu tačku: **osetljivost po leziji** i **broj $\FP$ po slici**.
+- Osa x nije ograničena na 1: model može da napravi i 5 lažnih nalaza po slici.
+- Prijavljuje se osetljivost pri dogovorenom broju $\FP$: ovde **0,83 pri 0,5** i **0,91 pri 1 $\FP$ po slici**.
+
+$$
+\frac{\FP}{\text{slika}} = \frac{\text{neuparene detekcije}}{\text{broj svih test slika}}
+$$
+
+U imenilac ulaze i slike bez nalaza.
+:::
+::: en
+- Each threshold gives one point: **lesion-level sensitivity** and **the number of $\FP$ per image**.
+- The x axis is not limited to 1: a model can make 5 false findings per image.
+- Sensitivity is reported at an agreed number of $\FP$: here **0.83 at 0.5** and **0.91 at 1 $\FP$ per image**.
+
+$$
+\frac{\FP}{\text{image}} = \frac{\text{unmatched detections}}{\text{number of all test images}}
+$$
+
+Images without findings also count in the denominator.
+:::
+:::
+::::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Kriva ne stiže do 1: na ovom primeru 7% lezija model ne nalazi ni pri najnižem pragu. Uz krivu prijavite i **jednu radnu tačku**: prag izabran na validaciji, pa osetljivost i $\FP$ po slici koji su sa njim ostvareni na testu. Tačku na test krivoj ne birajte naknadno, jer je to podešavanje na testu.
+
+U literaturi se sreće i **mAP** (na primer mAP@50: prosečna preciznost sa IoU pragom 0,5). On sažima PR krivu za detekcije, a FROC direktno odgovara na pitanje koliko će lažnih nalaza radiolog videti po slici. Podaci na slici su simulirani.
+:::
+::: en
+The curve does not reach 1: in this example the model misses 7% of lesions even at the lowest threshold. Next to the curve also report **one operating point**: a threshold chosen on validation, and the sensitivity and $\FP$ per image achieved with it on the test set. Do not pick a point on the test curve afterwards, because that is tuning on the test set.
+
+The literature also uses **mAP** (for example mAP@50: average precision with an IoU threshold of 0.5). It summarises the PR curve for detections, whereas FROC directly answers how many false findings a radiologist will see per image. The data in the figure are simulated.
+:::
+:::
+
+# [7 · Restauracija i merenje]{.sr}[6 · Restoration and measurement]{.en} {#restauracija background-color="#4a4a4a"}
+
+## [PSNR i SSIM]{.sr}[PSNR and SSIM]{.en} {#psnr .zbijeno}
+
+$$
+\text{PSNR} = 10 \log_{10} \frac{L^2}{\text{MSE}} \;[\text{dB}]
+\qquad
+\text{SSIM} = \frac{(2\mu_{\cPlava{y}}\mu_{\cLjub{\tilde y}} + C_1)(2\sigma_{\cPlava{y}\cLjub{\tilde y}} + C_2)}{(\mu_{\cPlava{y}}^2 + \mu_{\cLjub{\tilde y}}^2 + C_1)(\sigma_{\cPlava{y}}^2 + \sigma_{\cLjub{\tilde y}}^2 + C_2)}
+$$
+
+::: sr
+- **PSNR** meri grešku po pikselu. Veći je bolji.
+- **SSIM** u malom prozoru poredi osvetljenost, kontrast i strukturu, pa usrednjava. Najviše 1.
+- $L$ je **opseg intenziteta** i morate da ga napišete. Ista greška na CT-u:
+
+| $L$ | Primer | PSNR |
+|---|---|---|
+| 80 HU | moždani prozor | 30 dB |
+| 4096 HU | ceo 12-bitni opseg | **64 dB** |
+:::
+
+::: en
+- **PSNR** measures the per-pixel error. Higher is better.
+- **SSIM** compares brightness, contrast and structure in a small window, then averages. At most 1.
+- $L$ is the **intensity range** and you must state it. The same error on CT:
+
+| $L$ | Example | PSNR |
+|---|---|---|
+| 80 HU | brain window | 30 dB |
+| 4096 HU | full 12-bit range | **64 dB** |
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Razlika je $20 \log_{10}(4096/80) \approx 34$ dB, a slika je ista. Zato se PSNR iz dva rada ne poredi ako ne znate opseg. U kodu ga uvek zadajte sami (`data_range=...`), jer ga biblioteka inače pogađa iz tipa podataka ili iz svake slike posebno.
+
+Ako poređenje ima smisla samo u delu slike (npr. plućno polje u temi 08), metriku računajte samo u toj maski.
+:::
+::: en
+The difference is $20 \log_{10}(4096/80) \approx 34$ dB, while the image is the same. So PSNR from two papers cannot be compared unless you know the range. In code always set it yourself (`data_range=...`), because otherwise the library guesses it from the data type or from each image separately.
+
+If the comparison only makes sense in part of the image (e.g. the lung field in topic 08), compute the metric only inside that mask.
+:::
+:::
+
+## [Isti PSNR, a lezije nema]{.sr}[Same PSNR, but the lesion is gone]{.en} {#psnr-lezija .zbijeno}
+
+::: sr
+![](evaluacija/slike/psnr-ssim-sr.png){width=58%}
+
+Isti PSNR, a SSIM je čak **bolji** kada je lezija izbrisana. Zato uz metriku uvek ide **slika razlike** i merenje na onome što je važno: kontrast lezije, profil preko ivice.
+:::
+
+::: en
+![](evaluacija/slike/psnr-ssim-en.png){width=58%}
+
+The PSNR is the same, and SSIM is even **better** when the lesion is erased. So the metric always comes with a **difference image** and a measurement on what matters: lesion contrast, a profile across an edge.
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+CT presek je stvaran, a lezija je dodata računski. Obe metrike su prosek preko cele slike, a lezija zauzima mali deo, pa njen nestanak jedva utiče na prosek. Šum je mali, ali je svuda. Na slici razlike se odmah vidi šta je metoda uklonila: ako se u njoj prepoznaje anatomija ili lezija, metoda je uklonila i signal, a ne samo šum.
+:::
+::: en
+The CT slice is real and the lesion was added computationally. Both metrics are averages over the whole image, and the lesion covers a small part of it, so its disappearance barely affects the mean. The noise is small, but it is everywhere. The difference image shows immediately what the method removed: if you can recognise anatomy or a lesion in it, the method removed signal as well, not only noise.
+:::
+:::
+
+## [Merenje: MAE i potpisana greška]{.sr}[Measurement: MAE and signed error]{.en} {#merenje .smaller}
+
+$$
+\text{MAE} = \frac{1}{N} \sum_{i=1}^{N} \lvert \cLjub{\tilde y_i} - \cPlava{y_i} \rvert
+\qquad
+\text{RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} (\cLjub{\tilde y_i} - \cPlava{y_i})^2}
+\qquad
+\cCrv{\bar{d}} = \frac{1}{N} \sum_{i=1}^{N} (\cLjub{\tilde y_i} - \cPlava{y_i})
+$$
+
+::: sr
+| Greške [ml] | MAE | RMSE | Pristrasnost |
+|---|---|---|---|
+| −2, +2, −2, +2 | 2 | 2 | **0** |
+| −2, −2, −2, −2 | 2 | 2 | **−2** |
+| 0, 0, 0, +8 | 2 | **4** | +2 |
+
+- **MAE i RMSE** kažu kolika je greška, u jedinici merene veličine. RMSE jače kažnjava velike promašaje.
+- **Pristrasnost** $\cCrv{\bar{d}}$ (potpisana greška) kaže da li model sistematski precenjuje ili potcenjuje.
+- Kada je važan najgori slučaj, dodajte **95. percentil** i udeo velikih promašaja.
+:::
+
+::: en
+| Errors [ml] | MAE | RMSE | Bias |
+|---|---|---|---|
+| −2, +2, −2, +2 | 2 | 2 | **0** |
+| −2, −2, −2, −2 | 2 | 2 | **−2** |
+| 0, 0, 0, +8 | 2 | **4** | +2 |
+
+- **MAE and RMSE** say how large the error is, in the unit of the measured quantity. RMSE penalises large misses more.
+- **Bias** $\cCrv{\bar{d}}$ (signed error) says whether the model systematically over- or underestimates.
+- When the worst case matters, add the **95th percentile** and the share of large misses.
+:::
+
+## [Bland–Altman grafikon]{.sr}[The Bland–Altman plot]{.en} {#bland-altman}
+
+::: sr
+![](evaluacija/slike/bland-altman-sr.png){width=80%}
+
+Korelacija je 0,99, a model u proseku daje **2,7 ml manje**. Granice slaganja: od −7,8 do +2,4 ml.
+
+[Da li je to dovoljno dobro? To ne odlučuje statistika, nego klinička primena.]{.pitanje}
+:::
+
+::: en
+![](evaluacija/slike/bland-altman-en.png){width=80%}
+
+The correlation is 0.99, yet on average the model gives **2.7 ml less**. Limits of agreement: from −7.8 to +2.4 ml.
+
+[Is that good enough? Statistics does not decide that; the clinical use does.]{.pitanje}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Za svaki slučaj $d = \text{model} - \text{referenca}$ crta se naspram srednje vrednosti dva merenja. Linija je srednja razlika $\bar d$ (pristrasnost), a **granice slaganja** su $\bar d \pm 1{,}96\, s_d$: očekuje se da između njih bude oko 95% razlika, ako su razlike približno normalno raspodeljene.
+
+- Korelacija meri da li se dve veličine menjaju **zajedno**, a ne da li su **jednake**. Model koji uvek vraća duplu vrednost ima korelaciju 1.
+- Na grafikonu se vidi i da greška raste sa veličinom lezije. Tada su jedne granice za ceo opseg gruba procena; prikažite i relativnu grešku.
+- Dozvoljenu razliku odredite **pre** nego što vidite grafikon. Podaci na slici su simulirani (40 lezija).
+:::
+::: en
+For each case $d = \text{model} - \text{reference}$ is plotted against the mean of the two measurements. The line is the mean difference $\bar d$ (bias), and the **limits of agreement** are $\bar d \pm 1.96\, s_d$: about 95% of the differences are expected between them, if the differences are approximately normally distributed.
+
+- Correlation measures whether two quantities vary **together**, not whether they are **equal**. A model that always returns twice the value has a correlation of 1.
+- The plot also shows that the error grows with lesion size. A single pair of limits for the whole range is then a rough estimate; also show the relative error.
+- Set the acceptable difference **before** you see the plot. The data in the figure are simulated (40 lesions).
+:::
+:::
+
+# [8 · Od metrike do zaključka]{.sr}[7 · From metric to conclusion]{.en} {#zakljucak background-color="#4a4a4a"}
+
+## [Koja metrika za koji zadatak]{.sr}[Which metric for which task]{.en} {#izbor-metrike .smaller}
+
+::: sr
+| Zadatak | Glavna metrika | Obavezno uz nju | Šta bi sama sakrila | Teme |
+|---|---|---|---|---|
+| Klasifikacija | macro-F1 | odziv i n po klasi | promašenu retku klasu | 06, 07 |
+| Segmentacija | Dice po pacijentu ili slici | HD95, pravilo za prazne maske | male lezije, grešku ivice | 02, 09 |
+| Detekcija | osetljivost pri zadatom $\FP$ po slici | FROC, pravilo uparivanja | broj lažnih uzbuna | 05 |
+| Restauracija | PSNR i SSIM u zadatom opsegu | slika razlike, profil ivice | izbrisan detalj | 03, 08 |
+| Registracija | greška orijentira u mm, EPE | provera preklapanja polja | nemoguću deformaciju | 04 |
+| Merenje, geometrija | MAE | pristrasnost, 95. percentil | sistematsku grešku | 01, 10 |
+
+Klinička posledica greške bira metriku, a ne ono što biblioteka prvo ispiše.
+:::
+
+::: en
+| Task | Main metric | Must accompany it | What it would hide alone | Topics |
+|---|---|---|---|---|
+| Classification | macro-F1 | per-class recall and n | a missed rare class | 06, 07 |
+| Segmentation | Dice per patient or image | HD95, rule for empty masks | small lesions, boundary error | 02, 09 |
+| Detection | sensitivity at a given $\FP$ per image | FROC, matching rule | the number of false alarms | 05 |
+| Restoration | PSNR and SSIM over a stated range | difference image, edge profile | an erased detail | 03, 08 |
+| Registration | landmark error in mm, EPE | check for field folding | an impossible deformation | 04 |
+| Measurement, geometry | MAE | bias, 95th percentile | a systematic error | 01, 10 |
+
+The clinical consequence of an error chooses the metric, not whatever the library prints first.
+:::
+
+## [Kako se prijavljuje rezultat]{.sr}[How to report a result]{.en} {#prijavljivanje}
+
+::: sr
+[Loše:]{.c-crvena} „Model ima Dice 0,88.“
+
+[Dobro:]{.c-zelena} „Dice po pacijentu, samo na slučajevima sa tumorom: srednja vrednost 0,60 (n = 24 pacijenta, raspon 0,21–0,83). Na 31 pacijentu bez tumora: 4 lažne uzbune. Prag 0,45 izabran na validaciji. Test otvoren jednom.“
+
+1. **Jedinica** na kojoj se metrika računa, i **n** nezavisnih jedinica
+2. **Pravila**: prazne maske, uparivanje, opseg intenziteta
+3. **Prag** i na kom skupu je izabran
+4. **Raspodela**, a ne samo prosek: raspon, podgrupe, najgori slučaj
+5. **Interval poverenja**: kako se računa, sledeće predavanje (M4)
+:::
+
+::: en
+[Bad:]{.c-crvena} "The model has a Dice of 0.88."
+
+[Good:]{.c-zelena} "Dice per patient, only on cases with a tumour: mean 0.60 (n = 24 patients, range 0.21–0.83). On 31 patients without a tumour: 4 false alarms. Threshold 0.45 chosen on validation. Test set opened once."
+
+1. **The unit** the metric is computed on, and **n** independent units
+2. **The rules**: empty masks, matching, intensity range
+3. **The threshold**, and the set it was chosen on
+4. **The distribution**, not only the mean: range, subgroups, worst case
+5. **A confidence interval**: how to compute it, next lecture (M4)
+:::
+
+## [Zadatak: da li biste ovo potpisali?]{.sr}[Task: would you sign this?]{.en} {#zadatak}
+
+::: sr
+Agent je napisao: *„Detektor mikrokalcifikacija ima osetljivost 0,94 uz 0,3 lažno pozitivna nalaza po slici. Model je spreman za skrining.“*
+
+U kodu vidite: lažni nalazi su brojani samo na slikama sa kalcifikacijama, tolerancija je 5 cm, a prag je izabran tako da kriva na testu izgleda najbolje.
+
+1. Šta svaka od te tri odluke radi broju koji je prijavljen?
+2. Koja dva broja tražite pre nego što odgovorite?
+3. Kako bi glasila rečenica koju biste potpisali?
+:::
+
+::: en
+The agent wrote: *"The microcalcification detector has a sensitivity of 0.94 at 0.3 false positives per image. The model is ready for screening."*
+
+In the code you see: false findings were counted only on images with calcifications, the tolerance is 5 cm, and the threshold was chosen so that the curve on the test set looks best.
+
+1. What does each of these three decisions do to the reported number?
+2. Which two numbers do you ask for before answering?
+3. What would the sentence you would sign look like?
+:::
+
+## [Pet stvari za pamćenje]{.sr}[Five things to remember]{.en} {#sazetak}
+
+::: sr
+1. Deli se po **nezavisnoj jedinici**, a test se otvara jednom.
+2. Svaka metrika ima **jedinicu** na kojoj se računa. Promeni se jedinica, promeni se broj.
+3. **Prosek sakriva** retke klase, male lezije i prazne slike.
+4. **Pravila** (prazne maske, uparivanje, opseg, prag) pišu se pre testa.
+5. Uz broj ide i **slika**: najgori slučaj, slika razlike, Bland–Altman.
+
+[Koja metrika je glavna u vašoj temi, i šta bi ona sama sakrila?]{.pitanje}
+:::
+
+::: en
+1. Split by the **independent unit**, and open the test set once.
+2. Every metric has a **unit** it is computed on. Change the unit and the number changes.
+3. **The mean hides** rare classes, small lesions and empty images.
+4. **The rules** (empty masks, matching, range, threshold) are written before testing.
+5. A number comes with a **picture**: the worst case, a difference image, Bland–Altman.
+
+[Which metric is the main one in your topic, and what would it hide on its own?]{.pitanje}
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .smaller}
+
+::: sr
+1. Maier-Hein i sar., [*Metrics Reloaded*](https://doi.org/10.1038/s41592-023-02151-z), Nature Methods 2024 (izbor metrike prema zadatku).
+2. Reinke i sar., [*Understanding metric-related pitfalls in image analysis validation*](https://doi.org/10.1038/s41592-023-02150-0), Nature Methods 2024 (zamke, sa slikama).
+3. Varoquaux i Cheplygina, [*Machine learning for medical imaging: methodological failures*](https://doi.org/10.1038/s41746-022-00592-y), npj Digital Medicine 2022.
+4. Menze i sar., [*The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)*](https://doi.org/10.1109/TMI.2014.2377694), IEEE TMI 2015 (neslaganje čitača).
+5. Bland i Altman, *Statistical methods for assessing agreement between two methods of clinical measurement*, Lancet 1986.
+6. Wang i sar., [*Image quality assessment: from error visibility to structural similarity*](https://doi.org/10.1109/TIP.2003.819861), IEEE TIP 2004 (SSIM).
+7. Google ML Crash Course: [klasifikacija](https://developers.google.com/machine-learning/crash-course/classification); 3Blue1Brown: [medicinski paradoks](https://www.youtube.com/watch?v=lG4VkPoG3ko).
+:::
+
+::: en
+1. Maier-Hein et al., [*Metrics Reloaded*](https://doi.org/10.1038/s41592-023-02151-z), Nature Methods 2024 (choosing a metric for the task).
+2. Reinke et al., [*Understanding metric-related pitfalls in image analysis validation*](https://doi.org/10.1038/s41592-023-02150-0), Nature Methods 2024 (pitfalls, with figures).
+3. Varoquaux and Cheplygina, [*Machine learning for medical imaging: methodological failures*](https://doi.org/10.1038/s41746-022-00592-y), npj Digital Medicine 2022.
+4. Menze et al., [*The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)*](https://doi.org/10.1109/TMI.2014.2377694), IEEE TMI 2015 (reader disagreement).
+5. Bland and Altman, *Statistical methods for assessing agreement between two methods of clinical measurement*, Lancet 1986.
+6. Wang et al., [*Image quality assessment: from error visibility to structural similarity*](https://doi.org/10.1109/TIP.2003.819861), IEEE TIP 2004 (SSIM).
+7. Google ML Crash Course: [classification](https://developers.google.com/machine-learning/crash-course/classification); 3Blue1Brown: [the medical test paradox](https://www.youtube.com/watch?v=lG4VkPoG3ko).
+:::
+
+::: {.content-hidden when-format="revealjs"}
+
+# [Za one koji žele više]{.sr}[For those who want more]{.en} {#vise}
+
+::: sr
+Ovaj deo postoji samo na strani, ne i na slajdovima. Nije potreban za test ni za projekat.
+:::
+
+::: en
+This part exists only on the page, not on the slides. It is not needed for the test or the project.
+:::
+
+## „All models are wrong, but some are useful.“ — G. Box {#box .smaller}
+
+::: sr
+Mašinsko učenje daje računarima sposobnost da **uče bez eksplicitnog programiranja**: iz podataka se gradi model koji vrši predikcije.
+
+![](evaluacija/slike/vrste-ucenja-sr.png){width=80%}
+
+::: {.content-hidden when-format="revealjs"}
+| | Nadgledano | Nenadgledano | Polunadgledano |
+|---|---|---|---|
+| **Podaci** | označeni | neoznačeni | označeni i neoznačeni |
+| **Svrha** | regresija, klasifikacija | smanjenje dimenzionalnosti, grupisanje | označavanje neoznačenih na osnovu malog broja označenih |
+:::
+:::
+
+::: en
+Machine learning gives computers the ability to **learn without being explicitly programmed**: a model that makes predictions is built from data.
+
+![](evaluacija/slike/vrste-ucenja-en.png){width=80%}
+
+::: {.content-hidden when-format="revealjs"}
+| | Supervised | Unsupervised | Semi-supervised |
+|---|---|---|---|
+| **Data** | labelled | unlabelled | labelled and unlabelled |
+| **Purpose** | regression, classification | dimensionality reduction, clustering | labelling unlabelled data from a small labelled set |
+:::
+:::
+
+## [Regresija]{.sr}[Regression]{.en} {#regresija}
+
+:::: {.columns}
+::: {.column width="62%"}
+::: sr
+Utvrđivanje veze (*fit*) između dve ili više promenljivih.
+
+![](evaluacija/slike/vrste-regresije-sr.png)
+:::
+::: en
+Fitting a relationship between two or more variables.
+
+![](evaluacija/slike/vrste-regresije-en.png)
+:::
+:::
+::: {.column width="38%"}
+![[Odnos doze i efekta adjuvantne hemioterapije.]{.sr}[Dose–response relationship of adjuvant chemotherapy.]{.en} [Bonadonna [i sar.]{.sr}[et al.]{.en} 1981, NEJM](https://www.nejm.org/doi/full/10.1056/NEJM198101013040103)](evaluacija/slike/regresija-bonadonna.png){width=70%}
+:::
+::::
+
+## [Diskriminativni i generativni modeli]{.sr}[Discriminative and generative models]{.en} {#tipovi-modela}
+
+::: sr
+![Diskriminativni model uči granicu između klasa, $p(\refy \mid \slika)$. Generativni uči kako izgledaju podaci svake klase, $p(\slika \mid \refy)$, pa može i da pravi nove.](evaluacija/slike/diskriminativni-generativni-sr.png){width=80%}
+:::
+
+::: en
+![A discriminative model learns the boundary between classes, $p(\refy \mid \slika)$. A generative model learns what the data of each class look like, $p(\slika \mid \refy)$, so it can also create new samples.](evaluacija/slike/diskriminativni-generativni-en.png){width=80%}
+:::
+
+## [Primer generativnog modela]{.sr}[An example of a generative model]{.en} {#generativni-primer}
+
+:::: {.columns}
+::: {.column width="40%"}
+![[Sintetičke slike modela latentne difuzije: mamogram, RTG pluća, retinalni OCT, T1 presek mozga i 3D snimak mozga]{.sr}[Synthetic images from latent diffusion models: mammogram, chest X-ray, retinal OCT, T1 brain slice and 3D brain volume]{.en}](evaluacija/ldm-modaliteti.jpg)
+:::
+::: {.column width="60%"}
+![[Nasumično izabrani sintetički RTG snimci (LDM treniran na MIMIC-CXR, 200 DDIM koraka)]{.sr}[Randomly selected synthetic chest X-rays (LDM trained on MIMIC-CXR, 200 DDIM steps)]{.en}](evaluacija/ldm-cxr.jpg)
+:::
+::::
+
+::: sr
+Izvor: [Pinaya i sar. 2023. Generative AI for Medical Imaging: extending the MONAI Framework](https://arxiv.org/abs/2307.15208)
+:::
+
+::: en
+Source: [Pinaya et al. 2023. Generative AI for Medical Imaging: extending the MONAI Framework](https://arxiv.org/abs/2307.15208)
+:::
+
+## [Generativni modeli: FID]{.sr}[Generative models: FID]{.en} {#fid}
+
+$$
+\text{FID} = \lVert \mu_r - \mu_g \rVert_2^2 + \operatorname{Tr}\!\left(\Sigma_r + \Sigma_g - 2\,(\Sigma_r \Sigma_g)^{1/2}\right)
+$$
+
+::: sr
+FID poredi srednje vrednosti $\mu$ i kovarijanse $\Sigma$ obeležja stvarnih ($r$) i generisanih ($g$) slika. Manji FID znači sličnije raspodele. Obeležja potiču iz mreže trenirane na prirodnim slikama, pa za medicinske slike FID treba tumačiti oprezno.
+:::
+
+::: en
+FID compares the means $\mu$ and covariances $\Sigma$ of features of real ($r$) and generated ($g$) images. A lower FID means more similar distributions. The features come from a network trained on natural images, so FID should be interpreted with caution for medical images.
+:::
+
+## [Mere sličnosti]{.sr}[Similarity measures]{.en} {#mere-slicnosti}
+
+::: sr
+**Pretpostavka:** elementi iste klase dele slične karakteristike (obeležja). Jedna od često korišćenih mera sličnosti je **rastojanje** između obeležja.
+
+![](evaluacija/slike/rastojanja-sr.png)
+:::
+
+::: en
+**Assumption:** elements of the same class share similar characteristics (features). One commonly used similarity measure is the **distance** between features.
+
+![](evaluacija/slike/rastojanja-en.png)
+:::
+
+## [Formule rastojanja]{.sr}[Distance formulas]{.en} {#formule-rastojanja}
+
+::: sr
+| Rastojanje | Formula |
+|---|---|
+| Euklidsko | $d = \sqrt{\sum_i (a_i - b_i)^2}$ |
+| Menhetn | $d = \sum_i \lvert a_i - b_i \rvert$ |
+| Čebiševljevo | $d = \max_i \lvert a_i - b_i \rvert$ |
+| Minkovskog | $d = \left(\sum_i \lvert a_i - b_i \rvert^p\right)^{1/p}$ |
+| Kosinusno | $d = 1 - \cos\theta = 1 - \dfrac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$ |
+
+Minkovskog daje Menhetn za $p=1$, euklidsko za $p=2$ i Čebiševljevo za $p \to \infty$. Na slici su jedinični „krugovi“ za ta tri slučaja.
+:::
+
+::: en
+| Distance | Formula |
+|---|---|
+| Euclidean | $d = \sqrt{\sum_i (a_i - b_i)^2}$ |
+| Manhattan | $d = \sum_i \lvert a_i - b_i \rvert$ |
+| Chebyshev | $d = \max_i \lvert a_i - b_i \rvert$ |
+| Minkowski | $d = \left(\sum_i \lvert a_i - b_i \rvert^p\right)^{1/p}$ |
+| Cosine | $d = 1 - \cos\theta = 1 - \dfrac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}$ |
+
+Minkowski gives Manhattan for $p=1$, Euclidean for $p=2$ and Chebyshev for $p \to \infty$. The figure shows the unit "circles" for these three cases.
+:::
+
+## [Šta je „dobar klasifikator“?]{.sr}[What is a "good classifier"?]{.en} {#dobar-klasifikator}
+
+::: sr
+![](evaluacija/slike/dobar-klasifikator-sr.png)
+
+1. Podeliti bazu na trening i test skup
+2. Odrediti metriku za merenje performansi
+
+[Da li je bitnije savršeno naučiti trening podatke, ili da model dobro predviđa nove primere?]{.pitanje}
+:::
+
+::: en
+![](evaluacija/slike/dobar-klasifikator-en.png)
+
+1. Split the dataset into training and test sets
+2. Choose a metric to measure performance
+
+[Is it more important to learn the training data perfectly, or to predict new examples well?]{.pitanje}
+:::
+
+## [Bibliotekar ili poljoprivrednik?]{.sr}[Librarian or farmer?]{.en} {#stevan}
+
+::: sr
+> Stevan je vrlo stidljiv i povučen, neizostavno pomaže svima, ali s druge strane nema interes za druge ljude i živi u svom svetu. Blage i uredne naravi. Ima potrebu da sve bude na svom mestu i veliku strast prema detaljima.
+
+[Da li je verovatnije da je Stevan bibliotekar ili poljoprivrednik?]{.pitanje}
+:::
+
+::: en
+> Steve is very shy and withdrawn, invariably helpful, but with little interest in people or in the world of reality. A meek and tidy soul, he has a need for order and structure, and a passion for detail.
+
+[Is Steve more likely to be a librarian or a farmer?]{.pitanje}
+:::
+
+## [Pretpostavke i računica]{.sr}[Assumptions and calculation]{.en} {#stevan-racunica}
+
+::: sr
+- Opisu odgovara **40%** bibliotekara i **10%** poljoprivrednika.
+- Kaneman i Tverski: **90%** ispitanika je reklo da je Stevan bibliotekar.
+- Većina nije uzela u obzir da je poljoprivrednika (u to vreme u SAD) **20 puta više**: $p = 20\,b$.
+
+$$
+P(\text{bibliotekar} \mid E) = \frac{0{,}4\,b}{0{,}4\,b + 0{,}1 \cdot 20\,b} \approx 0{,}17
+\qquad
+P(\text{poljoprivrednik} \mid E) \approx 0{,}83
+$$
+
+Isti obrazac kao kod skrininga: polazna verovatnoća (prevalenca) menja zaključak.
+:::
+
+::: en
+- **40%** of librarians and **10%** of farmers fit the description.
+- Kahneman and Tversky: **90%** of participants said Steve is a librarian.
+- Most did not take into account that there were (at the time, in the US) **20 times more** farmers: $f = 20\,l$.
+
+$$
+P(\text{librarian} \mid E) = \frac{0.4\,l}{0.4\,l + 0.1 \cdot 20\,l} \approx 0.17
+\qquad
+P(\text{farmer} \mid E) \approx 0.83
+$$
+
+Same pattern as in screening: the prior probability (prevalence) changes the conclusion.
+:::
+
+## [Naivni Bajes]{.sr}[Naive Bayes]{.en} {#naivni-bajes}
+
+$$
+P(H \mid E) = \frac{P(E \mid H)\, P(H)}{P(E)}
+$$
+
+::: sr
+**„Naivna“ pretpostavka:** obeležja $E_1, E_2, E_3, \ldots$ su nezavisna za dati ciljni atribut $H$:
+:::
+
+::: en
+**The "naive" assumption:** the features $E_1, E_2, E_3, \ldots$ are independent given the target attribute $H$:
+:::
+
+$$
+P(E \mid H) = \prod_i P(E_i \mid H)
+$$
+
+::: sr
+Mnogo olakšava računanje i ubrzava treniranje. Video: [3Blue1Brown, Bajesova teorema](https://www.youtube.com/watch?v=HZGCoVF3YvM).
+:::
+
+::: en
+It makes computation much easier and speeds up training. Video: [3Blue1Brown, Bayes' theorem](https://www.youtube.com/watch?v=HZGCoVF3YvM).
+:::
+
+## [Kako izabrati klasifikator?]{.sr}[How to choose a classifier?]{.en} {#izbor}
+
+::: sr
+Svaki metod ima prednosti i mane. Najbolji izbor zavisi od problema, od veličine i prirode skupa podataka i od željene interpretabilnosti modela.
+
+Dobra praksa: probati nekoliko metoda, uporediti ih **na istoj podeli** i izabrati najbolji za zadati problem.
+:::
+
+::: en
+Every method has strengths and weaknesses. The best choice depends on the problem, on the size and nature of the dataset, and on how interpretable the model needs to be.
+
+Good practice: try several methods, compare them **on the same split**, and choose the best one for the problem at hand.
+:::
+
+:::

@@ -1,0 +1,1350 @@
+---
+title: "[Pouzdana analiza]{.sr}[Trustworthy analysis]{.en}"
+subtitle: "[Analiza medicinske slike · M4]{.sr}[Medical Image Analysis · M4]{.en}"
+pagetitle: "Pouzdana analiza · Trustworthy analysis"
+lang: sr-Latn
+resources:
+  - pouzdanost/anim/*.mp4
+  - pouzdanost/anim/*.jpg
+  - evaluacija/anim/bootstrap-*
+  - minimum/anim/*.mp4
+  - minimum/anim/*.jpg
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: pouzdanost-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M4 · Pouzdana analiza](../moduli/m4-pouzdana-analiza.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](pouzdanost-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Svi primeri mamografije su sintetičke ilustracije, a brojevi u primerima su ilustrativni, osim gde je naveden rad.
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M4 · Trustworthy analysis](../moduli/m4-pouzdana-analiza.qmd). **This lecture is also available as slides:** [open slides](pouzdanost-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). All mammography examples are synthetic illustrations, and the numbers in the examples are illustrative unless a paper is cited.
+:::
+:::
+:::
+
+::: {.content-hidden when-format="revealjs"}
+
+## [Ciljevi učenja]{.sr}[Learning objectives]{.en} {#ciljevi}
+
+::: sr
+Predavanje odgovara na pet pitanja. Prva četiri vežbate u [vežbi 4](../vezbe/index.qmd#vezba-4):
+
+1. **Koliko verujemo broju?** Interval poverenja i upareno poređenje.
+2. **Kada modelu ne verovati?** Kalibracija, nesigurnost i trijaža.
+3. **Na čemu zasniva odluku?** Mape značajnosti, okluzija sa kontrolom, prečice.
+4. **Da li važi na drugom mestu?** OOD, pomak domena i stres test.
+5. **Da li pacijent ima korist?** Namena, pristrasnost automatizaciji, studije sa čitačima i regulativa.
+:::
+
+::: en
+The lecture answers five questions. You practise the first four in [Lab 4](../vezbe/index.qmd#vezba-4):
+
+1. **How much do we trust a number?** Confidence interval and paired comparison.
+2. **When not to trust the model?** Calibration, uncertainty and triage.
+3. **What does it base its decision on?** Saliency maps, occlusion with a control, shortcuts.
+4. **Does it hold somewhere else?** OOD, domain shift and stress testing.
+5. **Does the patient benefit?** Intended use, automation bias, reader studies and regulation.
+:::
+
+:::
+
+## [Problem: dobar test, loše odluke u novoj bolnici]{.sr}[The problem: good test performance, poor decisions at a new hospital]{.en} {#problem}
+
+{{< include ../_layout/boje.qmd >}}
+
+::: sr
+Hipotetički primer: detekcija lezija na mamografiji.
+
+| | Bolnica A · interni test | Bolnica B · eksterni test |
+|---|---|---|
+| AUROC | 0,94 | 0,76 |
+| Senzitivnost | 0,90 | 0,67 |
+| Utisak | spremno za primenu? | druge karakteristike snimanja |
+
+[Da li je problem u modelu, u podacima, u kalibraciji, ili u sve tri stvari?]{.pitanje}
+:::
+
+::: en
+Hypothetical example: lesion detection in mammography.
+
+| | Hospital A · internal test | Hospital B · external test |
+|---|---|---|
+| AUROC | 0.94 | 0.76 |
+| Sensitivity | 0.90 | 0.67 |
+| Impression | ready for deployment? | different imaging characteristics |
+
+[Is the problem the model, the data, calibration, or all three?]{.pitanje}
+:::
+
+## [Pouzdanost je više od jedne metrike]{.sr}[Reliability goes beyond a single metric]{.en} {#slojevi}
+
+::: sr
+| | Sloj | Pitanje |
+|---|---|---|
+| 1 | **Diskriminacija** | Da li model ispravno rangira slučajeve, i koliko je taj broj siguran? |
+| 2 | **Kalibracija** | Da li 90% zaista znači oko 90%? |
+| 3 | **Objašnjenje** | Šta pokreće predikciju? |
+| 4 | **Robusnost** | Šta se dešava kad se ulaz promeni? |
+| 5 | **Praćenje** | Da li učinak opstaje tokom vremena? |
+
+: {tbl-colwidths="[6,24,70]"}
+
+Visok AUROC + lepa mapa značajnosti ≠ automatski pouzdan sistem.
+:::
+
+::: en
+| | Layer | Question |
+|---|---|---|
+| 1 | **Discrimination** | Does it rank cases correctly, and how certain is that number? |
+| 2 | **Calibration** | Does 90% really mean about 90%? |
+| 3 | **Explanation** | What drives the prediction? |
+| 4 | **Robustness** | What happens when the input changes? |
+| 5 | **Monitoring** | Does performance hold up over time? |
+
+: {tbl-colwidths="[6,24,70]"}
+
+High AUROC + an attractive heatmap ≠ an automatically reliable system.
+:::
+
+# [1 · Koliko verujemo broju?]{.sr}[1 · How much do we trust a number?]{.en} {#broj background-color="#4a4a4a"}
+
+::: sr
+Neizvesnost procene: šta bi se promenilo sa drugim pacijentima.
+:::
+
+::: en
+Estimation uncertainty: what would change with other patients.
+:::
+
+## [Zašto jedan broj nije dovoljan]{.sr}[Why one number is not enough]{.en} {#jedan-broj .zbijeno}
+
+::: sr
+- Test skup u većini tema ima **10–40 pacijenata**.
+- Dice 0,80 na 12 pacijenata i Dice 0,80 na 1200 pacijenata nisu ista informacija.
+- Interval poverenja kaže koliko bi se broj promenio da smo imali **drugih** pacijenata iz iste populacije.
+
+Bootstrap to procenjuje bez formula:
+
+1. Iz test skupa izvucite **pacijente**, sa vraćanjem, isto toliko koliko ih ima.
+2. Izračunajte metriku na tom uzorku.
+3. Ponovite 10.000 puta.
+4. 2,5. i 97,5. percentil daju 95% interval poverenja.
+:::
+
+::: en
+- In most topics the test set has **10–40 patients**.
+- Dice 0.80 on 12 patients and Dice 0.80 on 1200 patients are not the same information.
+- A confidence interval says how much the number would change if we had **other** patients from the same population.
+
+The bootstrap estimates this without formulas:
+
+1. Draw **patients** from the test set, with replacement, as many as there are.
+2. Compute the metric on that sample.
+3. Repeat 10,000 times.
+4. The 2.5th and 97.5th percentiles give the 95% confidence interval.
+:::
+
+## [Ručni primer: pet pacijenata]{.sr}[Worked example: five patients]{.en} {#rucni-primer .zbijeno}
+
+::: sr
+Dice po pacijentu: P1 = 0,90 · P2 = 0,60 · P3 = 0,80 · P4 = 0,85 · P5 = 0,75. Srednji Dice = **0,78**.
+
+| Bootstrap uzorak | Pacijenti | Srednji Dice |
+|---|---|---|
+| 1 | P1, P1, P3, P4, P5 | (0,90 + 0,90 + 0,80 + 0,85 + 0,75) / 5 = **0,84** |
+| 2 | P2, P2, P3, P5, P5 | (0,60 + 0,60 + 0,80 + 0,75 + 0,75) / 5 = **0,70** |
+| 3 | P1, P3, P4, P4, P4 | (0,90 + 0,80 + 0,85 + 0,85 + 0,85) / 5 = **0,85** |
+
+Posle 10.000 uzoraka: 95% interval ≈ **[0,68; 0,86]**.
+
+Isti broj (0,78), a raspon je skoro 20 poena Dice-a. Sa pet pacijenata to je pošten odgovor.
+:::
+
+::: en
+Dice per patient: P1 = 0.90 · P2 = 0.60 · P3 = 0.80 · P4 = 0.85 · P5 = 0.75. Mean Dice = **0.78**.
+
+| Bootstrap sample | Patients | Mean Dice |
+|---|---|---|
+| 1 | P1, P1, P3, P4, P5 | (0.90 + 0.90 + 0.80 + 0.85 + 0.75) / 5 = **0.84** |
+| 2 | P2, P2, P3, P5, P5 | (0.60 + 0.60 + 0.80 + 0.75 + 0.75) / 5 = **0.70** |
+| 3 | P1, P3, P4, P4, P4 | (0.90 + 0.80 + 0.85 + 0.85 + 0.85) / 5 = **0.85** |
+
+After 10,000 samples: 95% interval ≈ **[0.68, 0.86]**.
+
+Same number (0.78), but the range is almost 20 Dice points. With five patients, that is the honest answer.
+:::
+
+## [Uzorkujte jedinicu, ne sliku]{.sr}[Resample the unit, not the image]{.en} {#jedinica-uzorak}
+
+::: sr
+Istih pet pacijenata, svaki sa 20 preseka sličnog Dice-a (ukupno 100 preseka):
+
+| Šta se uzorkuje | 95% interval |
+|---|---|
+| pacijenti (5) | **[0,68; 0,86]** |
+| preseci (100) | [0,76; 0,80] |
+
+- Uzorkovanje preseka pretvara se da imamo 100 nezavisnih merenja, a imamo pet.
+- Interval je **lažno uzak**, oko četiri puta uži.
+- Ista greška kao kod podele: pogrešna jedinica.
+:::
+
+::: en
+The same five patients, each with 20 slices of similar Dice (100 slices in total):
+
+| What is resampled | 95% interval |
+|---|---|
+| patients (5) | **[0.68, 0.86]** |
+| slices (100) | [0.76, 0.80] |
+
+- Resampling slices pretends we have 100 independent measurements, when we have five.
+- The interval is **falsely narrow**, about four times narrower.
+- The same mistake as with splitting: the wrong unit.
+:::
+
+## [Bootstrap: interval se sužava sa brojem pacijenata]{.sr}[Bootstrap: the interval narrows with more patients]{.en} {#bootstrap}
+
+::: sr
+```{=html}
+<video class="ams-media" src="evaluacija/anim/bootstrap-sr.mp4" poster="evaluacija/anim/bootstrap-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="evaluacija/anim/bootstrap-en.mp4" poster="evaluacija/anim/bootstrap-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+## [Upareno poređenje]{.sr}[Paired comparison]{.en} {#upareno .zbijeno}
+
+::: sr
+Dve metode, **istih** 12 test pacijenata.
+
+| | Srednji Dice | 95% interval |
+|---|---|---|
+| Metoda A | 0,794 | [0,726; 0,856] |
+| Metoda B | 0,824 | [0,765; 0,877] |
+| **Razlika B − A** | **0,030** | **[0,020; 0,040]** |
+
+- Pojedinačni intervali se jako preklapaju; zaključak „nema razlike“ bio bi **pogrešan**.
+- B je bolja kod skoro svakog pacijenta. Uparivanje uklanja razliku **između pacijenata**, koja je mnogo veća od razlike između metoda.
+- U bootstrapu se za obe metode koristi **isti** uzorak pacijenata, pa se računa razlika.
+:::
+
+::: en
+Two methods, the **same** 12 test patients.
+
+| | Mean Dice | 95% interval |
+|---|---|---|
+| Method A | 0.794 | [0.726, 0.856] |
+| Method B | 0.824 | [0.765, 0.877] |
+| **Difference B − A** | **0.030** | **[0.020, 0.040]** |
+
+- The individual intervals overlap heavily; concluding "no difference" would be **wrong**.
+- B is better for almost every patient. Pairing removes the variation **between patients**, which is much larger than the difference between methods.
+- In the bootstrap, the **same** patient sample is used for both methods, and the difference is computed.
+:::
+
+## [Upareno poređenje, korak po korak]{.sr}[Paired comparison, step by step]{.en} {#upareno-anim}
+
+::: sr
+```{=html}
+<video class="ams-media" src="minimum/anim/upareno-poredjenje-sr.mp4" poster="minimum/anim/upareno-poredjenje-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="minimum/anim/upareno-poredjenje-en.mp4" poster="minimum/anim/upareno-poredjenje-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Isti podaci kao u tabeli iznad. Kad se pogleda svaka metoda posebno, intervali se preklapaju jer se pacijenti međusobno mnogo razlikuju (od 0,55 do 0,96). Kad se za svakog pacijenta gleda **razlika** B − A, razlika između pacijenata nestaje i ostaje samo razlika između metoda: mala, ali dosledna. Zato se u bootstrapu za obe metode koristi isti uzorak pacijenata.
+:::
+::: en
+The same data as in the table above. Looking at each method separately, the intervals overlap because patients differ a lot from each other (from 0.55 to 0.96). Looking at the **difference** B − A for each patient, the variation between patients disappears and only the difference between methods remains: small, but consistent. That is why the bootstrap uses the same patient sample for both methods.
+:::
+:::
+
+# [2 · Kada modelu ne verovati?]{.sr}[2 · When not to trust the model?]{.en} {#nesigurnost background-color="#4a4a4a"}
+
+::: sr
+Neizvesnost predikcije: koliko je model siguran u ovaj jedan slučaj, i da li to nešto znači.
+:::
+
+::: en
+Prediction uncertainty: how confident the model is about this one case, and whether that means anything.
+:::
+
+## [Dijagram pouzdanosti]{.sr}[The reliability diagram]{.en} {#kalibracija}
+
+::: sr
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/kalibracija-sr.mp4" poster="pouzdanost/anim/kalibracija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/kalibracija-en.mp4" poster="pouzdanost/anim/kalibracija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+- **ECE:** otežana srednja razlika između pouzdanosti i tačnosti po grupama, $\mathrm{ECE} = \sum_b \frac{n_b}{N} \lvert \text{tačnost}_b - \text{pouzdanost}_b \rvert$.
+- **Brier / NLL:** pravilna pravila bodovanja; kažnjavaju loše verovatnoće. Brierov skor je srednja vrednost $(\skor - \refy)^2$.
+- **Temperaturno skaliranje:** naknadno skaliranje logita, $\skor = \sigma(z/T)$, podešeno na posebnom skupu.
+
+Kalibraciju treba ponovo proveriti u eksternim centrima: popravka u jednom centru ne mora da se prenese. Guo i sar., ICML 2017.
+:::
+::: en
+- **ECE:** weighted mean calibration gap across bins, $\mathrm{ECE} = \sum_b \frac{n_b}{N} \lvert \text{accuracy}_b - \text{confidence}_b \rvert$.
+- **Brier / NLL:** proper scoring rules; penalize poor probabilities. The Brier score is the mean of $(\skor - \refy)^2$.
+- **Temperature scaling:** post-hoc logit scaling, $\skor = \sigma(z/T)$, fitted on a separate dataset.
+
+Check calibration again at external sites: a fix at one site may not transfer. Guo et al., ICML 2017.
+:::
+:::
+
+## [Kalibracija se može izmeriti i popraviti]{.sr}[Calibration can be measured, and improved]{.en} {#ece .smaller}
+
+::: sr
+$$
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\,\bigl|\,\text{tačnost}_b - \text{pouzdanost}_b\,\bigr|
+$$
+
+| Grupa skorova | $n_b$ | Srednja pouzdanost | Tačnost | Razlika | Doprinos |
+|---|---|---|---|---|---|
+| 0,5–0,7 | 40 | 0,60 | 0,55 | 0,05 | 0,010 |
+| 0,7–0,9 | 60 | 0,80 | 0,70 | 0,10 | 0,030 |
+| 0,9–1,0 | 100 | 0,96 | 0,84 | 0,12 | 0,060 |
+| **Ukupno** | **200** | | | | **ECE = 0,10** |
+
+- Uz svaku grupu ide **broj primera**: grupa sa 4 primera ne govori ništa.
+- Popravka: **temperaturno skaliranje** $\skor = \sigma(z/T)$, sa $T$ podešenim na validaciji.
+:::
+
+::: en
+$$
+\mathrm{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\,\bigl|\,\text{accuracy}_b - \text{confidence}_b\,\bigr|
+$$
+
+| Score bin | $n_b$ | Mean confidence | Accuracy | Gap | Contribution |
+|---|---|---|---|---|---|
+| 0.5–0.7 | 40 | 0.60 | 0.55 | 0.05 | 0.010 |
+| 0.7–0.9 | 60 | 0.80 | 0.70 | 0.10 | 0.030 |
+| 0.9–1.0 | 100 | 0.96 | 0.84 | 0.12 | 0.060 |
+| **Total** | **200** | | | | **ECE = 0.10** |
+
+- Every bin comes with its **number of examples**: a bin with 4 examples says nothing.
+- The fix: **temperature scaling** $\skor = \sigma(z/T)$, with $T$ fitted on validation.
+:::
+
+## [Dve vrste nesigurnosti]{.sr}[Two types of uncertainty]{.en} {#vrste-nesigurnosti .smaller}
+
+:::: {.columns}
+::: {.column width="60%"}
+::: sr
+![](pouzdanost/slike/aleatorna-epistemicka-sr.png)
+:::
+::: en
+![](pouzdanost/slike/aleatorna-epistemicka-en.png)
+:::
+:::
+::: {.column width="40%"}
+::: sr
+[**Aleatorna** · u podacima]{.c-zuta}: šum ultrazvuka, pomeranje pacijenta, niska rezolucija, nejasne ivice. Ponekad nesmanjiva istim merenjem.
+
+[**Epistemička** · u modelu]{.c-crvena}: retka patologija, mali trening skup, novi skener. Može se smanjiti relevantnijim podacima.
+
+Obe mogu postojati istovremeno; nijedna metoda ih savršeno ne razdvaja.
+:::
+::: en
+[**Aleatoric** · in the data]{.c-zuta}: ultrasound noise, patient motion, low resolution, unclear borders. Sometimes irreducible with the same measurement.
+
+[**Epistemic** · in the model]{.c-crvena}: rare pathology, small training set, new scanner. Potentially reducible with more relevant data.
+
+Both can coexist; no method separates them perfectly.
+:::
+:::
+::::
+
+## [Model ne mora uvek da odluči]{.sr}[The model does not always have to decide]{.en} {#trijaza .zbijeno}
+
+::: sr
+U kliničkoj primeni dobar sistem kaže: „ovo pogledaj ti“.
+
+Signal za ručnu proveru mora biti **dostupan pri primeni**, bez reference:
+
+| Signal | Primer teme |
+|---|---|
+| entropija ili maksimalna verovatnoća | 06, 07 |
+| neslaganje predikcija pri maloj promeni ulaza | 09 |
+| nestabilnost pri pomeranju mreže isečaka | 02, 05 |
+| nesaglasnost registracije u oba smera | 04 |
+| udeo ivice bez podrške gradijenta | 10 |
+| lokalni šum u ROI-ju | 01 |
+
+Prag se bira na **validaciji**. Na K1 tim definiše šta je „velika greška“.
+:::
+
+::: en
+A good system sometimes says "you take a look". The signal must be **available at deployment**, without the reference:
+
+| Signal | Example topic |
+|---|---|
+| entropy or maximum probability | 06, 07 |
+| prediction disagreement under small input changes | 09 |
+| instability when shifting the patch grid | 02, 05 |
+| inconsistency of registration in both directions | 04 |
+| fraction of the boundary without gradient support | 10 |
+| local noise in the ROI | 01 |
+
+The threshold is chosen on **validation**. At K1 the team defines what a "major error" is.
+:::
+
+## [Kako se trijaža prijavljuje]{.sr}[How triage is reported]{.en} {#trijaza-prijava}
+
+::: sr
+Test: 200 slučajeva, od toga **20 velikih grešaka** i 180 ispravnih. Signal označi **30** slučajeva, među kojima je **14** velikih grešaka.
+
+| Mera | Brojilac / imenilac | Vrednost |
+|---|---|---|
+| Uhvaćene velike greške | 14 / 20 | **70%** |
+| Nepotrebna upozorenja | 16 / 180 | **8,9%** |
+| Opterećenje ručnom proverom | 30 / 200 | 15% |
+
+- Uvek **brojilac i imenilac**, ne samo procenat.
+- Cena trijaže: na svakih 30 pregledanih slučajeva, 16 je bilo nepotrebno, a 6 velikih grešaka je i dalje prošlo.
+:::
+
+::: en
+Test: 200 cases, of which **20 major errors** and 180 correct. The signal flags **30** cases, **14** of which are major errors.
+
+| Measure | Numerator / denominator | Value |
+|---|---|---|
+| Major errors caught | 14 / 20 | **70%** |
+| Unnecessary alerts | 16 / 180 | **8.9%** |
+| Manual review workload | 30 / 200 | 15% |
+
+- Always give **numerator and denominator**, not just a percentage.
+- The cost of triage: for every 30 cases reviewed, 16 were unnecessary, and 6 major errors still got through.
+:::
+
+## [Trijaža na 200 slučajeva]{.sr}[Triage on 200 cases]{.en} {#trijaza-slika}
+
+::: sr
+![](minimum/slike/trijaza-sr.png){width=92%}
+:::
+
+::: en
+![](minimum/slike/trijaza-en.png){width=92%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Isti primer kao u tabeli iznad, prikazan kao 200 kvadratića. Uhvaćene greške računaju se u odnosu na sve velike greške (crveni), a nepotrebna upozorenja u odnosu na sve ispravne slučajeve (sivi). To su dva različita imenioca, i zato se uvek pišu i brojilac i imenilac.
+:::
+::: en
+The same example as in the table above, shown as 200 squares. Errors caught are counted relative to all major errors (red), and unnecessary alerts relative to all correct cases (grey). These are two different denominators, which is why both numerator and denominator are always written down.
+:::
+:::
+
+# [3 · Na čemu model zasniva odluku?]{.sr}[3 · What does the model base its decision on?]{.en} {#xai background-color="#4a4a4a"}
+
+::: sr
+Objašnjenja su alati za ispitivanje modela, a ne dokaz dijagnoze.
+:::
+
+::: en
+Explanations are tools for probing models, not proof of a diagnosis.
+:::
+
+## [Grad-CAM: prostorna mapa relevantnosti]{.sr}[Grad-CAM: a spatial relevance map]{.en} {#gradcam}
+
+:::: {.columns}
+::: {.column width="28%"}
+![[original]{.sr}[original]{.en}](pouzdanost/slike/mamo-original.jpg)
+:::
+::: {.column width="28%"}
+![[Grad-CAM preklop]{.sr}[Grad-CAM overlay]{.en}](pouzdanost/slike/mamo-gradcam.jpg)
+:::
+::: {.column width="44%"}
+::: sr
+**Kako radi?** Gradijenti ciljne klase + mape aktivacija → gruba mapa relevantnosti.
+
+- To **nije** segmentacija lezije.
+- Rezultat zavisi od sloja, metode i modela.
+
+[Ilustracija: sintetička slika, ne klinički nalaz.]{.c-narandzasta}
+:::
+::: en
+**How does it work?** Target-class gradients + activation maps → coarse relevance map.
+
+- It is **not** a lesion segmentation.
+- Results depend on the layer, method and model.
+
+[Illustration only: synthetic image, not a clinical finding.]{.c-narandzasta}
+:::
+:::
+::::
+
+## [Mapa značajnosti nije dokaz]{.sr}[A saliency map is not proof]{.en} {#vernost .smaller}
+
+:::: {.columns}
+::: {.column width="25%"}
+![[uverljivo: ističe leziju]{.sr}[plausible: highlights the lesion]{.en}](pouzdanost/slike/mamo-gradcam.jpg)
+:::
+::: {.column width="25%"}
+![[prečica: relevantnost na natpisu]{.sr}[shortcut: relevance on the label]{.en}](pouzdanost/slike/mamo-precica.jpg)
+:::
+::: {.column width="50%"}
+::: sr
+- **Vernost** (*faithfulness*) se tiče ponašanja modela: da li istaknuti deo stvarno utiče na izlaz.
+- **Uverljivost** (*plausibility*) se tiče kliničkog rezonovanja: da li izgleda smisleno stručnjaku.
+- Uverljiva mapa može biti neverna, a verna mapa može otkriti prečicu.
+- Mapa pokazuje vezu. **Intervencija** menja ulaz i meri promenu skora: to je eksperiment.
+
+[Obe slike su sintetičke ilustracije.]{.c-narandzasta}
+:::
+::: en
+- **Faithfulness** concerns model behavior: does the highlighted region actually affect the output?
+- **Plausibility** concerns clinical reasoning: does it look sensible to an expert?
+- A plausible map can be unfaithful, and a faithful map can reveal a shortcut.
+- A map shows an association. An **intervention** changes the input and measures the change in score: that is an experiment.
+
+[Both are synthetic illustrations.]{.c-narandzasta}
+:::
+:::
+::::
+
+## [Okluzija sa kontrolnom oblašću]{.sr}[Occlusion with a control region]{.en} {#okluzija}
+
+::: sr
+| Uslov | Šta se menja | Šta merimo |
+|---|---|---|
+| Zaklon lezije | lezija se prekrije | pad skora predviđene klase |
+| Kontrolni zaklon | prekrije se oblast **iste veličine** van lezije | pad skora |
+
+- Ako skor padne **samo** pri zaklonu lezije, model se oslanja na leziju.
+- Ako padne podjednako, efekat dolazi od zaklona kao takvog (veštačka ivica, izgubljen kontekst).
+- Bez kontrole test ne dokazuje ništa.
+:::
+
+::: en
+| Condition | What changes | What we measure |
+|---|---|---|
+| Lesion occlusion | the lesion is covered | drop in the predicted class score |
+| Control occlusion | a region of **the same size** outside the lesion is covered | drop in score |
+
+- If the score drops **only** when the lesion is occluded, the model relies on the lesion.
+- If it drops equally, the effect comes from the occlusion itself (artificial edge, lost context).
+- Without a control, the test proves nothing.
+:::
+
+## [Okluzija: primer]{.sr}[Occlusion: an example]{.en} {#okluzija-primer}
+
+::: sr
+![](minimum/slike/okluzija-kontrola-sr.png){width=88%}
+:::
+
+::: en
+![](minimum/slike/okluzija-kontrola-en.png){width=88%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Zaklon lezije spušta skor sa 0,91 na 0,42, a zaklon iste veličine van lezije samo na 0,88. Razlika između ta dva pada je dokaz da model koristi leziju. Da je i kontrolni zaklon spustio skor na oko 0,4, zaključak bi bio da model reaguje na sam zaklon (veštačku ivicu, izgubljen kontekst), a ne na leziju. Slika je sintetička, brojevi su ilustrativni.
+:::
+::: en
+Occluding the lesion drops the score from 0.91 to 0.42, while an occlusion of the same size outside the lesion drops it only to 0.88. The gap between those two drops is the evidence that the model uses the lesion. Had the control occlusion also dropped the score to about 0.4, the conclusion would be that the model reacts to the occlusion itself (an artificial edge, lost context), not to the lesion. The image is synthetic, the numbers are illustrative.
+:::
+:::
+
+## [Prečice]{.sr}[Shortcuts]{.en} {#precice .zbijeno}
+
+::: sr
+Model nauči nešto što je u podacima povezano sa klasom, a nije bolest.
+
+| Prečica | Tema | Kako se razotkriva |
+|---|---|---|
+| torakalni dren uz pneumotoraks | opšti primer | osetljivost posebno za grupe sa i bez drena |
+| okviri, natpisi, izgled endoskopa | 07 | ista slika pre i posle maskiranja; druga baza |
+| drugi pacijenti u treningu | 06 | čista naspram kontaminirane podele na istim test presecima |
+| proizvođač skenera | opšti primer | test na drugom proizvođaču |
+
+Ukupni AUROC sakriva prečicu. Uvek pitajte: **koja podgrupa je najgora, i koliko primera ima u njoj?**
+:::
+
+::: en
+The model learns something that is associated with the class in the data, but is not the disease.
+
+| Shortcut | Topic | How to expose it |
+|---|---|---|
+| chest drain with pneumothorax | general case | sensitivity separately for cases with and without a drain |
+| frames, overlays, endoscope look | 07 | the same image before and after masking; another dataset |
+| other patients' slices in training | 06 | clean versus contaminated split on the same test slices |
+| scanner vendor | general case | test on another vendor |
+
+Overall AUROC hides the shortcut. Always ask: **which subgroup is worst, and how large is it?**
+:::
+
+# [4 · Da li važi na drugom mestu?]{.sr}[4 · Does it hold somewhere else?]{.en} {#pomak background-color="#4a4a4a"}
+
+::: sr
+Najopasnije greške često nastaju na ispravnim, ali drugačijim podacima.
+:::
+
+::: en
+The most dangerous failures often involve valid, but different, data.
+:::
+
+## [OOD i pomak domena: povezani, ali nisu isto]{.sr}[OOD and domain shift are related, not interchangeable]{.en} {#ood}
+
+::: sr
+![](pouzdanost/slike/ood-sr.png){width=70%}
+:::
+
+::: en
+![](pouzdanost/slike/ood-en.png){width=70%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+- **OOD** je relativan u odnosu na referentnu distribuciju.
+- **Pomak domena** je sistematska promena distribucije između treninga i primene: druga bolnica, uređaj, prevalenca, protokol ili način anotacije.
+- OOD detektor ne meri direktno kliničku bezbednost.
+:::
+
+::: en
+- **OOD** is relative to a reference distribution.
+- **Domain shift** is a systematic distribution change between training and deployment: another hospital, device, prevalence, protocol or annotation process.
+- An OOD detector does not directly measure clinical safety.
+:::
+:::
+
+## [Koja distribucija se promenila?]{.sr}[Which distribution has changed?]{.en} {#vrste-pomaka}
+
+::: sr
+![](pouzdanost/slike/vrste-pomaka-sr.png){width=85%}
+:::
+
+::: en
+![](pouzdanost/slike/vrste-pomaka-en.png){width=85%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+| Pomak | Šta se menja | Primer |
+|---|---|---|
+| kovarijatni | $P(\slika)$, a $P(\refy \mid \slika)$ ostaje | novi skener menja kontrast i šum |
+| prevalence | $P(\refy)$, a $P(\slika \mid \refy)$ ostaje | prevalenca bolesti se razlikuje među centrima; potrebna rekalibracija |
+| koncepta | $P(\refy \mid \slika)$ | menjaju se kriterijumi anotacije ili veza slike i dijagnoze |
+:::
+
+::: en
+| Shift | What changes | Example |
+|---|---|---|
+| covariate | $P(\slika)$, while $P(\refy \mid \slika)$ stays | a new scanner changes contrast and noise |
+| label / prior | $P(\refy)$, while $P(\slika \mid \refy)$ stays | disease prevalence varies across sites; recalibration may be needed |
+| concept | $P(\refy \mid \slika)$ | annotation criteria or the image–diagnosis relationship change |
+:::
+:::
+
+## [Isti prag na drugom skeneru]{.sr}[The same threshold on another scanner]{.en} {#pomak-domena}
+
+::: sr
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/pomak-domena-sr.mp4" poster="pouzdanost/anim/pomak-domena-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/pomak-domena-en.mp4" poster="pouzdanost/anim/pomak-domena-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Kovarijatni pomak može da pomeri sve skorove. ROC kriva i AUC tada ostaju isti, ali prag izabran u prvom centru daje mnogo više lažno pozitivnih. Zato se uz AUC proveravaju i radna tačka i kalibracija u novom centru.
+:::
+::: en
+Covariate shift can move all scores. The ROC curve and AUC then stay the same, but the threshold chosen at the first site gives many more false positives. That is why the operating point and calibration are checked at the new site, not just AUC.
+:::
+:::
+
+## [Stvarna studija: bolnica kao prečica]{.sr}[Real study: the hospital can become a shortcut feature]{.en} {#zech}
+
+::: sr
+Zech i sar., PLOS Medicine 2018: 158.323 RTG snimka grudnog koša iz tri zdravstvena sistema, pneumonija.
+
+- CNN je gotovo savršeno prepoznavao **iz kog sistema dolazi snimak**: 99,95% za NIH i 99,98% za Mount Sinai.
+- Razlike u prevalenci bolesti i karakteristikama centra mogu da podignu prividni interni učinak bez generalizacije na treći centar.
+- **Učenje prečica:** model koristi znak koji je statistički koristan, ali klinički nestabilan.
+:::
+
+::: en
+Zech et al., PLOS Medicine 2018: 158,323 chest radiographs from three healthcare systems, pneumonia.
+
+- A CNN could nearly perfectly identify **which healthcare system an image came from**: 99.95% for NIH and 99.98% for Mount Sinai.
+- Differences in disease prevalence and site characteristics could inflate apparent internal performance without external generalization.
+- **Shortcut learning:** the model uses a statistically useful but clinically unstable cue.
+:::
+
+## [Stres test: ciljane perturbacije]{.sr}[Stress testing: targeted perturbations]{.en} {#stres-test}
+
+:::: {.columns}
+::: {.column width="58%"}
+::: sr
+![](pouzdanost/slike/stres-test-sr.png)
+:::
+::: en
+![](pouzdanost/slike/stres-test-en.png)
+:::
+:::
+::: {.column width="42%"}
+::: sr
+Tipične perturbacije:
+
+- šum, rezolucija, zamućenje
+- kontrast, rekonstrukcija, intenzitet
+- promena skenera i protokola
+- male ili retke patološke promene
+
+Dva modela mogu biti jednaka na čistim podacima, a jako različita pod pritiskom.
+:::
+::: en
+Typical perturbations:
+
+- noise, resolution, blur
+- contrast, reconstruction, intensity
+- scanner and protocol changes
+- small or rare pathological findings
+
+Two models can be equal on clean data and very different under stress.
+:::
+:::
+::::
+
+# [5 · Od modela do pacijenta]{.sr}[5 · From the model to the patient]{.en} {#klinika background-color="#4a4a4a"}
+
+::: sr
+Tačan model još ne znači da pacijent ima korist.
+:::
+
+::: en
+An accurate model does not yet mean that the patient benefits.
+:::
+
+## [Namena određuje šta je greška]{.sr}[The intended use defines what an error is]{.en} {#namena .zbijeno}
+
+::: sr
+Isti detektor, tri namene:
+
+| Namena | Ko ispravlja grešku modela | Šta mora da bude nisko |
+|---|---|---|
+| **drugo mišljenje:** radiolog čita sve, model ukazuje | radiolog | lažne uzbune, jer troše vreme |
+| **trijaža:** model određuje redosled ili ko dobija drugog čitača | delimično radiolog | propuštene bolesti među „normalnim“ |
+| **samostalno:** normalni nalazi se ne čitaju | niko | propušteni karcinomi, na celoj populaciji |
+
+: {tbl-colwidths="[40,25,35]"}
+
+Prag, metrika i dokaz koji se traži zavise od namene. Zato se namena piše **pre** evaluacije, kao i metrika.
+
+[Koja je namena vašeg modela, i ko ispravlja njegovu grešku?]{.pitanje}
+:::
+
+::: en
+The same detector, three intended uses:
+
+| Intended use | Who corrects the model's error | What must be low |
+|---|---|---|
+| **second opinion:** the radiologist reads everything, the model points | the radiologist | false alarms, because they cost time |
+| **triage:** the model sets the order, or who gets a second reader | partly the radiologist | missed disease among the "normal" cases |
+| **autonomous:** normal studies are not read | nobody | missed cancers, across the whole population |
+
+: {tbl-colwidths="[40,25,35]"}
+
+The threshold, the metric and the evidence required all depend on the intended use. That is why the intended use is written **before** evaluation, just like the metric.
+
+[What is your model's intended use, and who corrects its errors?]{.pitanje}
+:::
+
+## [Pristrasnost automatizaciji]{.sr}[Automation bias]{.en} {#automatizacija .zbijeno}
+
+::: sr
+Dratsch i sar., Radiology 2023: 27 radiologa čita mamografije uz predlog BI-RADS kategorije, navodno od AI. U 12 od 40 slučajeva predlog je namerno pogrešan.
+
+| Radiolozi | Tačno, uz tačan predlog | Tačno, uz pogrešan predlog |
+|---|---|---|
+| neiskusni | oko 80% | ispod 20% |
+| vrlo iskusni | 82% | 46% |
+
+**Tačnost modela nije tačnost lekara koji koristi model.** Iskustvo štiti, ali ne potpuno. Pomaže kada lekar prvo proceni sam, pa tek onda vidi predlog i njegovu nesigurnost (deo 2).
+:::
+
+::: en
+Dratsch et al., Radiology 2023: 27 radiologists read mammograms with a BI-RADS category suggested, purportedly, by AI. In 12 of 40 cases the suggestion was deliberately wrong.
+
+| Radiologists | Correct, with a correct suggestion | Correct, with a wrong suggestion |
+|---|---|---|
+| inexperienced | about 80% | below 20% |
+| very experienced | 82% | 46% |
+
+**The model's accuracy is not the accuracy of the doctor using the model.** Experience protects, but not fully. It helps when the doctor decides alone first, and only then sees the suggestion and its uncertainty (part 2).
+:::
+
+## [Kako se meri korist]{.sr}[How benefit is measured]{.en} {#korist .zbijeno}
+
+::: sr
+| Dizajn studije | Šta pokazuje |
+|---|---|
+| **retrospektivna evaluacija:** model na zatvorenom test skupu | da model radi na tim podacima |
+| **studija sa čitačima:** isti čitači i slučajevi, sa modelom i bez | da li lekar sa modelom radi bolje |
+| **prospektivna studija:** model u stvarnom radu | da li radi u praksi |
+| **randomizovana studija:** slučajna raspodela na grupe sa modelom i bez | da je razlika u merenom ishodu posledica modela |
+
+: {tbl-colwidths="[58,42]"}
+
+Dizajn i mereni ishod su dve odvojene stvari: ishod može biti broj otkrivenih slučajeva, vreme čitanja ili mortalitet. **Randomizovana studija koja meri detekcije ne dokazuje manji mortalitet.**
+
+Vaš projekat je retrospektivna evaluacija, i **zaključak sme da tvrdi samo to.**
+:::
+
+::: en
+| Study design | What it shows |
+|---|---|
+| **retrospective evaluation:** the model on a held-out test set | that the model works on those data |
+| **reader study:** the same readers and cases, with and without the model | whether the doctor with the model does better |
+| **prospective study:** the model in the real workflow | whether it works in practice |
+| **randomised trial:** random allocation to groups with and without the model | that the difference in the measured outcome is caused by the model |
+
+: {tbl-colwidths="[58,42]"}
+
+Design and measured outcome are separate things: the outcome can be cases found, reading time or mortality. **A randomised trial that measures detections does not prove lower mortality.**
+
+Your project is a retrospective evaluation, and **the conclusion may only claim that.**
+:::
+
+## [Primer: studija MASAI]{.sr}[Example: the MASAI trial]{.en} {#masai .zbijeno}
+
+::: sr
+Randomizovana studija, Švedska, oko 106.000 žena. AI je odlučivao ko dobija jednog, a ko dva čitača, i označavao sumnjiva mesta.
+
+| Ishod | Rezultat |
+|---|---|
+| otkriveni karcinomi pri skriningu | 29% više, bez više lažno pozitivnih |
+| opterećenje radiologa | 44% manje čitanja |
+| **intervalni karcinomi** (glavni ishod) | 1,55 naspram 1,76 na 1000 žena; odnos 0,88, 95% CI 0,65–1,18 |
+
+: {tbl-colwidths="[40,60]"}
+
+Za intervalne karcinome pokazana je **neinferiornost** (unapred zadata granica od 20%). Superiornost nije pokazana: interval sadrži 1.
+
+[AI otkriva 29% više karcinoma i smanjuje čitanje za 44%. Da li smo dokazali da smanjuje mortalitet?]{.pitanje}
+:::
+
+::: en
+A randomised trial, Sweden, about 106,000 women. AI decided who got one reader and who got two, and marked suspicious areas.
+
+| Outcome | Result |
+|---|---|
+| cancers found at screening | 29% more, without more false positives |
+| radiologist workload | 44% less reading |
+| **interval cancers** (primary outcome) | 1.55 vs 1.76 per 1000 women; ratio 0.88, 95% CI 0.65–1.18 |
+
+: {tbl-colwidths="[40,60]"}
+
+For interval cancers, **non-inferiority** was shown (a pre-specified 20% margin). Superiority was not shown: the interval contains 1.
+
+[AI finds 29% more cancers and cuts reading by 44%. Have we proved that it reduces mortality?]{.pitanje}
+:::
+
+## [Regulativa u jednom slajdu]{.sr}[Regulation on one slide]{.en} {#regulativa}
+
+::: sr
+- Softver koji pomaže u dijagnozi je **medicinsko sredstvo**. U EU ga pokriva uredba MDR, i na tržište izlazi sa **CE oznakom za navedenu namenu**.
+- Po **EU AI Act-u**, AI koja je medicinsko sredstvo i čiju usaglašenost ocenjuje prijavljeno telo spada u sisteme **visokog rizika**. Te obaveze važe od 2. avgusta 2028; rok je pomeren izmenom iz 2026.
+- U SAD istu ulogu ima odobrenje FDA.
+
+[CE oznaka znači da je proizvod ocenjen za navedenu namenu i uslove. **Ne znači da model radi na vašem skeneru i vašoj populaciji.** To je i dalje lokalna provera iz dela 4.]{.pitanje}
+:::
+
+::: en
+- Software that helps with diagnosis is a **medical device**. In the EU it falls under the MDR regulation, and it reaches the market with a **CE mark for a stated intended use**.
+- Under the **EU AI Act**, AI that is a medical device and whose conformity is assessed by a notified body is a **high-risk** system. Those obligations apply from 2 August 2028; the date was moved by a 2026 amendment.
+- In the US, FDA clearance plays the same role.
+
+[A CE mark means the product was assessed for its stated intended use and conditions. **It does not mean the model works on your scanner and your population.** That is still the local check from part 4.]{.pitanje}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Rokovi u AI Act-u su se već jednom menjali (Uredba (EU) 2026/1744, *Digital Omnibus on AI*), pa za tačan datum proverite aktuelni tekst. Za ovaj predmet je važno samo da medicinska AI spada u visok rizik i da se ocenjuje za određenu namenu.
+:::
+::: en
+The AI Act dates have already changed once (Regulation (EU) 2026/1744, the *Digital Omnibus on AI*), so check the current text for the exact date. For this course, what matters is that medical AI is high-risk and is assessed for a specific intended use.
+:::
+:::
+
+## [Zadatak: CT model u drugoj bolnici]{.sr}[Discussion task: moving a CT model to another hospital]{.en} {#zadatak .zbijeno}
+
+::: sr
+| Polazna tačka | |
+|---|---|
+| trening | CT skener A |
+| primena | CT skener B |
+| interni Dice | 0,91 |
+| eksterni Dice | 0,80 |
+| | više grešaka na malim lezijama |
+
+1. Navedite tri moguća uzroka pada.
+2. Koje metrike i podgrupe biste prvo pogledali?
+3. Kako biste osmislili nesigurnost i rezervni put?
+:::
+
+::: en
+| Starting point | |
+|---|---|
+| training | CT scanner A |
+| deployment | CT scanner B |
+| internal Dice | 0.91 |
+| external Dice | 0.80 |
+| | more errors on small lesions |
+
+1. Name three possible causes of the drop.
+2. Which metrics and subgroups would you inspect first?
+3. How would you design uncertainty and fallback handling?
+:::
+
+## [Šest stvari za pamćenje]{.sr}[Six things to remember]{.en} {#poruke .zbijeno}
+
+::: sr
+1. Broj bez **intervala** nije rezultat. Uzorkuju se **pacijenti**, a metode se porede **upareno**.
+2. Skor 0,9 ne znači 90% dok se **kalibracija** ne proveri.
+3. **Trijaža** se prijavljuje brojiocem i imeniocem: uhvaćene greške i nepotrebna upozorenja.
+4. Mapa značajnosti nije dokaz. Dokaz je **intervencija sa kontrolom**.
+5. Interni test ne garantuje rad na **drugom skeneru**: proverite prag, kalibraciju i najgoru podgrupu.
+6. Tačan model nije isto što i **korist za pacijenta**: ona zavisi od namene i od toga kako lekar koristi model.
+
+[Koju od ovih šest stvari biste danas dodali u svoj projekat?]{.pitanje}
+:::
+
+::: en
+1. A number without an **interval** is not a result. Resample **patients**, and compare methods **in pairs**.
+2. A score of 0.9 does not mean 90% until **calibration** has been checked.
+3. **Triage** is reported with numerator and denominator: errors caught and unnecessary alerts.
+4. A saliency map is not proof. The proof is an **intervention with a control**.
+5. An internal test does not guarantee performance on **another scanner**: check the threshold, calibration and the worst subgroup.
+6. An accurate model is not the same as **benefit for the patient**: that depends on the intended use and on how the doctor uses the model.
+
+[Which of these six would you add to your own project today?]{.pitanje}
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .smaller}
+
+::: sr
+1. Adebayo i sar., *Sanity Checks for Saliency Maps*, NeurIPS 2018.
+2. Guo i sar., *On Calibration of Modern Neural Networks*, ICML 2017.
+3. Zech i sar., PLOS Medicine 2018 (prečice zasnovane na bolnici, RTG grudnog koša).
+4. Huang i sar., Medical Image Analysis 2024 (konformna predikcija).
+5. Stres testiranje i generalizacija, Radiology: Artificial Intelligence 2021.
+6. Dratsch i sar., *Automation Bias in Mammography: The Impact of Artificial Intelligence BI-RADS Suggestions on Reader Performance*, Radiology 2023.
+7. Studija MASAI: Lång i sar., Lancet Oncology 2023; Gommers i sar., *Interval cancer, sensitivity, and specificity…*, The Lancet 2026.
+8. [FDA: Good Machine Learning Practice for Medical Device Development](https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/good-machine-learning-practice-medical-device-development-guiding-principles)
+:::
+
+::: en
+1. Adebayo et al., *Sanity Checks for Saliency Maps*, NeurIPS 2018.
+2. Guo et al., *On Calibration of Modern Neural Networks*, ICML 2017.
+3. Zech et al., PLOS Medicine 2018 (hospital-based shortcuts, chest X-ray).
+4. Huang et al., Medical Image Analysis 2024 (conformal prediction).
+5. Stress testing and generalizability, Radiology: Artificial Intelligence 2021.
+6. Dratsch et al., *Automation Bias in Mammography: The Impact of Artificial Intelligence BI-RADS Suggestions on Reader Performance*, Radiology 2023.
+7. The MASAI trial: Lång et al., Lancet Oncology 2023; Gommers et al., *Interval cancer, sensitivity, and specificity…*, The Lancet 2026.
+8. [FDA: Good Machine Learning Practice for Medical Device Development](https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/good-machine-learning-practice-medical-device-development-guiding-principles)
+:::
+
+::: {.content-hidden when-format="revealjs"}
+
+# [Za one koji žele više]{.sr}[For those who want more]{.en} {#vise}
+
+::: sr
+Ovaj deo postoji samo na strani, ne i na slajdovima. Korisno je kao podsetnik dok radite projekat.
+:::
+
+::: en
+This part exists only on the page, not on the slides. It is useful as a reference while you work on the project.
+:::
+
+## [Za vežbu: upareno poređenje]{.sr}[Practice: paired comparison]{.en} {#za-vezbu}
+
+::: sr
+Metode A i B na šest test pacijenata (Dice):
+
+| Pacijent | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | 0,82 | 0,64 | 0,90 | 0,71 | 0,88 | 0,59 |
+| B | 0,85 | 0,66 | 0,89 | 0,76 | 0,90 | 0,65 |
+
+1. Izračunajte srednji Dice za A i B i srednju razliku.
+2. Ručno napravite dva bootstrap uzorka **parova** i izračunajte razliku za svaki.
+3. Napišite u dve rečenice zašto je upareno poređenje ovde jače od poređenja dva odvojena intervala.
+:::
+
+::: en
+Methods A and B on six test patients (Dice):
+
+| Patient | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| A | 0.82 | 0.64 | 0.90 | 0.71 | 0.88 | 0.59 |
+| B | 0.85 | 0.66 | 0.89 | 0.76 | 0.90 | 0.65 |
+
+1. Compute the mean Dice for A and B, and the mean difference.
+2. By hand, make two bootstrap samples of **pairs** and compute the difference for each.
+3. Explain in two sentences why the paired comparison is stronger here than comparing two separate intervals.
+:::
+
+## [Kod]{.sr}[Code]{.en} {#kod}
+
+::: sr
+```python
+rng = np.random.default_rng(0)
+n = len(dice_a)                       # broj pacijenata
+idx = rng.integers(0, n, size=(10_000, n))
+
+razlika = dice_b[idx].mean(1) - dice_a[idx].mean(1)
+ci = np.percentile(razlika, [2.5, 97.5])
+```
+
+- `dice_a[i]` i `dice_b[i]` moraju biti **isti** pacijent i.
+- Za metrike koje se ne računaju po pacijentu (macro-F1, FROC), u svakom ponavljanju izračunajte celu metriku na preseku uzorkovanih pacijenata.
+- Ako nezavisnih jedinica ima manje od pet: prikažite pojedinačne rezultate i ne računajte interval.
+:::
+
+::: en
+```python
+rng = np.random.default_rng(0)
+n = len(dice_a)                       # number of patients
+idx = rng.integers(0, n, size=(10_000, n))
+
+diff = dice_b[idx].mean(1) - dice_a[idx].mean(1)
+ci = np.percentile(diff, [2.5, 97.5])
+```
+
+- `dice_a[i]` and `dice_b[i]` must be the **same** patient i.
+- For metrics not computed per patient (macro-F1, FROC), compute the whole metric on the sampled patients in each repetition.
+- If there are fewer than five independent units: show individual results and do not compute an interval.
+:::
+
+## [Softmax 0,90 ne znači automatski verovatnoću od 90%]{.sr}[Softmax 0.90 does not automatically mean a 90% probability]{.en} {#samouverenost}
+
+::: sr
+![](pouzdanost/slike/samouverenost-sr.png){width=48%}
+
+**Dobro kalibrisan model:** među predikcijama sa pouzdanošću 0,90, tačno je oko 90%.
+:::
+
+::: en
+![](pouzdanost/slike/samouverenost-en.png){width=48%}
+
+**Well calibrated:** among predictions at 0.90 confidence, about 90% are correct.
+:::
+
+## [Kako se nesigurnost procenjuje u praksi?]{.sr}[How can we estimate uncertainty in practice?]{.en} {#procena-nesigurnosti}
+
+::: sr
+| | Ansambl | MC dropout | Entropija po pikselu |
+|---|---|---|---|
+| **Šta je** | više nezavisno treniranih modela | više stohastičkih prolaza kroz mrežu | entropija verovatnoće u svakom pikselu |
+| **Signal** | neslaganje predikcija ≈ nesigurnost modela | varijansa predikcija između prolaza | mapa lokalne dvosmislenosti segmentacije |
+| **Ograničenje** | veća cena treninga i inferencije | zavisi od modela i implementacije | ne objašnjava izvor nesigurnosti |
+:::
+
+::: en
+| | Deep ensemble | MC dropout | Pixel-wise entropy |
+|---|---|---|---|
+| **What it is** | several independently trained models | multiple stochastic network passes | per-pixel probability entropy |
+| **Signal** | prediction disagreement ≈ model uncertainty | prediction variance across passes | map of local segmentation ambiguity |
+| **Limitation** | higher training and inference cost | depends on model and implementation | does not explain the source of uncertainty |
+:::
+
+## [Model treba da zna i kada da prepusti odluku]{.sr}[A model should also know when to defer]{.en} {#selektivna-predikcija}
+
+::: sr
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/selektivna-predikcija-sr.mp4" poster="pouzdanost/anim/selektivna-predikcija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="pouzdanost/anim/selektivna-predikcija-en.mp4" poster="pouzdanost/anim/selektivna-predikcija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Tri moguća ishoda: **visoka pouzdanost** → rutinska obrada; **nesigurno** → drugo čitanje ili stručnjak; **OOD ili loš kvalitet** → ponovno snimanje ili poseban tok. **Pokrivenost** je udeo slučajeva o kojima sistem sam odlučuje, a **rizik** je stopa greške među njima. Kriva je ilustrativna; oblik zavisi od zadatka, modela i skora nesigurnosti.
+:::
+::: en
+Three possible outcomes: **high confidence** → routine processing; **uncertain** → second read or expert review; **OOD or low quality** → reacquisition or a special workflow. **Coverage** is the fraction of cases decided automatically, and **risk** is the error rate among them. The curve is illustrative; its shape depends on the task, model and uncertainty score.
+:::
+:::
+
+## [Isto pitanje kao PPV]{.sr}[The same question as PPV]{.en} {#ppv}
+
+::: sr
+Iz predavanja o evaluaciji: skrining mamografijom, prevalenca 1%, osetljivost 90%, specifičnost 91%.
+
+PPV = (0,01 · 0,90) / (0,01 · 0,90 + 0,99 · 0,09) ≈ **9,2%**
+
+- Kada je stvarnih problema malo, većina upozorenja je lažna, čak i uz dobar test.
+- Trijaža ima isti problem: ako model retko greši, većina označenih slučajeva biće ispravna.
+- Zato se prijavljuju i uhvaćene greške **i** nepotrebna upozorenja.
+:::
+
+::: en
+From the evaluation lecture: mammography screening, prevalence 1%, sensitivity 90%, specificity 91%.
+
+PPV = (0.01 · 0.90) / (0.01 · 0.90 + 0.99 · 0.09) ≈ **9.2%**
+
+- When real problems are rare, most alerts are false, even with a good test.
+- Triage has the same problem: if the model rarely errs, most flagged cases will be correct.
+- That is why both errors caught **and** unnecessary alerts are reported.
+:::
+
+## [Konformna predikcija: skupovi umesto skorova]{.sr}[Conformal prediction: prediction sets, not just scores]{.en} {#konformna}
+
+::: sr
+Za ciljanu pokrivenost od 90%:
+
+| Slučaj | Skup predikcija |
+|---|---|
+| A | { benigno } |
+| B | { benigno, maligno } |
+| C | { maligno } |
+
+**Ograničenja:** pokrivenost je marginalna, a ne zagarantovana za svakog pacijenta ili klasu; standardne garancije traže zamenljive kalibracione i test uzorke; pomak domena može da poništi pokrivenost.
+:::
+
+::: en
+For 90% target coverage:
+
+| Case | Prediction set |
+|---|---|
+| A | { benign } |
+| B | { benign, malignant } |
+| C | { malignant } |
+
+**Limitations:** coverage is marginal, not guaranteed for every patient or class; standard guarantees require exchangeable calibration and test samples; domain shift can break coverage.
+:::
+
+## [XAI: tri različita pitanja]{.sr}[XAI: three different questions]{.en} {#xai-pitanja .smaller}
+
+::: sr
+| Pitanje | Metode | Šta pita | Primer |
+|---|---|---|---|
+| **GDE?** | saliency, Grad-CAM | Koja oblast slike najviše utiče na predikciju? | oblast oko sumnjive lezije |
+| **ŠTA?** | važnost obeležja, koncepti | Koja obeležja utiču na rezultat? | tekstura, oblik, klinički podaci |
+| **ŠTA AKO?** | perturbacije, kontračinjenice | Kako bi se predikcija promenila posle kontrolisane izmene ulaza? | uklonjena lezija, promenjen kontrast |
+
+Naknadno (*post-hoc*) objašnjenje opisuje ponašanje modela, ne nužno mehanizam bolesti.
+:::
+
+::: en
+| Question | Methods | What it asks | Example |
+|---|---|---|---|
+| **WHERE?** | saliency, Grad-CAM | Which image region affects the prediction most? | the area around a suspicious lesion |
+| **WHAT?** | feature importance, concepts | Which features influence the result? | texture, shape, clinical variables |
+| **WHAT IF?** | perturbations, counterfactuals | How would the prediction change after a controlled change to the input? | lesion removed, contrast changed |
+
+A post-hoc explanation describes model behavior, not necessarily the disease mechanism.
+:::
+
+## [Šira paleta: koja metoda odgovara na koje pitanje?]{.sr}[Beyond heatmaps: which method answers which question?]{.en} {#xai-metode}
+
+::: sr
+| Metoda | Šta ispituje | Glavno ograničenje |
+|---|---|---|
+| LIME | lokalne perturbacije superpiksela | osetljiv na maskiranje i izbor superpiksela |
+| SHAP | doprinos obeležja za slučaj; zbirno za kohortu | zavisi od pozadine i definicije obeležja |
+| Integrated Gradients | atribucija duž putanje od bazne slike do slike | izbor bazne slike menja tumačenje |
+| TCAV / koncepti | da li model reaguje na poznat radiološki koncept? | koncepti traže valjane, reprezentativne primere |
+
+Objašnjenje se bira prema pitanju, a ne prema tome kako izgleda.
+:::
+
+::: en
+| Method | What it tests | Key limitation |
+|---|---|---|
+| LIME | local perturbations of superpixels | sensitive to masking and superpixel choice |
+| SHAP | feature contributions for a case; aggregate across a cohort | depends on the background / feature definition |
+| Integrated Gradients | attribution along a path from baseline to image | baseline image choice affects interpretation |
+| TCAV / concepts | does the model respond to a known radiological concept? | concepts need valid, representative examples |
+
+Choose an explanation for the question, not for its visual appeal.
+:::
+
+## [Kako se proverava kvalitet objašnjenja?]{.sr}[How do we test the quality of XAI explanations?]{.en} {#xai-provere}
+
+::: sr
+1. **Nasumične težine.** Ako se naučene težine unište, objašnjenje mora da se promeni.
+2. **Maskiranje istaknutih oblasti.** Da li se izlaz stvarno menja kada se istaknuto ukloni? Uz kontrolnu oblast iste veličine.
+3. **Stabilnost i ponovljivost.** Da li male, klinički nebitne izmene daju potpuno nove mape?
+4. **Klinička uverljivost.** Da li se slaže sa regionom od interesa i znanjem stručnjaka? Nije dovoljan test vernosti.
+
+Adebayo i sar., *Sanity Checks for Saliency Maps*, NeurIPS 2018.
+:::
+
+::: en
+1. **Parameter randomization.** If learned weights are destroyed, the explanation should change.
+2. **Masking relevant regions.** Does the output actually change when highlighted regions are removed? With a control region of the same size.
+3. **Stability and reproducibility.** Do small, clinically irrelevant changes produce entirely new maps?
+4. **Clinical plausibility.** Does it align with the ROI and expert knowledge? Not a sufficient faithfulness test.
+
+Adebayo et al., *Sanity Checks for Saliency Maps*, NeurIPS 2018.
+:::
+
+## [Mini-slučaj: model predviđa malignitet sa 97% pouzdanosti]{.sr}[Mini-case: the model predicts malignancy with 97% confidence]{.en} {#mini-slucaj}
+
+:::: {.columns}
+::: {.column width="30%"}
+![](pouzdanost/slike/mamo-precica.jpg)
+:::
+::: {.column width="70%"}
+::: sr
+**Mapa značajnosti ističe natpis u uglu, a ne leziju.** Diskusija, 90 sekundi:
+
+1. Da li je 97% pouzdanosti dovoljno da mu verujemo?
+2. Kako biste proverili da li model koristi natpis?
+3. Koje eksperimente biste uradili pre kliničke upotrebe?
+:::
+::: en
+**The heatmap highlights a corner label, not the lesion.** Discussion, 90 seconds:
+
+1. Is 97% confidence enough to trust it?
+2. How would you test whether it uses the label?
+3. What experiments would you run before clinical use?
+:::
+:::
+::::
+
+## [Zašto je medicinska slika toliko osetljiva na pomak?]{.sr}[Why is medical imaging so sensitive to distribution shift?]{.en} {#izvori-pomaka .smaller}
+
+::: sr
+| | Korak | Šta se menja |
+|---|---|---|
+| 1 | **Akvizicija** | doza na CT-u, jačina polja MR-a, ultrazvučna sonda, projekcija RTG-a |
+| 2 | **Obrada** | kernel rekonstrukcije, prozor, kompresija, promena veličine |
+| 3 | **Populacija** | prevalenca, stadijum, starost, put pacijenta kroz sistem |
+| 4 | **Referenca** | protokol anotacije, čitači, definicija pozitivnog slučaja |
+:::
+
+::: en
+| | Step | What changes |
+|---|---|---|
+| 1 | **Acquisition** | CT dose, MR field strength, US probe, X-ray projection |
+| 2 | **Processing** | reconstruction kernel, windowing, compression, resizing |
+| 3 | **Population** | prevalence, stage, age, patient care pathway |
+| 4 | **Reference** | annotation protocol, readers, positive-case definition |
+:::
+
+## [Minimalni protokol za proveru robusnosti]{.sr}[A minimal robustness testing protocol]{.en} {#protokol .smaller}
+
+::: sr
+| | Šta | Kako |
+|---|---|---|
+| 1 | **Pacijenti i centri** | podela po pacijentu; eksterni centar bez curenja |
+| 2 | **Podgrupe** | po skeneru, modalitetu, veličini lezije, klasi i populaciji |
+| 3 | **Perturbacije** | klinički realan šum, zamućenje, rezolucija i kontrast |
+| 4 | **Metrike** | AUROC/PR, senzitivnost, Dice/FROC, ECE, rizik–pokrivenost |
+| 5 | **Greške** | najgora podgrupa, intervali poverenja, analiza grešaka |
+
+Nijedan test skup ne može da dokaže robusnost na svaki budući pomak.
+:::
+
+::: en
+| | What | How |
+|---|---|---|
+| 1 | **Patients and sites** | patient-level split; external center without leakage |
+| 2 | **Subgroups** | by scanner, modality, lesion size, class and population |
+| 3 | **Perturbations** | clinically realistic noise, blur, resolution and contrast |
+| 4 | **Metrics** | AUROC/PR, sensitivity, Dice/FROC, ECE, risk–coverage |
+| 5 | **Failures** | worst-group results, confidence intervals, error analysis |
+
+No single test set can prove robustness to every future distribution shift.
+:::
+
+## [Od „dobrog benchmarka“ do pouzdane primene]{.sr}[From a “good benchmark” to reliable deployment]{.en} {#tok-rada}
+
+::: sr
+1. **Definisati nameravanu upotrebu.** Ko koristi model i kada?
+2. **Izdvojiti test.** Druga institucija ili drugi period.
+3. **Proveriti učinak.** Kohorte, kalibracija, pomak.
+4. **Napraviti rezervni put.** OOD, nesigurnost, stručnjak.
+5. **Pratiti posle uvođenja.** Drift, greške, ponovna validacija.
+
+Cilj nije dokazati da model nikad ne greši, nego znati kada i kako greši.
+:::
+
+::: en
+1. **Define intended use.** Who uses the model, and when?
+2. **Hold out the test.** External institution or time period.
+3. **Audit performance.** Cohorts, calibration, shift.
+4. **Build a fallback.** OOD, uncertainty, expert.
+5. **Monitor after launch.** Drift, errors, revalidation.
+
+The aim is not to prove the model never fails, but to know when and how it fails.
+:::
+
+## [Šta ako učinak opada posle uvođenja?]{.sr}[What if performance drifts after deployment?]{.en} {#pracenje}
+
+::: sr
+| Otkriti | Proveriti | Reagovati | Ponovo validirati |
+|---|---|---|---|
+| menjaju se uređaji, protokoli, populacija ili raspodela skorova | označen uzorak + analiza podgrupa i kalibracije | eskalirati, ograničiti upotrebu, rekalibrisati ili ponovo trenirati | ponovni test pre promene kliničkog toka |
+
+Upozorenje o driftu podataka pokreće istragu; ono ne dokazuje pad kliničkog učinka.
+
+FDA, *Good Machine Learning Practice*; zajednička izjava ACR–CAR–ESR–RANZCR–RSNA.
+:::
+
+::: en
+| Detect | Verify | Respond | Validate |
+|---|---|---|---|
+| devices, protocols, populations or score distributions change | labeled sample + subgroup and calibration analysis | escalate, restrict use, recalibrate or retrain | retest before changing the clinical workflow |
+
+A data-drift alert prompts investigation; it does not prove degraded clinical performance.
+
+FDA, *Good Machine Learning Practice*; ACR–CAR–ESR–RANZCR–RSNA multi-society statement.
+:::
+
+:::

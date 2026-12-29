@@ -1,0 +1,192 @@
+---
+title: "[Plan nastave]{.sr}[Syllabus]{.en}"
+pagetitle: "Plan nastave · Syllabus"
+filters:
+  - _layout/ams.lua
+---
+
+::: sr
+Ovde su na jednom mestu pravila predmeta: šta se uči, kako se ocenjuje i kako se koriste AI alati. Za detalje projekta (tok projekta, predaja, odbrana, bodovanje po stavkama) pogledajte stranu [Pravila i ocenjivanje projekata](projekti/pravila.qmd). Ako se nešto na drugoj strani ne slaže sa ovom, važi ova strana.
+:::
+
+::: en
+This page collects the rules of the course in one place: what is taught, how it is graded and how AI tools are used. For project details (checkpoints, submission, defense, grading by item) see the [project rules and grading](projekti/pravila.qmd) page. If anything on another page disagrees with this one, this page applies.
+:::
+
+## [Organizacija nastave]{.sr}[Course organisation]{.en} {#organizacija}
+
+::: sr
+| Deo | Šta je | Gde |
+|---|---|---|
+| Pet modula | predavanja o domenu i metodologiji | [Moduli](moduli/index.qmd), [Predavanja](predavanja/index.qmd) |
+| Četiri vežbe | prate module M1–M4 i uslov su za izbor teme projekta | [Vežbe](vezbe/index.qmd) |
+| Dva testa | test 1: M1–M2, 5. nedelja; test 2: M3–M5, 11. nedelja | [Raspored](index.qmd#plan) |
+| Projekat | 10 tema, rad u paru, kontrolne tačke K0–K3 i odbrana | [Projekti](projekti/index.qmd) |
+
+\
+**Vreme i mesto:** petkom, 17:15–21:00, Laboratorija 115L, [NTP (ulaz FTN)](https://maps.app.goo.gl/kiQfg1S9PM545QH5A), prvi sprat.
+:::
+
+::: en
+| Part | What it is | Where |
+|---|---|---|
+| Five modules | lectures on the domain and methodology | [Modules](moduli/index.qmd), [Lectures](predavanja/index.qmd) |
+| Four labs | accompany modules M1–M4 and are required before choosing a project topic | [Labs](vezbe/index.qmd) |
+| Two tests | test 1: M1–M2, week 5; test 2: M3–M5, week 11 | [Schedule](index.qmd#plan) |
+| Project | 10 topics, work in pairs, checkpoints K0–K3 and a defense | [Projects](projekti/index.qmd) |
+
+\
+**Time and place:** Fridays, 17:15–21:00, Laboratory 115L, [NTP (FTN entrance)](https://maps.app.goo.gl/kiQfg1S9PM545QH5A), first floor.
+:::
+
+::: sr
+Raspored je okvirno dat po nedeljama semestra. Tok projekta (K0–K3) se računa od dodele teme, pa su preseci stanja ovde upisani u nedelju semestra u koju padaju.
+:::
+
+::: en
+The schedule is tentatively given by semester week. Project checkpoints (K0–K3) are counted from topic assignment, so they are listed here in the semester week in which they fall.
+:::
+
+::: schedule
+:::
+
+## [Tok projekta]{.sr}[Project checkpoints]{.en} {#kontrolne-tacke}
+
+::: sr
+| Presek stanja | Šta pokazujete |
+|---|---|
+| K0 | izvor, verzija i status pristupa; učitavanje i prikaz tri primera sa referencom |
+| K1 | spisak podele po nezavisnoj jedinici, raspodela klasa ili cilja, početna metoda, ručni obračun jedne metrike, podela uloga |
+| K2 | glavni rezultat na validaciji, prve tri provere u dnevniku, plan za B1 i B2 |
+| K3 | razvoj završen na validaciji; sačuvani kod, težine, pragovi, spisak poređenja i nacrt slajdova |
+
+Posle K3 test skup se otvara jednom. Detalji su na strani [Pravila i ocenjivanje projekata](projekti/pravila.qmd#kontrolne-tacke).
+:::
+
+::: en
+| Checkpoint | What you show |
+|---|---|
+| K0 | source, version and access status; loading and displaying three examples with their reference |
+| K1 | split list by independent unit, class or target distribution, baseline method, one metric computed by hand, division of roles |
+| K2 | main result on validation, first three checks in the log, plan for B1 and B2 |
+| K3 | development finished on validation; saved code, weights, thresholds, list of comparisons and draft slides |
+
+After K3 the test set is opened once. Details are on the [project rules and grading](projekti/pravila.qmd#kontrolne-tacke) page.
+:::
+
+
+## [Ocenjivanje]{.sr}[Grading]{.en} {#ocenjivanje}
+
+::: sr
+| Deo | Bodovi | Napomena |
+|---|---|---|
+| Test 1 (M1–M2) | 10 | pismeni, pojedinačno, 5. nedelja |
+| Test 2 (M3–M5) | 20 | pismeni, pojedinačno, 11. nedelja: 15 bodova M3–M4, 5 bodova M5 |
+| Projekat | 70 | 100 bodova projekta preračunava se u 70 (vidi [bodovanje projekta](projekti/pravila.qmd#bodovanje)) |
+| **Ukupno** | **100** | |
+
+- Vežbe ne nose bodove. Uspešno urađene vežbe uslov su za izbor teme projekta.
+- Za prolaz je potrebno najmanje 51 bod ukupno, najmanje 15 od 30 bodova na testovima zajedno i najmanje polovina bodova iz pojedinačnog dela projekta (stavke 4, 5 i 7, tj. najmanje 18 od 35 bodova). Bodovi iz zajedničkog dela projekta ne mogu sami da donesu prolaznu ocenu.
+- Ko na testovima ima manje od 15 bodova, test 1, test 2 ili oba polaže ponovo u ispitnim rokovima posle završetka nastave. Važi bolji rezultat.
+- Ocena se računa iz ukupnog broja bodova $b$:
+
+$$\text{ocena}(b) = \max\left(5,\ \left\lceil \tfrac{b}{10} \right\rceil\right)$$
+:::
+
+::: en
+| Part | Points | Note |
+|---|---|---|
+| Test 1 (M1–M2) | 10 | written, individual, week 5 |
+| Test 2 (M3–M5) | 20 | written, individual, week 11: 15 points M3–M4, 5 points M5 |
+| Project | 70 | the project's 100 points are scaled to 70 (see [project grading](projekti/pravila.qmd#bodovanje)) |
+| **Total** | **100** | |
+
+- The labs carry no points. Successfully completing labs is required before choosing a project topic.
+- To pass, you need at least 51 points in total, at least 15 of 30 points on the two tests combined, and at least half of the points from the individual part of the project (items 4, 5 and 7, i.e. at least 18 of 35 points). Points from the joint part of the project cannot by themselves earn a passing grade.
+- Anyone with fewer than 15 points on the tests retakes test 1, test 2 or both in the exam periods after teaching ends. The better result counts.
+- The grade is computed from the total number of points $b$:
+
+$$\text{grade}(b) = \max\left(5,\ \left\lceil \tfrac{b}{10} \right\rceil\right)$$
+:::
+
+## [Korišćenje AI alata]{.sr}[Use of AI tools]{.en} {#ai-alati}
+
+::: sr
+Korišćenje AI asistenata i agenata za pisanje koda je očekivano i dozvoljeno. Ceo predmet je postavljen tako da agent piše kod, a vi proveravate rezultat i potpisujete zaključak.
+
+**Dozvoljeno i očekivano**
+
+- da agent piše kod za učitavanje podataka, treniranje, evaluaciju i grafike;
+- da vam agent objasni kod, biblioteku ili metodu;
+- da agent piše kod za proveru u vežbama.
+
+**Obavezno**
+
+- **Dnevnik verifikacije** uz projekat: šta ste proverili, kako, kakav je rezultat i šta se promenilo. Pravila i broj provera su na strani [Pravila i ocenjivanje projekata](projekti/pravila.qmd#evaluacija).
+- Odgovore na pitanja u vežbama pišete sami, bez agenta, uz broj koji ste izmerili.
+- Svaki broj u izveštaju morate umeti da objasnite i da ga, na malom primeru, izračunate ručno.
+
+**Nije dozvoljeno**
+
+- predati zaključak ili broj koji niste proverili, kao da jeste;
+- izmisliti ili naknadno ulepšati unose u dnevniku verifikacije;
+- slati agentu ili onlajn alatima snimke, DICOM zaglavlja ili nazive fajlova koji mogu da otkriju pacijenta ([pravilo privatnosti](projekti/pravila.qmd));
+- koristiti AI alate na onim delovima odbrane koji se rade bez alata (živa izmena, ručni obračun, unakrsna pitanja; vidi [odbranu](projekti/pravila.qmd#odbrana)).
+
+Agent koji se slaže sa drugim agentom nije nezavisna provera. Nezavisna provera je ručni račun na malom primeru, `assert`, slika ili druga metoda.
+:::
+
+::: en
+Using AI assistants and agents to write code is expected and allowed. The whole course is set up so that the agent writes the code, while you check the result and sign the conclusion.
+
+**Allowed and expected**
+
+- the agent writes code for loading data, training, evaluation and plots;
+- the agent explains code, a library or a method to you;
+- the agent writes the checking code in the labs.
+
+**Required**
+
+- A **verification log** with the project: what you checked, how, what the result was and what changed. The rules and the number of checks are on the [project rules and grading](projekti/pravila.qmd#evaluacija) page.
+- You write the answers to the lab questions yourself, without an agent, with the number you measured.
+- You must be able to explain every number in the report and to compute it by hand on a small example.
+
+**Not allowed**
+
+- submitting a conclusion or a number you did not check as if you had;
+- inventing or retouching entries in the verification log;
+- sending the agent or online tools images, DICOM headers or file names that could identify a patient ([privacy rule](projekti/pravila.qmd));
+- using AI tools in the parts of the defense done without tools (live change, manual calculation, cross-questions; see [defense](projekti/pravila.qmd#odbrana)).
+
+An agent agreeing with another agent is not an independent check. An independent check is a hand calculation on a small example, an `assert`, an image or another method.
+:::
+
+## [Akademsko poštenje]{.sr}[Academic integrity]{.en} {#postenje}
+
+::: sr
+- Projekat je rad tima; pojedinačni delovi (blokovi B1 i B2, odbrana) su rad člana koji ih vodi.
+- Tuđ kod, podatke, slike i ideje navodite sa izvorom, kao i model ili alat koji ste koristili.
+- Rešenja vežbi i izveštaje ne delite sa drugima.
+:::
+
+::: en
+- The project is the team's work; the individual parts (blocks B1 and B2, the defense) are the work of the member who leads them.
+- Cite other people's code, data, images and ideas with their source, as well as the model or tool you used.
+- Do not share lab solutions or reports with others.
+:::
+
+## [Kontakt i konsultacije]{.sr}[Contact and office hours]{.en} {#kontakt}
+
+::: sr
+vladimir.petrovic@uns.ac.rs\
+bozanic@uns.ac.rs
+
+Konsultacije su uz najavu mejlom, a tokom projekta i na presecima stanja K0–K3. Situacije koje ova pravila ne pokrivaju (propuštena vežba, odustajanje člana para, rok za odbranu) rešavaju se na konsultacijama.
+:::
+
+::: en
+vladimir.petrovic@uns.ac.rs\
+bozanic@uns.ac.rs
+
+Office hours by appointment via email; during the project also at checkpoints K0–K3. Situations these rules do not cover (a missed lab, a team member dropping out, the defense date) are resolved in office hours.
+:::

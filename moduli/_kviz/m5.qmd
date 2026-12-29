@@ -1,0 +1,390 @@
+<!-- Kviz za M5. Uključuje se u stranu modula. Format: vidi README i _layout/kviz.js -->
+
+```{=html}
+<script src="../_layout/kviz.js" defer></script>
+```
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Koristite enkoder pretreniran na MIMIC-CXR, a vaš test skup je takođe iz MIMIC-CXR. Oznake nikad nisu korišćene u pretreniranju. Šta to znači za rezultat?
+
+- Ništa, jer oznake nisu korišćene u pretreniranju
+- Rezultat je sigurno pesimističan zbog pomaka
+- Moguća kontaminacija; proveriti preklapanje
+- Rezultat je tačniji, jer je domen potpuno isti
+
+::: objasnjenje
+Isti izvor ne znači da je enkoder video baš vaše test slike: možda je pretreniran samo na zvaničnoj trening podeli. Ali ako se slike ili pacijenti preklapaju, rezultat je optimističan, čak i bez oznaka. Zato proverite preklapanje slika i pacijenata sa skupom za pretreniranje. [Slajd: curenje kroz pretreniranje](../predavanja/transformeri.qmd#curenje-pretreniranje)
+:::
+:::
+
+::: en
+You use an encoder pretrained on MIMIC-CXR, and your test set is also from MIMIC-CXR. The labels were never used in pretraining. What does this mean for the result?
+
+- Nothing, as no labels were used in pretraining
+- The result is surely pessimistic due to shift
+- Possible contamination; check the overlap
+- The result is more accurate, as the domain matches
+
+::: objasnjenje
+The same source does not mean the encoder saw your exact test images: it may have been pretrained only on the official training split. But if images or patients overlap, the result is optimistic, even without labels. So check the image and patient overlap with the pretraining set. [Slide: leakage through pretraining](../predavanja/transformeri.qmd#curenje-pretreniranje)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Kojim statistikama normalizujete ulaz u pretrenirani enkoder?
+
+- Statistikama modela iz pretreniranja
+- Srednjom vrednošću i SD vašeg treninga
+- Statistikama izračunatim na test skupu
+- Nikakvim, enkoder je otporan na skalu
+
+::: objasnjenje
+Enkoder očekuje ulaz onakav kakav je video u pretreniranju. Biblioteke kao timm daju konfiguraciju modela (veličinu, srednje vrednosti, SD). [Slajd: priprema ulaza](../predavanja/transformeri.qmd#ulaz)
+:::
+:::
+
+::: en
+With which statistics do you normalise the input to a pretrained encoder?
+
+- The model's statistics from pretraining
+- The mean and SD of your training set
+- Statistics computed on your test set
+- None, the encoder is robust to scale
+
+::: objasnjenje
+The encoder expects input like what it saw in pretraining. Libraries such as timm provide the model's configuration (size, means, SDs). [Slide: input preparation](../predavanja/transformeri.qmd#ulaz)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Imate CT u HU i enkoder pretreniran na 8-bitnim RGB slikama. Šta je ispravna priprema?
+
+- Proslediti HU vrednosti direktno, bez obrade
+- Koristiti samo jedan od tri ulazna kanala
+- Smanjiti sliku na 64 × 64 da ubrza obradu
+- Prozor, preslikavanje na 0–255 i tri kanala
+
+::: objasnjenje
+Enkoder očekuje 8-bitni ulaz sa tri kanala. HU bez prozora daje vrednosti koje enkoder nikad nije video, a siva slika mora da se kopira u tri kanala. [Slajd: priprema ulaza](../predavanja/transformeri.qmd#ulaz)
+:::
+:::
+
+::: en
+You have CT in HU and an encoder pretrained on 8-bit RGB images. What is the correct preparation?
+
+- Pass the HU values directly, unprocessed
+- Use only one of the three input channels
+- Downsize to 64 × 64 to speed things up
+- A window, mapping to 0–255, three channels
+
+::: objasnjenje
+The encoder expects 8-bit input with three channels. HU without a window gives values the encoder has never seen, and a grey image must be copied into three channels. [Slide: input preparation](../predavanja/transformeri.qmd#ulaz)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Agent je isprobao deset formulacija upita za zero-shot klasifikaciju i prijavio najbolju tačnost na testu. Šta je problem?
+
+- Nema problema, upit nije parametar modela
+- Izbor upita na testu je curenje podataka
+- Deset upita je premalo za pouzdan izbor
+- Zero-shot model ne sme da se testira
+
+::: objasnjenje
+Rezultat zero-shot klasifikacije jako zavisi od formulacije. Upit se bira na validaciji, a tačan tekst upita se prijavljuje. [Slajd: upit je hiperparametar](../predavanja/multimodalni.qmd#upiti)
+:::
+:::
+
+::: en
+The agent tried ten prompt wordings for zero-shot classification and reported the best accuracy on the test set. What is the problem?
+
+- No problem, the prompt is not a model parameter
+- Choosing the prompt on the test set is leakage
+- Ten prompts are too few for a reliable choice
+- A zero-shot model must not be tested
+
+::: objasnjenje
+The result of zero-shot classification depends strongly on the wording. The prompt is chosen on validation, and the exact prompt text is reported. [Slide: the prompt is a hyperparameter](../predavanja/multimodalni.qmd#upiti)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Oznake u velikom javnom skupu rendgenskih snimaka pluća izvučene su automatski iz izveštaja. Koja je tipična sistematska greška?
+
+- Oznake su previše precizne i detaljne za model
+- Snimci su sačuvani u pogrešnoj veličini
+- Pogrešno pročitana negacija i nesigurnost
+- Izveštaji su pisani na više jezika
+
+::: objasnjenje
+Automatsko čitanje izveštaja daje stotine hiljada oznaka, ali ne i oznake onoga što je na slici: radiolog ne pominje sve, a negacija i nesigurnost se lako pogrešno pročitaju. [Slajd: izveštaji kao slab nadzor](../predavanja/multimodalni.qmd#izvestaji)
+:::
+:::
+
+::: en
+The labels in a large public chest X-ray dataset were extracted automatically from reports. What is a typical systematic error?
+
+- The labels are too precise and detailed for a model
+- The images were saved at the wrong size
+- Misread negation and uncertainty
+- The reports are written in several languages
+
+::: objasnjenje
+Automatic report reading gives hundreds of thousands of labels, but not labels of what is in the image: the radiologist does not mention everything, and negation and uncertainty are easily misread. [Slide: reports as weak supervision](../predavanja/multimodalni.qmd#izvestaji)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Referenca kaže „Bez pneumotoraksa.“, a generisani izveštaj „Pneumotoraks.“ Leksička metrika (BLEU) daje visok skor. Zašto?
+
+- Broji preklapanje reči, a ne smisao
+- BLEU je pogrešno izračunat u kodu
+- Rečenice su prekratke za pouzdan BLEU
+- Skor je tačan, jer su izveštaji slični
+
+::: objasnjenje
+Reči se skoro potpuno poklapaju, a značenje je suprotno. Za izveštaje se koriste kliničke metrike (nalazi, negacija, odnosi) i ocena radiologa. [Slajd: kako se ocenjuje generisan izveštaj](../predavanja/multimodalni.qmd#ocena-izvestaja)
+:::
+:::
+
+::: en
+The reference says 'No pneumothorax.' and the generated report says 'Pneumothorax.' A lexical metric (BLEU) gives a high score. Why?
+
+- It counts word overlap, not meaning
+- BLEU was computed incorrectly in code
+- The sentences are too short for BLEU
+- The score is right, the reports are similar
+
+::: objasnjenje
+The words almost completely overlap, yet the meaning is opposite. Reports are evaluated with clinical metrics (findings, negation, relations) and radiologist ratings. [Slide: how a generated report is evaluated](../predavanja/multimodalni.qmd#ocena-izvestaja)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Koja tvrdnja o FID-u je tačna?
+
+- Nizak FID znači medicinski ispravne slike
+- FID na 500 i 50 000 slika je uporediv
+- FID meri da li generator pamti pacijente
+- FID ne meri vernost ni kliničku ispravnost
+
+::: objasnjenje
+FID poredi srednje vrednosti i kovarijanse obeležja mreže trenirane na ImageNet-u. Zavisi od broja uzoraka i ne govori ništa o tome da li je patologija ispravna ili da li su slike kopije pacijenata. [Slajd: FID i njegova ograničenja](../predavanja/multimodalni.qmd#fid)
+:::
+:::
+
+::: en
+Which statement about FID is true?
+
+- A low FID means medically correct images
+- FID on 500 and 50,000 images is comparable
+- FID measures whether patients are memorised
+- FID measures neither fidelity nor correctness
+
+::: objasnjenje
+FID compares the means and covariances of features from a network trained on ImageNet. It depends on the number of samples and says nothing about whether pathology is correct or whether images are copies of patients. [Slide: FID and its limitations](../predavanja/multimodalni.qmd#fid)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Generator je treniran na celom skupu, a njegove sintetičke slike dodate su u trening klasifikatora. Gde je problem?
+
+- Nema problema, sintetičke slike su nove
+- Indirektno curenje preko generatora
+- Generator je presporo treniran za taj skup
+- Klasifikator vidi previše sličnih slika
+
+::: objasnjenje
+Generator se trenira samo na trening delu iste podele. Inače klasifikator „prepoznaje“ test pacijente preko sintetičkih slika. [Slajd: curenje kroz generator](../predavanja/multimodalni.qmd#curenje-generator)
+:::
+:::
+
+::: en
+A generator was trained on the whole dataset, and its synthetic images were added to the classifier's training set. Where is the problem?
+
+- No problem, the synthetic images are new
+- Indirect leakage through the generator
+- The generator was trained too slowly for it
+- The classifier sees too many similar images
+
+::: objasnjenje
+The generator is trained only on the training part of the same split. Otherwise the classifier 'recognises' test patients through the synthetic images. [Slide: leakage through the generator](../predavanja/multimodalni.qmd#curenje-generator)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Od 200 stvarnih pacijenata napravljeno je 5000 sintetičkih slika. Koliko nezavisnih jedinica imate?
+
+- 5000, svaka slika je nov primer
+- 5200, stvarne i sintetičke zajedno
+- 200 stvarnih pacijenata
+- Zavisi od FID-a generatora
+
+::: objasnjenje
+Sintetičke slike ne donose informaciju kao novi pacijenti. Intervali se računaju na stvarnim test pacijentima, a sintetičke slike nikad ne ulaze u test. [Slajd: lažna raznolikost](../predavanja/multimodalni.qmd#lazna-raznolikost)
+:::
+:::
+
+::: en
+5000 synthetic images were made from 200 real patients. How many independent units do you have?
+
+- 5000, each image is a new example
+- 5200, real and synthetic together
+- 200 real patients
+- It depends on the generator's FID
+
+::: objasnjenje
+Synthetic images do not bring information like new patients do. Intervals are computed on real test patients, and synthetic images never go into the test set. [Slide: false diversity](../predavanja/multimodalni.qmd#lazna-raznolikost)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Zamrznut enkoder sa linearnom glavom dobija manje od curenja podataka nego mali CNN. Šta to pokazuje?
+
+- Manja osetljivost na curenje, uzrok treba proveriti
+- Foundation model bolje uopštava na nove centre
+- Curenje u ovom eksperimentu zapravo ne postoji
+- CNN je bolji model i treba ga izabrati za projekat
+
+::: objasnjenje
+Rezultat pokazuje samo da je zamrznut enkoder sa linearnom glavom u ovom eksperimentu manje osetljiv na uvedeno curenje. Jedna moguća hipoteza je da linearna glava teže „pamti“ pacijenta, ali mehanizam traži dodatnu proveru. Uopštavanje se meri čistom podelom i eksternim testom. [Slajd: zamrznut enkoder i curenje](../predavanja/transformeri.qmd#zamrznut-curenje)
+:::
+:::
+
+::: en
+A frozen encoder with a linear head gains less from data leakage than a small CNN. What does that show?
+
+- Less sensitivity to leakage; the cause needs checking
+- The foundation model generalises better to new centres
+- Leakage does not actually exist in this experiment
+- The CNN is the better model and should be chosen
+
+::: objasnjenje
+The result only shows that, in this experiment, the frozen encoder with a linear head is less sensitive to the introduced leakage. One possible hypothesis is that a linear head finds it harder to 'memorise' a patient, but the mechanism needs further checking. Generalisation is measured with a clean split and an external test. [Slide: frozen encoder and leakage](../predavanja/transformeri.qmd#zamrznut-curenje)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="n=224|384|512; p=16|32" odgovor="(n/p)*(n/p)" tolerancija="0" decimale="0"}
+::: sr
+ViT dobija sliku od {n} × {n} piksela i deli je na isečke {p} × {p}. Koliko tokena ulazi u transformer (bez CLS tokena)?
+
+::: objasnjenje
+Broj tokena = (n / p)². Dvostruko veća slika daje četiri puta više tokena, a cena pažnje raste sa kvadratom broja tokena, zato je rezolucija medicinskih slika problem. [Slajd: slika kao niz tokena](../predavanja/transformeri.qmd#tokeni)
+:::
+:::
+
+::: en
+A ViT receives an image of {n} × {n} pixels and splits it into {p} × {p} patches. How many tokens enter the transformer (without the CLS token)?
+
+::: objasnjenje
+Number of tokens = (n / p)². An image twice as large gives four times as many tokens, and the cost of attention grows with the square of the number of tokens, which is why the resolution of medical images is a problem. [Slide: an image as a sequence of tokens](../predavanja/transformeri.qmd#tokeni)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="d=384|768|1024; k=2:10:1" odgovor="d*k+k" tolerancija="0" decimale="0"}
+::: sr
+Enkoder daje vektor dužine {d}, a zadatak ima {k} klasa. Koliko parametara uči linearna glava (težine i pomaci)?
+
+::: objasnjenje
+Linearna glava ima d · k težina i k pomaka. To je red veličine 10³, prema oko 10⁷ za ceo CNN, pa poređenje treba da navede koliko parametara se uči. [Slajd: pošteno poređenje](../predavanja/transformeri.qmd#posteno)
+:::
+:::
+
+::: en
+The encoder outputs a vector of length {d}, and the task has {k} classes. How many parameters does the linear head learn (weights and biases)?
+
+::: objasnjenje
+A linear head has d · k weights and k biases. That is of the order of 10³, against about 10⁷ for a whole CNN, so a comparison should state how many parameters are trained. [Slide: a fair comparison](../predavanja/transformeri.qmd#posteno)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Sintetički snimak posle generativnog uklanjanja šuma izgleda realno, a PSNR je visok. Kako biste proverili da li je patologija očuvana?
+
+::: odgovor
+Na primer: kontrast i vidljivost male lezije pre i posle; slika razlike i profil intenziteta preko lezije; isti detektor ili radiolog na originalu i na restauraciji; posebna provera na retkim i malim lezijama, koje generator najlakše „izbriše“ ili izmisli. [Slajd: restauracija: lepa ili verna](../predavanja/multimodalni.qmd#halucinacija)
+:::
+:::
+
+::: en
+A synthetic image after generative denoising looks realistic, and the PSNR is high. How would you check whether pathology has been preserved?
+
+::: odgovor
+For example: the contrast and visibility of a small lesion before and after; a difference image and an intensity profile across the lesion; the same detector or radiologist on the original and on the restoration; a separate check on rare and small lesions, which a generator most easily 'erases' or invents. [Slide: restoration: pretty or faithful](../predavanja/multimodalni.qmd#halucinacija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Generator ima odličan FID. Šta još morate da proverite pre nego što sintetičke slike dodate u trening?
+
+::: odgovor
+Na primer: da li je generator treniran samo na trening delu (curenje); da li pamti i ponavlja pacijente (memorizacija); da li je patologija medicinski ispravna, ne samo uverljiva; da li pokriva retke podgrupe; i da li dobitak postoji i u poređenju sa klasičnom augmentacijom, mereno na stvarnim test pacijentima. [Slajd: pet pitanja za generisane slike](../predavanja/multimodalni.qmd#pet-pitanja)
+:::
+:::
+
+::: en
+A generator has an excellent FID. What else must you check before adding synthetic images to training?
+
+::: odgovor
+For example: whether the generator was trained only on the training part (leakage); whether it memorises and reproduces patients (memorisation); whether the pathology is medically correct, not just plausible; whether it covers rare subgroups; and whether the gain also exists against classical augmentation, measured on real test patients. [Slide: five questions for generated images](../predavanja/multimodalni.qmd#pet-pitanja)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Agent kaže: „Foundation model je bolji od CNN-a za 3 procentna poena.“ Šta proveravate pre nego što se složite?
+
+::: odgovor
+Na primer: ista podela po pacijentu i isti označeni podaci; isti budžet za podešavanje; koliko parametara se uči u svakom modelu; upareni bootstrap na istim pacijentima; da li test preklapa podatke za pretreniranje; i kriva za više količina oznaka, a ne jedan broj. [Slajd: pošteno poređenje](../predavanja/transformeri.qmd#posteno)
+:::
+:::
+
+::: en
+The agent says: 'The foundation model beats the CNN by 3 percentage points.' What do you check before agreeing?
+
+::: odgovor
+For example: the same patient-level split and the same labelled data; the same tuning budget; how many parameters each model trains; a paired bootstrap on the same patients; whether the test set overlaps the pretraining data; and a curve over several amounts of labels, not a single number. [Slide: a fair comparison](../predavanja/transformeri.qmd#posteno)
+:::
+:::
+
+:::

@@ -5,46 +5,30 @@ filters:
   - ../_layout/ams.lua
 ---
 
-<!-- ## 2026–27 {#predavanja-2026}
+## 2026–27 {#predavanja-2026}
 
 ::: sr
 | Predavanje | Modul | Slajdovi |
 |---|---|---|
-| Metodološki minimum: podela, neizvesnost, trijaža, intervencione provere | zajedničko, pre K1 | [otvori slajdove](metodoloski-minimum.qmd) |
-
-::: {.dopuna}
-**Za dopunu:** slajdovi modula M1–M6, kako budu gotovi. Svaki modul ima svoju stranu pod [Moduli](../moduli/index.qmd).
-:::
+| Kako nastaje medicinska slika: dijagnostički proces, privatnost, rendgen, CT i HU, MR, UZ, PET, endoskopija, histopatologija | M1 (1/2) | [strana](nastanak-slike.qmd) · [slajdovi](nastanak-slike-slajdovi.html) |
+| Šta slika nosi sa sobom: šum i doza, sirova slika i slika za prikaz, anizotropija, interpolacija, koordinate, DICOM | M1 (2/2) | [strana](sum-geometrija.qmd) · [slajdovi](sum-geometrija-slajdovi.html) |
+| Zadaci analize medicinske slike: detekcija, klasifikacija, segmentacija, modeliranje, restauracija, multiveličinska analiza | M2 (1/2) | [strana](zadaci-analize.qmd) · [slajdovi](zadaci-analize-slajdovi.html) |
+| Registracija slika i oblik: kruta i deformabilna registracija, mere sličnosti, provera registracije, modeli oblika | M2 (2/2) | [strana](registracija-oblik.qmd) · [slajdovi](registracija-oblik-slajdovi.html) |
+| Podaci i evaluacija: podela, slaganje čitača, dizajn eksperimenta, macro-F1, ROC/PR, PPV, Dice, HD95, FROC, PSNR/SSIM, Bland–Altman | M3 (1/2 i 2/2) | [strana](evaluacija.qmd) · [slajdovi](evaluacija-slajdovi.html) |
+| Pouzdana analiza: bootstrap, upareno poređenje, kalibracija, trijaža, okluzija, prečice, pomak domena, namena i korist za pacijenta | M4 | [strana](pouzdanost.qmd) · [slajdovi](pouzdanost-slajdovi.html) |
+| Transformeri i foundation modeli: ViT, samonadgledano učenje, linear probe, MedSAM, RAD-DINO, UNI | M5 (1/2) | [strana](transformeri.qmd) · [slajdovi](transformeri-slajdovi.html) |
+| Multimodalni i generativni modeli: zero-shot, izveštaji, difuzija, FID, sintetički podaci | M5 (2/2) | [strana](multimodalni.qmd) · [slajdovi](multimodalni-slajdovi.html) |
 :::
 
 ::: en
 | Lecture | Module | Slides |
 |---|---|---|
-| Methodological minimum: splitting, uncertainty, triage, interventional checks | shared, before K1 | [open slides](metodoloski-minimum.qmd) (in Serbian) |
-
-::: {.dopuna}
-**To be completed:** slides for modules M1–M6 as they are finished. Each module has its own page under [Modules](../moduli/index.qmd).
-:::
-::: -->
-
-<!-- ## [Arhiva 2024 (pptx)]{.sr}[2024 archive (pptx)]{.en} {#arhiva}-->
-
-::: sr
-
-| Predavanje | Sadržaj | Fajl |
-|---|---|---|
-| Uvod | dijagnostika, modaliteti, dimenzionalnost, anizotropija, DICOM | [preuzmi](../materijali/ams24/AMS24-1_Uvod.pptx) |
-| Analiza medicinske slike | tipovi analize, segmentacija, modelovanje, registracija | [preuzmi](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) |
-| Konvolucione neuralne mreže | CNN, arhitekture, primer lanca obrade | [preuzmi](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) |
-| Evaluacija | metrike klasifikacije, ROC/PR, PPV, segmentacija, FID | [preuzmi](../materijali/ams24/AMS24-4_Evaluacija.pptx) |
-:::
-
-::: en
-
-| Lecture | Contents | File |
-|---|---|---|
-| AMS24-1 · Introduction | diagnostics, modalities, dimensionality, anisotropy, DICOM | [download](../materijali/ams24/AMS24-1_Uvod.pptx) |
-| AMS24-2 · Medical image analysis | types of analysis, segmentation, modelling, registration | [download](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) |
-| AMS24-3 · Convolutional neural networks | CNNs, architectures, an example processing chain | [download](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) |
-| AMS24-4 · Evaluation | classification metrics, ROC/PR, PPV, segmentation, FID | [download](../materijali/ams24/AMS24-4_Evaluacija.pptx) |
+| How medical images are formed: diagnostic workflow, privacy, X-ray, CT and HU, MRI, ultrasound, PET, endoscopy, histopathology | M1 (1/2) | [page](nastanak-slike.qmd) · [slides](nastanak-slike-slajdovi.html) |
+| What an image carries: noise and dose, raw and display images, anisotropy, interpolation, coordinates, DICOM | M1 (2/2) | [page](sum-geometrija.qmd) · [slides](sum-geometrija-slajdovi.html) |
+| Medical image analysis tasks: detection, classification, segmentation, modelling, restoration, multiscale analysis | M2 (1/2) | [page](zadaci-analize.qmd) · [slides](zadaci-analize-slajdovi.html) |
+| Image registration and shape: rigid and deformable registration, similarity measures, checking registration, shape models | M2 (2/2) | [page](registracija-oblik.qmd) · [slides](registracija-oblik-slajdovi.html) |
+| Data and evaluation: splitting, reader agreement, experimental design, macro-F1, ROC/PR, PPV, Dice, HD95, FROC, PSNR/SSIM, Bland–Altman | M3 (1/2 and 2/2) | [page](evaluacija.qmd) · [slides](evaluacija-slajdovi.html) |
+| Trustworthy analysis: bootstrap, paired comparison, calibration, triage, occlusion, shortcuts, domain shift, intended use and patient benefit | M4 | [page](pouzdanost.qmd) · [slides](pouzdanost-slajdovi.html) |
+| Transformers and foundation models: ViT, self-supervised learning, linear probe, MedSAM, RAD-DINO, UNI | M5 (1/2) | [page](transformeri.qmd) · [slides](transformeri-slajdovi.html) |
+| Multimodal and generative models: zero-shot, reports, diffusion, FID, synthetic data | M5 (2/2) | [page](multimodalni.qmd) · [slides](multimodalni-slajdovi.html) |
 :::

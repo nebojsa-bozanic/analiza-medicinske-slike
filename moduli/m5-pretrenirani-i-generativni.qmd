@@ -1,0 +1,137 @@
+---
+title: "[M5 · Pretrenirani i generativni modeli]{.sr}[M5 · Pretrained and generative models]{.en}"
+pagetitle: "M5 · Pretrenirani i generativni modeli · Pretrained and generative models"
+aliases:
+  - m5-transformeri-i-foundation.html
+  - m6-multimodalni-i-generativni.html
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+[Kako proveriti model koji niste sami trenirali?]{.pitanje-modula}
+:::
+
+::: en
+[How do you check a model you did not train yourself?]{.pitanje-modula}
+:::
+
+::: sr
+Sve češće analiza ne počinje od nule: enkoder je pretreniran na tuđim podacima, oznake su izvučene iz izveštaja, a deo slika je napravio generator. Konkretni modeli se menjaju iz godine u godinu, pa se menjaju i primeri u predavanjima. Pitanja koja postavljate ostaju ista: šta je model video i šta je zaista proizveo. Zato je ovaj modul zapravo M3 i M4 primenjeni na modele koje niste sami napravili.
+:::
+
+::: en
+Analysis increasingly does not start from scratch: the encoder was pretrained on someone else's data, the labels were extracted from reports, and some images were made by a generator. The specific models change from year to year, and so do the examples in the lectures. The questions you ask stay the same: what the model has seen, and what it has really produced. That is why this module is really M3 and M4 applied to models you did not build yourself.
+:::
+
+## [Predavanja]{.sr}[Lectures]{.en} {#predavanje}
+
+::: sr
+**Predavanje 1 · Pretrenirani modeli** (9. nedelja)\
+ViT i pažnja, samonadgledano učenje, linear probe, priprema ulaza, MedSAM, medicinski enkoderi, pošteno poređenje, curenje kroz pretreniranje.
+
+[Otvori predavanje](../predavanja/transformeri.qmd){.dugme} [Slajdovi](../predavanja/transformeri-slajdovi.html){.dugme .dugme-sporedno}
+
+**Predavanje 2 · Multimodalni i generativni modeli** (10. nedelja)\
+Zero-shot i izbor upita, izveštaji kao slab nadzor, difuzija, FID i šta još meriti, halucinacije, memorizacija, sintetički podaci.
+
+[Otvori predavanje](../predavanja/multimodalni.qmd){.dugme} [Slajdovi](../predavanja/multimodalni-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lecture 1 · Pretrained models** (week 9)\
+ViT and attention, self-supervised learning, linear probe, input preparation, MedSAM, medical encoders, fair comparison, leakage through pretraining.
+
+[Open the lecture](../predavanja/transformeri.qmd){.dugme} [Slides](../predavanja/transformeri-slajdovi.html){.dugme .dugme-sporedno}
+
+**Lecture 2 · Multimodal and generative models** (week 10)\
+Zero-shot and prompt choice, reports as weak supervision, diffusion, FID and what else to measure, hallucinations, memorisation, synthetic data.
+
+[Open the lecture](../predavanja/multimodalni.qmd){.dugme} [Slides](../predavanja/multimodalni-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+## [Vežba]{.sr}[Lab]{.en} {#vezba}
+
+::: sr
+Ovaj modul nema posebnu vežbu. Gradivo primenjujete direktno u [projektu](#projekti).
+:::
+
+::: en
+This module has no separate lab. You apply the material directly in the [project](#projekti).
+:::
+
+## [Šta treba da znate]{.sr}[What you should know]{.en} {#ciljevi}
+
+::: sr
+**Kako se proverava** (ovo nosi 5 bodova na drugom testu):
+
+- reprezentacija zavisi od podataka na kojima je model pretreniran, pa pomak domena (M4) važi i za enkoder;
+- ako je vaš test skup bio u podacima za pretreniranje, rezultat je precenjen (kontaminacija), i to se mora proveriti;
+- rezultat zero-shot klasifikacije zavisi od formulacije upita;
+- oznake izvučene iz izveštaja su slab nadzor i mogu da se razlikuju od onoga što je na slici;
+- uverljiva slika nije isto što i medicinski ispravna slika;
+- generator može da zapamti i ponovi snimke iz treninga;
+- FID nije dovoljan za ocenu sintetičkih podataka;
+- generativna restauracija može da doda ili izbriše patologiju (halucinacija), pa se proverava da li je patologija očuvana.
+
+**Kako model nastaje** (kontekst, bez detalja arhitekture): transfer učenje, učenje reprezentacija, samonadgledano učenje, pretreniranje i fino podešavanje, povezivanje slike i teksta, difuzija.
+
+Test ne pita šta radi određeni model (na primer MedSAM ili RAD-DINO), nego kako biste ga proverili.
+:::
+
+::: en
+**How it is checked** (worth 5 points on the second test):
+
+- a representation depends on the data the model was pretrained on, so domain shift (M4) applies to the encoder as well;
+- if your test set was in the pretraining data, the result is overestimated (contamination), and this must be checked;
+- the result of zero-shot classification depends on the wording of the prompt;
+- labels extracted from reports are weak supervision and can differ from what is in the image;
+- a plausible image is not the same as a medically correct image;
+- a generator can memorise and reproduce training scans;
+- FID is not enough to assess synthetic data;
+- generative restoration can add or remove pathology (hallucination), so you check whether pathology is preserved.
+
+**How the model is made** (context, without architectural detail): transfer learning, representation learning, self-supervised learning, pretraining and fine-tuning, linking images and text, diffusion.
+
+The test does not ask what a particular model does (for example MedSAM or RAD-DINO), but how you would check it.
+:::
+
+## [Šta nosite u projekat]{.sr}[What you take into the project]{.en} {#projekti}
+
+::: sr
+| Tema projekta | Šta iz ovog modula koristi |
+|---|---|
+| 02 · Histopatologija | UNI ili CONCH sa lakim dekoderom |
+| 06 · Tumor mozga | zamrznut enkoder pod curenjem podataka |
+| 07 · Endoskopija | DINOv2 linear probe, prenos u drugu bazu; zero-shot poređenje kao proširenje |
+| 03, 08 · Restauracija | generativni pristup kao proširenje, uz proveru očuvanja patologije |
+| 04 · Fluoroskopija | sintetičke deformacije kao proširenje |
+
+U listi za praćenje ovo vam treba za glavni model na [K2](../projekti/lista.qmd#k2). Bez obzira na to koji je model aktuelan, zadatak je isti: agent predloži savremeni model, a vi ga pošteno uporedite sa osnovnom metodom.
+:::
+
+::: en
+| Project topic | What it uses from this module |
+|---|---|
+| 02 · Histopathology | UNI or CONCH with a lightweight decoder |
+| 06 · Brain tumour | frozen encoder under data leakage |
+| 07 · Endoscopy | DINOv2 linear probe, transfer to another dataset; a zero-shot comparison as an extension |
+| 03, 08 · Restoration | a generative approach as an extension, with a check that pathology is preserved |
+| 04 · Fluoroscopy | synthetic deformations as an extension |
+
+In the tracking list you need this for the main model at [K2](../projekti/lista.qmd#k2). Whatever model is current, the task is the same: the agent proposes a modern model, and you compare it fairly with the baseline method.
+:::
+
+## [Provera znanja]{.sr}[Practice quiz]{.en} {#pitanja}
+
+::: sr
+::: kviz-poziv
+[Otvori proveru znanja](kviz-m5.qmd){.dugme} 15 pitanja, oko 20 minuta. Ništa se ne beleži, a pitanja ovog tipa dolaze i na test 2.
+:::
+:::
+
+::: en
+::: kviz-poziv
+[Open the practice quiz](kviz-m5.qmd){.dugme} 15 questions, about 20 minutes. Nothing is recorded, and questions of this kind also appear on test 2.
+:::
+:::

@@ -1,0 +1,13 @@
+/*-- scss:defaults --*/
+// Svetla tema podstrana: iste vrednosti kao u _layout/paleta.css (:root)
+$link-color: #3273dc;     // --pistac-tamni
+$navbar-bg: #ffffff;
+$navbar-fg: #363636;
+$navbar-hl: #3273dc;      // aktivna stavka i hover u traci
+
+// Isti font kao na početnoj (sistemski font, kao u Bulmi); bez učitavanja Source Sans Pro
+$font-family-sans-serif: BlinkMacSystemFont, -apple-system, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+$web-font-path: false;
+
+// Linkovi bez podvlačenja, kao na početnoj
+$link-decoration: none;

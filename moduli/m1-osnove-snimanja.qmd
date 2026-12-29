@@ -6,6 +6,14 @@ filters:
 ---
 
 ::: sr
+[Šta piksel zaista meri?]{.pitanje-modula}
+:::
+
+::: en
+[What does a pixel really measure?]{.pitanje-modula}
+:::
+
+::: sr
 Analiza počinje od razumevanja kako je slika nastala. Isti piksel znači nešto drugo na CT-u, MR-u ili mamogramu, a šum, geometrija i obrada za prikaz određuju šta model sme da nauči.
 :::
 
@@ -13,69 +21,77 @@ Analiza počinje od razumevanja kako je slika nastala. Isti piksel znači nešto
 Analysis starts with understanding how the image was formed. The same pixel means something different on CT, MR or a mammogram, and noise, geometry and display processing determine what a model is allowed to learn.
 :::
 
-## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+## [Predavanje]{.sr}[Lecture]{.en} {#predavanje}
 
 ::: sr
-Posle modula student ume da:
+**Predavanje 1/2 · Kako nastaje medicinska slika**\
+Dijagnostički proces, rendgen, CT i HU, dvoenergetski CT, MR, ultrazvuk, PET, endoskopija, histopatologija.
 
-- objasni princip nastanka slike za CT, MR, digitalnu radiografiju, mamografiju, fluoroskopiju, ultrazvuk, PET, endoskopiju i digitalnu histopatologiju;
-- razlikuje sirove intenzitete detektora od slike obrađene za prikaz i kaže zašto je to važno za simulaciju šuma;
-- opiše kvantni (Poissonov) i elektronski šum rendgenske slike i njihovu zavisnost od doze;
-- radi sa 2D, 3D i 4D podacima, anizotropnim vokselima, presecima i MPR prikazom;
-- pročita DICOM zaglavlje i nađe razmak piksela, orijentaciju i parametre akvizicije.
+[Otvori predavanje](../predavanja/nastanak-slike.qmd){.dugme} [Slajdovi](../predavanja/nastanak-slike-slajdovi.html){.dugme .dugme-sporedno}
 :::
 
 ::: en
-After the module, the student is able to:
+**Lecture 1/2 · How a medical image is formed**\
+The diagnostic process, X-ray, CT and HU, dual-energy CT, MR, ultrasound, PET, endoscopy, histopathology.
+
+[Open the lecture](../predavanja/nastanak-slike.qmd){.dugme} [Slides](../predavanja/nastanak-slike-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+::: sr
+**Predavanje 2/2 · Šta slika nosi sa sobom**\
+Šum i doza, sirova slika i slika za prikaz, anizotropija, interpolacija, koordinate, DICOM.
+
+[Otvori predavanje](../predavanja/sum-geometrija.qmd){.dugme} [Slajdovi](../predavanja/sum-geometrija-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lecture 2/2 · What an image carries with it**\
+Noise and dose, raw and display images, anisotropy, interpolation, coordinates, DICOM.
+
+[Open the lecture](../predavanja/sum-geometrija.qmd){.dugme} [Slides](../predavanja/sum-geometrija-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+## [Vežba]{.sr}[Lab]{.en} {#vezba}
+
+::: sr
+**Vežba 1 · Slika kao merenje**\
+Na stvarnim DICOM fajlovima proveravate šta je agent uradio sa vrednostima, prikazom i milimetrima. Radi se uživo, na času, posle predavanja.
+
+[O vežbi](../vezbe/index.qmd#vezba-1){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lab 1 · The image as a measurement**\
+On real DICOM files you check what the agent did with the values, the display and the millimetres. Done live, in class, after the lecture.
+
+[About the lab](../vezbe/index.qmd#vezba-1){.dugme .dugme-sporedno}
+:::
+
+## [Šta treba da znate]{.sr}[What you should know]{.en} {#ciljevi}
+
+::: sr
+Posle modula umete da:
+
+- objasnite princip nastanka slike za CT, MR, digitalnu radiografiju, mamografiju, fluoroskopiju, ultrazvuk, PET, endoskopiju i digitalnu histopatologiju;
+- razlikujete sirove intenzitete detektora od slike obrađene za prikaz i kažete zašto je to važno za simulaciju šuma;
+- opišete kvantni (Poissonov) i elektronski šum rendgenske slike i njihovu zavisnost od doze;
+- radite sa 2D, 3D i 4D podacima, anizotropnim vokselima, presecima i MPR prikazom;
+- pročitate DICOM zaglavlje i nađete razmak piksela, orijentaciju i parametre akvizicije;
+- znate gde snimak može da otkrije pacijenta (zaglavlje, pikseli, anatomija) i šta ne sme da ide agentu.
+:::
+
+::: en
+After the module you are able to:
 
 - explain the principle of image formation for CT, MR, digital radiography, mammography, fluoroscopy, ultrasound, PET, endoscopy and digital histopathology;
 - distinguish raw detector intensities from an image processed for display, and say why this matters for noise simulation;
 - describe quantum (Poisson) and electronic noise in X-ray images and how they depend on dose;
 - work with 2D, 3D and 4D data, anisotropic voxels, slices and MPR views;
-- read a DICOM header and find pixel spacing, orientation and acquisition parameters.
+- read a DICOM header and find pixel spacing, orientation and acquisition parameters;
+- know where an image can identify the patient (header, pixels, anatomy) and what must not go to the agent.
 :::
 
-## [Teme]{.sr}[Topics]{.en} {#teme}
-
-::: sr
-1. Medicinska dijagnostika, radiološki tok rada, PACS, RIS i DICOM.
-2. Rendgenski modaliteti: radiografija, mamografija, fluoroskopija, angiografija; kolimacija i polje zračenja.
-3. CT: atenuacija, Hounsfieldove jedinice, dvoenergetski CT i procena materijala.
-4. MR: sekvence, kontrast (T1, T2, postkontrast), cine MR.
-5. Ultrazvuk, PET, endoskopija; digitalna histopatologija i preparati velike rezolucije.
-6. Šum i doza: Poisson–Gaussov model, odnos signal–šum, log transformacija i obrada za prikaz.
-7. Geometrija: dimenzionalnost, anizotropija, interpolacija, koordinatni sistemi i orijentacija.
-:::
-
-::: en
-1. Medical diagnostics, radiology workflow, PACS, RIS and DICOM.
-2. X-ray modalities: radiography, mammography, fluoroscopy, angiography; collimation and the radiation field.
-3. CT: attenuation, Hounsfield units, dual-energy CT and material estimation.
-4. MR: sequences, contrast (T1, T2, post-contrast), cine MR.
-5. Ultrasound, PET, endoscopy; digital histopathology and whole-slide images.
-6. Noise and dose: the Poisson–Gaussian model, signal-to-noise ratio, log transform and display processing.
-7. Geometry: dimensionality, anisotropy, interpolation, coordinate systems and orientation.
-:::
-
-## [Materijali]{.sr}[Materials]{.en} {#materijali}
-
-::: sr
-- Polazni slajdovi iz 2024: [AMS24-1 · Uvod](../materijali/ams24/AMS24-1_Uvod.pptx) (modaliteti, dimenzionalnost, anizotropija, DICOM).
-
-::: {.dopuna}
-**Za dopunu:** slajdovi redizajniranog modula. Dopuniti teme 3 (dvoenergetski CT), 5 (histopatologija) i 6 (model rendgenskog šuma), pošto se na njih se direktno oslanjaju projekti 01, 02 i 03.
-:::
-:::
-
-::: en
-- Starting slides from 2024 (in Serbian): [AMS24-1 · Introduction](../materijali/ams24/AMS24-1_Uvod.pptx) (modalities, dimensionality, anisotropy, DICOM).
-
-<!-- ::: {.dopuna}
-**To be completed:** slides for the redesigned module. The old version lacks topics 3 (dual-energy CT), 5 (histopathology) and 6 (X-ray noise model), which projects 01, 02 and 03 rely on directly.
-::: -->
-:::
-
-## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+## [Šta nosite u projekat]{.sr}[What you take into the project]{.en} {#projekti}
 
 ::: sr
 | Tema projekta | Šta iz ovog modula koristi |
@@ -97,16 +113,24 @@ After the module, the student is able to:
 | 10 · Collimation | imaging geometry, radiation field, pixel spacing |
 :::
 
-<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
-
 ::: sr
-1. Zašto aditivni Gaussov šum dodat na log-komprimovanu sliku nije realističan rendgenski šum?
-2. Kako anizotropija voksela utiče na računanje zapremine leve komore iz maski 2D preseka?
-3. Gde u DICOM zaglavlju tražite razmak piksela, i šta se dešava sa merenjem u milimetrima ako ga zanemarite?
+U listi za praćenje ovo vam treba već na [K0](../projekti/lista.qmd#k0).
 :::
 
 ::: en
-1. Why is additive Gaussian noise added to a log-compressed image not realistic X-ray noise?
-2. How does voxel anisotropy affect computing left-ventricle volume from 2D slice masks?
-3. Where in the DICOM header do you find pixel spacing, and what happens to measurements in millimetres if you ignore it?
-::: -->
+In the tracking list you need this as early as [K0](../projekti/lista.qmd#k0).
+:::
+
+## [Provera znanja]{.sr}[Practice quiz]{.en} {#pitanja}
+
+::: sr
+::: kviz-poziv
+[Otvori proveru znanja](kviz-m1.qmd){.dugme} 15 pitanja, oko 20 minuta. Ništa se ne beleži, a pitanja ovog tipa dolaze i na test 1.
+:::
+:::
+
+::: en
+::: kviz-poziv
+[Open the practice quiz](kviz-m1.qmd){.dugme} 15 questions, about 20 minutes. Nothing is recorded, and questions of this kind also appear on test 1.
+:::
+:::

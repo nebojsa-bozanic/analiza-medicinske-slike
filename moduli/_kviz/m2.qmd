@@ -1,0 +1,351 @@
+<!-- Kviz za M2. Uključuje se u stranu modula. Format: vidi README i _layout/kviz.js -->
+
+```{=html}
+<script src="../_layout/kviz.js" defer></script>
+```
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Koliko parametara ima afina transformacija u 3D?
+
+- 6
+- 12
+- 9
+- 15
+
+::: objasnjenje
+Afina dozvoljava translaciju (3), rotaciju (3), različito uvećanje po osama (3) i smicanje (3). Kruta u 3D ima 6, a homografija 15. [Slajd: porodica linearnih transformacija](../predavanja/registracija-oblik.qmd#transformacije)
+:::
+:::
+
+::: en
+How many parameters does an affine transformation have in 3D?
+
+- 6
+- 12
+- 9
+- 15
+
+::: objasnjenje
+Affine allows translation (3), rotation (3), different scaling along each axis (3) and shear (3). Rigid in 3D has 6, and a homography 15. [Slide: the family of linear transformations](../predavanja/registracija-oblik.qmd#transformacije)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Registrujete CT i MR istog pacijenta. Koju meru sličnosti birate?
+
+- SSD (zbir kvadrata razlika)
+- NCC (normalizovana korelacija)
+- MI (uzajamna informacija)
+- Dice između slika
+
+::: objasnjenje
+Isto tkivo ima potpuno različite intenzitete na CT-u i MR-u. SSD pretpostavlja iste intenzitete, NCC linearnu vezu, a MI samo statističku zavisnost, pa radi i između modaliteta. [Slajd: mere sličnosti](../predavanja/registracija-oblik.qmd#mere)
+:::
+:::
+
+::: en
+You are registering a CT and an MRI of the same patient. Which similarity measure do you choose?
+
+- SSD (sum of squared differences)
+- NCC (normalised correlation)
+- MI (mutual information)
+- Dice between the images
+
+::: objasnjenje
+The same tissue has completely different intensities on CT and MRI. SSD assumes equal intensities and NCC a linear relationship, while MI only needs statistical dependence, so it works across modalities. [Slide: similarity measures](../predavanja/registracija-oblik.qmd#mere)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+U delu polja deformacije determinanta Jakobijana je ≤ 0. Šta to znači?
+
+- Prostor se preklapa i polje nije invertibilno
+- Tkivo je sabijeno, što je očekivano kod izdisaja
+- Registracija je u tom delu skoro savršena
+- Tkivo se tu širi brže od okolnog tkiva
+
+::: objasnjenje
+det J > 0 svuda znači da nema preklapanja; det J < 1 je sabijanje, a det J > 1 širenje. Vrednost ≤ 0 je fizički nemoguća deformacija, pa se prijavljuje udeo takvih voksela. [Slajd: difeomorfizam i Jakobijan](../predavanja/registracija-oblik.qmd#jakobijan)
+:::
+:::
+
+::: en
+In part of a deformation field the Jacobian determinant is ≤ 0. What does that mean?
+
+- Space folds over and the field is not invertible
+- The tissue is compressed, as expected on exhalation
+- The registration is almost perfect in that region
+- The tissue expands faster than its surroundings
+
+::: objasnjenje
+det J > 0 everywhere means no folding; det J < 1 is compression and det J > 1 expansion. A value ≤ 0 is a physically impossible deformation, so the fraction of such voxels is reported. [Slide: diffeomorphism and the Jacobian](../predavanja/registracija-oblik.qmd#jakobijan)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Registraciju proveravate greškom ciljnih tačaka (TRE) na anatomskim orijentirima. Šta mora da važi?
+
+- Orijentiri moraju biti oni korišćeni u optimizaciji
+- Dovoljna su dva orijentira u celom volumenu
+- TRE se računa u pikselima, a ne u milimetrima
+- Orijentiri ne smeju biti korišćeni u optimizaciji
+
+::: objasnjenje
+Ako su orijentiri korišćeni da se nađe transformacija, TRE na njima meri koliko je optimizacija uspela da ih poklopi, a ne koliko je registracija tačna. Isto važi kao za test skup. [Slajd: kako se proverava registracija](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+::: en
+You check a registration with the target registration error (TRE) on anatomical landmarks. What must hold?
+
+- The landmarks must be the ones used in optimisation
+- Two landmarks in the whole volume are enough
+- TRE is computed in pixels, not in millimetres
+- The landmarks must not be used in optimisation
+
+::: objasnjenje
+If the landmarks were used to find the transformation, TRE on them measures how well the optimisation matched them, not how accurate the registration is. The same logic as for a test set. [Slide: how registration is checked](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Šta se dešava u deformabilnoj registraciji kada je težina regularizacije λ premala?
+
+- Polje ne dozvoljava nikakve lokalne deformacije
+- Polje postaje haotično tamo gde nema struktura
+- Registracija postaje kruta, kao afina
+- Optimizacija se samo sporije približava rešenju
+
+::: objasnjenje
+Deformacija vođena samo razlikom slika pravi proizvoljne pomeraje tamo gde slika nema strukture. Preveliko λ ne dopušta deformacije, premalo dopušta haos. [Slajd: regularizacija](../predavanja/registracija-oblik.qmd#regularizacija)
+:::
+:::
+
+::: en
+What happens in deformable registration when the regularisation weight λ is too small?
+
+- The field allows no local deformation at all
+- The field becomes chaotic where there is no structure
+- The registration becomes rigid, like affine
+- The optimisation only converges more slowly
+
+::: objasnjenje
+A deformation driven only by the image difference makes arbitrary displacements where the image has no structure. Too large a λ allows no deformation, too small allows chaos. [Slide: regularisation](../predavanja/registracija-oblik.qmd#regularizacija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Metoda za uklanjanje šuma ima odličan PSNR i SSIM. Šta još prikazujete?
+
+- Ništa više, PSNR i SSIM su dovoljni
+- PSNR i SSIM izračunate i na trening skupu
+- Kontrast male lezije pre i posle obrade
+- Vreme obrade jedne slike na GPU-u
+
+::: objasnjenje
+PSNR i SSIM mere sličnost u proseku po celoj slici, a dijagnostički važne strukture su male. Mala lezija može da nestane, a da se prosek jedva promeni. [Slajd: kako se proverava restauracija](../predavanja/zadaci-analize.qmd#restauracija)
+:::
+:::
+
+::: en
+A denoising method has an excellent PSNR and SSIM. What else do you show?
+
+- Nothing more, PSNR and SSIM are enough
+- PSNR and SSIM computed on the training set too
+- Small-lesion contrast before and after
+- The processing time per image on a GPU
+
+::: objasnjenje
+PSNR and SSIM measure similarity on average over the whole image, while diagnostically important structures are small. A small lesion can disappear while the average barely changes. [Slide: how restoration is checked](../predavanja/zadaci-analize.qmd#restauracija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Snimci od 2000 × 2000 piksela dele se na isečke za trening. Šta morate da zapamtite za svaki isečak?
+
+- Iz koje slike i kog pacijenta potiče
+- Srednju vrednost i SD intenziteta isečka
+- Redni broj isečka u epohi treninga
+- Ništa, jer su isečci nezavisni primeri
+
+::: objasnjenje
+Bez toga ne možete da delite podatke po pacijentu, a ni da spojite rezultate isečaka nazad u sliku (preklapanje, ivice, dvostruke detekcije). [Slajd: priprema velikih snimaka](../predavanja/zadaci-analize.qmd#veliki-snimci)
+:::
+:::
+
+::: en
+2000 × 2000 pixel images are split into patches for training. What must you record for every patch?
+
+- Which image and patient it comes from
+- The mean and SD of the patch intensities
+- Its index within the training epoch
+- Nothing, patches are independent examples
+
+::: objasnjenje
+Without this you cannot split the data by patient, nor merge the patch results back into the image (overlap, borders, duplicate detections). [Slide: preparing large images](../predavanja/zadaci-analize.qmd#veliki-snimci)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Šta je prva odluka u projektu, pre nego što agent napiše model?
+
+- Koju arhitekturu mreže agent treba da koristi
+- Koliko epoha i kakav raspored stope učenja
+- Koje augmentacije podataka dodati u trening
+- Šta je izlaz modela i kako se ocenjuje
+
+::: objasnjenje
+Tip zadatka određuje oblik izlaza, a oblik izlaza određuje metriku i jedinicu na kojoj se ona računa. Sve ostalo dolazi posle. [Slajd: isti snimak, različiti izlazi](../predavanja/zadaci-analize.qmd#izlazi)
+:::
+:::
+
+::: en
+What is the first decision in a project, before the agent writes a model?
+
+- Which network architecture the agent should use
+- How many epochs and which learning-rate schedule
+- Which data augmentations to add to training
+- What the model outputs and how it is scored
+
+::: objasnjenje
+The task type determines the output's form, and the output's form determines the metric and the unit on which it is computed. Everything else comes after. [Slide: same image, different outputs](../predavanja/zadaci-analize.qmd#izlazi)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="n=128|256|512; fov=20:50:5" odgovor="fov*10/n" tolerancija="0.01" decimale="2" jedinica="mm"}
+::: sr
+Slika od {n} × {n} piksela pokriva polje od {fov} × {fov} cm. Kolika je veličina piksela?
+
+::: objasnjenje
+Veličina piksela = polje / broj piksela. Ista slika smanjena na upola manje piksela ima dvostruko veći piksel, a sitni detalji se gube. [Slajd: veličina piksela](../predavanja/zadaci-analize.qmd#velicina-piksela)
+:::
+:::
+
+::: en
+An image of {n} × {n} pixels covers a field of {fov} × {fov} cm. What is the pixel size?
+
+::: objasnjenje
+Pixel size = field / number of pixels. The same image reduced to half the number of pixels has a pixel twice as large, and fine detail is lost. [Slide: pixel size](../predavanja/zadaci-analize.qmd#velicina-piksela)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="n=512|1024|2048; k=1:4:1" odgovor="n/Math.pow(2,k)" tolerancija="0" decimale="0" jedinica="px"}
+::: sr
+Slika je {n} × {n} piksela. Kolika je stranica slike posle {k} nivoa Gausove piramide, ako svaki nivo prepolovi veličinu?
+
+::: objasnjenje
+Svaki nivo je niskopropusno filtriranje pa decimacija na pola, pa je stranica n / 2^k. Lezija od nekoliko piksela posle par nivoa nestaje. [Slajd: Gausova i Laplasova piramida](../predavanja/zadaci-analize.qmd#piramida)
+:::
+:::
+
+::: en
+An image is {n} × {n} pixels. What is the side length after {k} levels of a Gaussian pyramid, if each level halves the size?
+
+::: objasnjenje
+Each level is low-pass filtering followed by decimation by two, so the side is n / 2^k. A lesion of a few pixels disappears after a couple of levels. [Slide: Gaussian and Laplacian pyramid](../predavanja/zadaci-analize.qmd#piramida)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="dx=-5:5:0.5; dy=-5:5:0.5" odgovor="Math.sqrt(dx*dx+dy*dy)" tolerancija="0.05" decimale="2" jedinica="mm"}
+::: sr
+Posle registracije, preslikani orijentir je od stvarnog pomeren za {dx} mm po x i {dy} mm po y. Koliki je TRE za taj orijentir?
+
+::: objasnjenje
+TRE je euklidsko rastojanje između preslikane i stvarne tačke: √(dx² + dy²). Prijavljuje se u milimetrima, uz broj orijentira i rasipanje. [Slajd: kako se proverava registracija](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+::: en
+After registration, a mapped landmark is displaced from the true one by {dx} mm in x and {dy} mm in y. What is the TRE for that landmark?
+
+::: objasnjenje
+TRE is the Euclidean distance between the mapped and the true point: √(dx² + dy²). It is reported in millimetres, with the number of landmarks and the spread. [Slide: how registration is checked](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Koja je razlika između polja pomeraja „iz A u B“ i „iz B u A“, i kako biste proverili da ih agent nije zamenio?
+
+::: odgovor
+Polje „iz A u B“ za svaku tačku iz A kaže gde je u B; obrnuto polje nije isto, nego (približno) njegova inverzija. Provera: na sliku primenite poznatu translaciju, na primer 5 mm udesno, i proverite znak i smer procenjenog polja. Uz to, kompozicija dva polja treba da je približno identitet (inverzna konzistentnost). [Slajd: kako se proverava registracija](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+::: en
+What is the difference between an 'A to B' and a 'B to A' displacement field, and how would you check that the agent has not swapped them?
+
+::: odgovor
+An 'A to B' field says, for every point in A, where it is in B; the reverse field is not the same, but (approximately) its inverse. Check: apply a known translation to an image, for example 5 mm to the right, and verify the sign and direction of the estimated field. Also, composing the two fields should give roughly the identity (inverse consistency). [Slide: how registration is checked](../predavanja/registracija-oblik.qmd#provera)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Referentna slika u restauraciji je izlaz drugog algoritma. Šta model koji je savršeno imitira može, a šta ne može da tvrdi?
+
+::: odgovor
+Može da tvrdi da reprodukuje taj algoritam (možda brže). Ne može da tvrdi da je bolji od njega, niti da je slika verna stvarnosti, jer greške referentnog algoritma postaju „istina“ koju model uči. [Slajd: kako se proverava restauracija](../predavanja/zadaci-analize.qmd#restauracija)
+:::
+:::
+
+::: en
+In restoration, the reference image is the output of another algorithm. What can a model that imitates it perfectly claim, and what can it not claim?
+
+::: odgovor
+It can claim that it reproduces that algorithm (perhaps faster). It cannot claim to be better than it, nor that the image is faithful to reality, because the reference algorithm's errors become the 'truth' the model learns. [Slide: how restoration is checked](../predavanja/zadaci-analize.qmd#restauracija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Zašto se oblici poravnaju Prokrustovom analizom pre PCA u statističkom modelu oblika?
+
+::: odgovor
+Da bi PCA opisala varijacije samog oblika. Bez poravnanja bi najveće komponente opisivale položaj, rotaciju i veličinu, odnosno to gde je i kako okrenut organ na snimku, a ne kakvog je oblika. [Slajd: statistički model oblika](../predavanja/registracija-oblik.qmd#ssm)
+:::
+:::
+
+::: en
+Why are shapes aligned with Procrustes analysis before PCA in a statistical shape model?
+
+::: odgovor
+So that PCA describes variation of the shape itself. Without alignment, the largest components would describe position, rotation and size, that is, where the organ is and how it is turned in the image, not what shape it has. [Slide: statistical shape model](../predavanja/registracija-oblik.qmd#ssm)
+:::
+:::
+
+:::

@@ -1,7 +1,7 @@
 /* Dodatni stilovi sajta */
 .dopuna {
-  border-left: 4px solid #e8a33d;
-  background: #fdf6ea;
+  border-left: 4px solid var(--dopuna-ivica);
+  background: var(--dopuna-bg);
   padding: 0.6rem 1rem;
   margin: 1rem 0;
 }
@@ -9,22 +9,373 @@ table td, table th { vertical-align: top; }
 .status-rupa { color: #b3261e; font-weight: 600; }
 .status-ok { color: #1e7b34; font-weight: 600; }
 .status-del { color: #9a6700; font-weight: 600; }
-[data-theme="dark"] .dopuna {
-  background: #3a2f1c;
+
+/* Beleške predavača (::: notes): na slajdovima su skrivene, a na strani se prikazuju kao napomena */
+.notes {
+  border-left: 3px solid #9aa5b1;
+  padding: 0.4rem 0.9rem;
+  margin: 1rem 0;
+  color: #5f6b77;
+  font-size: 0.92em;
 }
-/* Raspored: razmak iznad "Kontrolne tačke projekta" i bez linija ispod naslova */
-#kontrolne-tacke > h2 {
-  margin-top: 2.5rem;
-  border-bottom: none;
+.notes::before {
+  content: "Napomena predavača";
+  display: block;
+  font-weight: 600;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
 }
-#kontrolne-tacke table {
-  border-top: none;
+html[data-lang="en"] .notes::before {
+  content: "Lecturer's note";
 }
-/* Raspored: bez linije iznad zaglavlja i ispod poslednjeg reda tabela */
-.raspored main table {
-  border-top: none;
-  border-bottom: none;
+[data-theme="dark"] .notes {
+  color: #a9b4bf;
 }
-.raspored main table > tbody > tr:last-child > td {
-  border-bottom: none;
+
+/* Kod boja predmeta (formule sa makroima iz _layout/boje.qmd i tekst sa klasama .c-*).
+   Svetla tema: tamnije varijante, da budu čitljive na beloj pozadini. Tamna tema: Set3. */
+:root {
+  --c-teal: #2A9D8F;
+  --c-zuta: #A88B00;
+  --c-crvena: #D1453B;
+  --c-plava: #2B6CA3;
+  --c-narandzasta: #C26A00;
+  --c-zelena: #5E9A1E;
+  --c-roze: #C2508A;
+  --c-ljubicasta: #8E4B8F;
 }
+[data-theme="dark"] {
+  --c-teal: #8DD3C7;
+  --c-zuta: #FFFFB3;
+  --c-crvena: #FB8072;
+  --c-plava: #80B1D3;
+  --c-narandzasta: #FDB462;
+  --c-zelena: #B3DE69;
+  --c-roze: #FCCDE5;
+  --c-ljubicasta: #BC80BD;
+}
+.c-teal { color: var(--c-teal); }
+.c-zuta { color: var(--c-zuta); }
+.c-crvena { color: var(--c-crvena); }
+.c-plava { color: var(--c-plava); }
+.c-narandzasta { color: var(--c-narandzasta); }
+.c-zelena { color: var(--c-zelena); }
+.c-roze { color: var(--c-roze); }
+.c-ljubicasta { color: var(--c-ljubicasta); }
+
+/* Matrica zabune obojena po kodu boja */
+.matrica td, .matrica th { text-align: center; }
+.matrica .tp { background: rgba(94, 154, 30, 0.14); }
+.matrica .fp { background: rgba(194, 106, 0, 0.14); }
+.matrica .fn { background: rgba(194, 80, 138, 0.12); }
+.matrica .tn { background: rgba(168, 139, 0, 0.12); }
+
+/* Animacije i slike na tamnoj pozadini: blago zaobljene, preko cele širine */
+.ams-media { width: 100%; border-radius: 8px; display: block; }
+
+/* Padajući meni u navigaciji: bez pozadine na hover, menja se samo boja slova */
+#quarto-header .dropdown-item:hover,
+#quarto-header .dropdown-item:focus,
+#quarto-header .dropdown-item:active,
+#quarto-header .dropdown-item.active {
+  background-color: transparent;
+  color: var(--link-color);
+}
+
+/* Bez gornje i donje linije u tabelama na ovoj strani */
+main table {
+  border-top-width: 0 !important;
+  border-bottom-width: 0 !important;
+}
+main table > tbody > tr:last-child > * {
+  border-bottom-width: 0 !important;
+}
+
+/* Liste: crtica umesto kružića, kao na početnoj */
+main ul:not(.task-list) {
+  list-style: none;
+}
+main ul:not(.task-list) > li {
+  position: relative;
+}
+main ul:not(.task-list) > li::before {
+  content: "–";
+  position: absolute;
+  left: -1.1em;
+  color: var(--link-color);
+}
+/* liste koje ne treba da imaju crticu (npr. kontrolni spisak sa ☐) */
+main .bez-crtica ul > li::before {
+  content: none;
+}
+
+/* Bočni meni projekata: „Projekti 2026–27“ ostaje levo, ostale stavke se uvlače */
+#quarto-sidebar .sidebar-menu-container > ul > li:not(:first-child) {
+  padding-left: 0.4rem;
+}
+
+/* Kod u tekstu u tamnoj temi: bez belog okvira */
+[data-theme="dark"] main :not(pre) > code {
+  background-color: #2c2c2c;
+  color: #FDB462;
+}
+
+/* Telefon: tabele, formule i kod se skroluju vodoravno umesto da šire stranu */
+@media (max-width: 768px) {
+  main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  /* u tabelama se reči ne lome; uska kolona dobija najmanju širinu */
+  main table th, main table td { min-width: 6.5em; }
+  main table th, main table td, main table td * {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  main mjx-container[display="true"],
+  main .math.display,
+  main div.sourceCode,
+  main pre {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  main p, main li, main a, main :not(pre) > code {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  main :not(pre) > code { white-space: normal; }
+  main .callout-body-container { min-width: 0; }
+  main .columns {
+    flex-direction: column;
+  }
+  main .columns > .column {
+    width: 100% !important;
+  }
+  /* duga formula u redu teksta */
+  main mjx-container:not([display="true"]) {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+}
+
+/* Strane modula: pitanje modula i dugmad za predavanje */
+.pitanje-modula {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--link-color);
+  margin: 0.2rem 0 0.8rem;
+}
+main a.dugme {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  margin: 0 0.3rem 0.5rem 0;
+  border: 1px solid var(--link-color);
+  border-radius: 6px;
+  background: var(--link-color);
+  color: #fff;
+  text-decoration: none;
+}
+main a.dugme.dugme-sporedno {
+  background: transparent;
+  color: var(--link-color);
+}
+main a.dugme:hover { opacity: 0.85; }
+[data-theme="dark"] main a.dugme:not(.dugme-sporedno) { color: #222; }
+
+/* Svetla tema: grafici i šeme (tamni su po izradi) prebacuju se na belu pozadinu, a nijansa boje ostaje ista.
+   Na spisku su SAMO slike bez medicinskih snimaka: snimak bi se ovim pretvorio u negativ.
+   Nov grafik dodajte na spisak; nova slika sa snimkom ostaje tamna i ne dodaje se.
+   Slajdovi su uvek tamni i ne koriste ovaj fajl. */
+[data-theme="light"] main video:is(
+  [src*="evaluacija/anim/bootstrap-"],
+  [src*="evaluacija/anim/curenje-podataka-"],
+  [src*="evaluacija/anim/dice-iou-"],
+  [src*="evaluacija/anim/kalibracija-"],
+  [src*="evaluacija/anim/pomak-domena-"],
+  [src*="evaluacija/anim/prag-roc-"],
+  [src*="evaluacija/anim/skrining-ppv-"],
+  [src*="minimum/anim/upareno-poredjenje-"],
+  [src*="multimodalni/anim/memorizacija-"],
+  [src*="multimodalni/anim/zero-shot-upiti-"],
+  [src*="pouzdanost/anim/kalibracija-"],
+  [src*="pouzdanost/anim/pomak-domena-"],
+  [src*="pouzdanost/anim/selektivna-predikcija-"],
+  [src*="registracija-oblik/anim/modovi-oblika-"],
+  [src*="registracija-oblik/anim/pejzaz-cene-"],
+  [src*="transformeri/anim/linear-probe-"]
+),
+[data-theme="light"] main img:is(
+  [src*="evaluacija/slike/bland-altman-"],
+  [src*="evaluacija/slike/referenca-"],
+  [src*="evaluacija/slike/diskriminativni-generativni-"],
+  [src*="evaluacija/slike/dobar-klasifikator-"],
+  [src*="evaluacija/slike/froc-"],
+  [src*="evaluacija/slike/hd95-"],
+  [src*="evaluacija/slike/macro-f1-"],
+  [src*="evaluacija/slike/matrica-tacke-"],
+  [src*="evaluacija/slike/nebalansirane-"],
+  [src*="evaluacija/slike/podela-trening-test-"],
+  [src*="evaluacija/slike/pr-kriva-"],
+  [src*="evaluacija/slike/prazne-maske-"],
+  [src*="evaluacija/slike/pristrasnost-"],
+  [src*="evaluacija/slike/rastojanja-"],
+  [src*="evaluacija/slike/tok-evaluacije-"],
+  [src*="evaluacija/slike/uparivanje-"],
+  [src*="evaluacija/slike/vrste-regresije-"],
+  [src*="evaluacija/slike/vrste-ucenja-"],
+  [src*="minimum/slike/trijaza-"],
+  [src*="multimodalni/slike/curenje-sinteza-"],
+  [src*="multimodalni/slike/izvestaj-oznake-"],
+  [src*="nastanak-slike/slike/atenuacija-energija-"],
+  [src*="nastanak-slike/slike/lanac-nastanka-"],
+  [src*="nastanak-slike/slike/radni-proces-"],
+  [src*="nastanak-slike/slike/rendgen-projekcija-"],
+  [src*="nastanak-slike/slike/wsi-piramida-"],
+  [src*="pouzdanost/slike/aleatorna-epistemicka-"],
+  [src*="pouzdanost/slike/ood-"],
+  [src*="pouzdanost/slike/samouverenost-"],
+  [src*="pouzdanost/slike/stres-test-"],
+  [src*="pouzdanost/slike/vrste-pomaka-"],
+  [src*="sum-geometrija/slike/sum-model-"],
+  [src*="transformeri/slike/efikasnost-oznaka-"],
+  [src*="transformeri/slike/spektar-adaptacije-"]
+) {
+  filter: invert(1) hue-rotate(180deg) brightness(1.36);
+}
+
+/* ------------------------------------------------------------ kviz (_layout/kviz.js) */
+.kviz {
+  border: 1px solid var(--table-border);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem 0.6rem;
+  margin: 1.2rem 0;
+  background: var(--table-bg);
+}
+.kviz-broj {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 0.3rem;
+}
+.kviz .kviz-opcije { list-style: none; padding-left: 0; margin: 0.4rem 0; }
+.kviz .kviz-opcije > li {
+  border: 1px solid var(--table-border);
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  margin: 0.35rem 0;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.kviz .kviz-opcije > li:hover, .kviz .kviz-opcije > li:focus { border-color: var(--link-color); outline: none; }
+.kviz .kviz-opcije > li.kviz-tacno { border-color: #3c9a6a; background: rgba(60, 154, 106, 0.15); }
+.kviz .kviz-opcije > li.kviz-pogresno { border-color: #d0605a; background: rgba(208, 96, 90, 0.15); }
+.kviz .objasnjenje, .kviz .odgovor { display: none; }
+.kviz .objasnjenje.kviz-vidljivo, .kviz .odgovor.kviz-vidljivo {
+  display: block;
+  border-left: 3px solid var(--link-color);
+  padding: 0.2rem 0 0.2rem 0.8rem;
+  margin: 0.5rem 0;
+}
+.kviz-unos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0; }
+.kviz-unos input {
+  width: 8em;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--table-border);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 1rem;
+}
+.kviz-dugme {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--tirkizna);
+  border-radius: 6px;
+  background: var(--tirkizna);
+  color: #222;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin: 0.3rem 0.4rem 0.3rem 0;
+}
+.kviz-dugme.kviz-sporedno { background: transparent; color: var(--text-color); }
+.kviz-poruka { margin: 0.3rem 0; font-weight: 600; min-height: 0; }
+.kviz-poruka:empty { display: none; }
+.kviz-poruka.kviz-ok { color: #3c9a6a; }
+.kviz-poruka.kviz-ne { color: #d0605a; }
+[data-theme="dark"] .kviz-poruka.kviz-ok { color: #8fd3a8; }
+[data-theme="dark"] .kviz-poruka.kviz-ne { color: #f0a09a; }
+main .kviz ul.kviz-opcije > li::before { content: none; }
+main .kviz ul.kviz-opcije > li { padding-left: 0.7rem; }
+
+/* kviz na posebnoj strani: jedno pitanje u isto vreme */
+.kviz-niz .kviz { margin-top: 0.6rem; min-height: 14rem; }
+.kviz-traka { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.8rem 0 0.2rem; }
+.kviz-tacka {
+  width: 26px; height: 8px; padding: 0;
+  border: 1px solid var(--table-border); border-radius: 4px;
+  background: transparent; cursor: pointer;
+}
+.kviz-tacka.kviz-t-otv { border-style: dashed; }
+.kviz-tacka.kviz-t-ok { background: #3c9a6a; border-color: #3c9a6a; }
+.kviz-tacka.kviz-t-ne { background: #d0605a; border-color: #d0605a; }
+.kviz-tacka.kviz-tren { outline: 2px solid var(--link-color); outline-offset: 2px; }
+.kviz-nav { display: flex; justify-content: space-between; margin: 0.4rem 0 1rem; }
+.kviz-nav .kviz-dugme:disabled { opacity: 0.35; cursor: default; }
+.kviz-rezultat {
+  border: 1px solid var(--table-border); border-radius: 8px;
+  padding: 1rem 1.2rem; margin: 0.8rem 0; background: var(--table-bg);
+}
+.kviz-skor { font-size: 2.2rem; font-weight: 700; margin: 0.2rem 0 0.6rem; }
+.kviz-poziv { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+
+/* ------------------------------------------------------------ proveri agenta (_layout/agent.js) */
+.agent-scenarij .tvrdnja {
+  border-left: 4px solid var(--narandzasta, #FDB462);
+  padding: 0.6rem 1rem; margin: 1rem 0 0.4rem;
+  background: var(--table-bg); border-radius: 0 8px 8px 0;
+  font-size: 1.05rem;
+}
+.agent-brojac { font-weight: 600; margin: 0.6rem 0; }
+.agent-scenarij .provera {
+  border: 1px solid var(--table-border); border-radius: 8px;
+  padding: 0.5rem 0.9rem; margin: 0.45rem 0;
+}
+.agent-scenarij .provera.agent-otvorena { border-color: var(--link-color); }
+.agent-naziv { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-weight: 600; }
+.agent-naziv .agent-pogledaj { margin-left: auto; padding: 0.2rem 0.8rem; }
+.agent-naziv .agent-pogledaj:disabled { opacity: 0.35; cursor: default; }
+.agent-sadrzaj { margin-top: 0.5rem; }
+.agent-sadrzaj table { margin-bottom: 0.3rem; }
+.agent-oznaka {
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.05rem 0.45rem; border-radius: 4px; background: var(--narandzasta, #FDB462); color: #222;
+}
+.agent-scenarij .odluke {
+  border: 1px solid var(--table-border); border-radius: 8px;
+  padding: 0.8rem 1rem; margin: 1.2rem 0 0.6rem; background: var(--table-bg);
+}
+.agent-rezultat > .objasnjenje { border-left: 3px solid var(--link-color); padding-left: 0.8rem; margin: 0.6rem 0; }
+.agent-dnevnik {
+  border: 1px dashed var(--table-border); border-radius: 8px;
+  padding: 0.6rem 1rem; margin: 0.8rem 0; font-size: 0.95rem;
+}
+.agent-dnevnik p { margin: 0.25rem 0; }
+/* odluke u scenariju koriste isti izgled kao opcije u kvizu */
+.agent-scenarij .kviz-opcije { list-style: none; padding-left: 0; margin: 0.4rem 0; }
+main .agent-scenarij ul.kviz-opcije > li::before { content: none; }
+.agent-scenarij .kviz-opcije > li {
+  border: 1px solid var(--table-border); border-radius: 6px;
+  padding: 0.45rem 0.7rem; margin: 0.35rem 0; cursor: pointer; transition: border-color 0.15s;
+}
+.agent-scenarij .kviz-opcije > li:hover, .agent-scenarij .kviz-opcije > li:focus { border-color: var(--link-color); outline: none; }
+.agent-scenarij .kviz-opcije > li.kviz-tacno { border-color: #3c9a6a; background: rgba(60, 154, 106, 0.15); }
+.agent-scenarij .kviz-opcije > li.kviz-pogresno { border-color: #d0605a; background: rgba(208, 96, 90, 0.15); }

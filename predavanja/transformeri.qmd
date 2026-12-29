@@ -1,0 +1,655 @@
+---
+title: "[Transformeri i foundation modeli u medicinskoj slici]{.sr}[Transformers and foundation models in medical imaging]{.en}"
+subtitle: "[ViT · samonadgledano učenje · prilagođavanje · medicinski enkoderi]{.sr}[ViT · self-supervised learning · adaptation · medical encoders]{.en}"
+pagetitle: "Transformeri i foundation modeli · Transformers and foundation models"
+lang: sr-Latn
+resources:
+  - transformeri/anim/*.mp4
+  - transformeri/anim/*.jpg
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: transformeri-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M5 · Pretrenirani i generativni modeli](../moduli/m5-pretrenirani-i-generativni.qmd) (1/2). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](transformeri-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Sve slike u animacijama su sintetičke.
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M5 · Pretrained and generative models](../moduli/m5-pretrenirani-i-generativni.qmd) (1/2). **This lecture is also available as slides:** [open slides](transformeri-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). All images in the animations are synthetic.
+:::
+:::
+:::
+
+## [Ciljevi učenja]{.sr}[Learning objectives]{.en} {#ciljevi}
+
+{{< include ../_layout/boje.qmd >}}
+
+::: sr
+1. **Razumeti ViT.** Isečci kao tokeni, pažnja, i po čemu se razlikuje od CNN-a.
+2. **Razumeti samonadgledano pretreniranje.** Zašto daje upotrebljive reprezentacije bez oznaka.
+3. **Pravilno koristiti zamrznut enkoder.** Linear probe, lagani dekoder, priprema ulaza.
+4. **Izabrati medicinski model.** Domen, podaci za pretreniranje, licenca i pristup.
+5. **Pošteno porediti.** Šta poređenje sa foundation modelom sme, a šta ne sme da tvrdi.
+:::
+
+::: en
+1. **Understand ViT.** Patches as tokens, attention, and how it differs from a CNN.
+2. **Understand self-supervised pretraining.** Why it yields useful representations without labels.
+3. **Use a frozen encoder correctly.** Linear probe, lightweight decoder, input preparation.
+4. **Choose a medical model.** Domain, pretraining data, licence and access.
+5. **Compare fairly.** What a comparison with a foundation model may and may not claim.
+:::
+
+## [Problem: slika ima mnogo, oznaka malo]{.sr}[The problem: plenty of images, few labels]{.en} {#problem}
+
+::: sr
+| | Klasičan pristup | Foundation model |
+|---|---|---|
+| **Polazna tačka** | model od nule ili ImageNet težine | enkoder pretreniran na ogromnom skupu slika, često bez oznaka |
+| **Oznake** | hiljade označenih slučajeva po zadatku | desetine do stotine za prilagođavanje |
+| **Novi zadatak** | novo treniranje od početka | isti enkoder, nova mala glava |
+| **Rizik** | preprilagođavanje malom skupu | pristrasnosti i curenje iz skupa za pretreniranje |
+
+**Foundation model:** model treniran na širokim podacima, koji se prilagođava velikom broju različitih zadataka (Bommasani i sar., 2021).
+:::
+
+::: en
+| | Classical approach | Foundation model |
+|---|---|---|
+| **Starting point** | model from scratch or ImageNet weights | encoder pretrained on a huge image set, often without labels |
+| **Labels** | thousands of labelled cases per task | tens to hundreds for adaptation |
+| **New task** | retrain from the beginning | same encoder, a new small head |
+| **Risk** | overfitting a small dataset | biases and leakage from the pretraining data |
+
+**Foundation model:** a model trained on broad data that can be adapted to a wide range of downstream tasks (Bommasani et al., 2021).
+:::
+
+# [01 · Od CNN-a do ViT-a]{.sr}[01 · From CNN to ViT]{.en} {#vit background-color="#4a4a4a"}
+
+::: sr
+Slika kao niz „reči“.
+:::
+
+::: en
+An image as a sequence of "words".
+:::
+
+## [Slika kao niz tokena]{.sr}[An image as a sequence of tokens]{.en} {#tokeni}
+
+::: sr
+```{=html}
+<video class="ams-media" src="transformeri/anim/patch-tokeni-sr.mp4" poster="transformeri/anim/patch-tokeni-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="transformeri/anim/patch-tokeni-en.mp4" poster="transformeri/anim/patch-tokeni-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Vizuelni transformer (ViT; Dosovitskiy i sar., 2021) deli sliku na isečke, najčešće $16\times16$ piksela. Svaki isečak se linearno projektuje u vektor (**token**), a dodaje mu se i **pozicijsko kodiranje**, jer sam transformer ne zna raspored. Poseban **CLS** token na kraju nosi sažetak cele slike i koristi se za klasifikaciju, dok se tokeni isečaka koriste za guste zadatke kao što je segmentacija.
+:::
+::: en
+The vision transformer (ViT; Dosovitskiy et al., 2021) splits the image into patches, usually $16\times16$ pixels. Each patch is linearly projected into a vector (a **token**), and a **positional encoding** is added, because the transformer itself does not know the layout. A special **CLS** token ends up carrying a summary of the whole image and is used for classification, while the patch tokens are used for dense tasks such as segmentation.
+:::
+:::
+
+## [Pažnja naspram konvolucije]{.sr}[Attention versus convolution]{.en} {#paznja}
+
+::: sr
+```{=html}
+<video class="ams-media" src="transformeri/anim/paznja-sr.mp4" poster="transformeri/anim/paznja-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="transformeri/anim/paznja-en.mp4" poster="transformeri/anim/paznja-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Svaki token daje tri vektora: upit $Q$, ključ $K$ i vrednost $V$. Sličnost upita jednog tokena sa ključevima svih ostalih, posle softmax-a, daje težine; izlaz je otežani zbir vrednosti:
+
+$$
+\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right)V
+$$
+
+Konvolucija u jednom sloju vidi samo malo susedstvo, a daleki delovi slike se povezuju tek kroz mnogo slojeva. Pažnja povezuje svaki par isečaka već u prvom sloju, ali broj parova raste kao $N^2$.
+:::
+::: en
+Each token produces three vectors: a query $Q$, a key $K$ and a value $V$. The similarity of one token's query to the keys of all others, after a softmax, gives the weights; the output is a weighted sum of the values:
+
+$$
+\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right)V
+$$
+
+A convolution sees only a small neighbourhood in one layer, and distant parts of the image are connected only through many layers. Attention connects every pair of patches already in the first layer, but the number of pairs grows as $N^2$.
+:::
+:::
+
+## [CNN i ViT: šta je drugačije]{.sr}[CNN and ViT: what is different]{.en} {#cnn-vit .zbijeno}
+
+::: sr
+| | CNN | ViT |
+|---|---|---|
+| **Vidno polje** | lokalno, raste sa dubinom | globalno od prvog sloja |
+| **Ugrađene pretpostavke** | lokalnost, translaciona ekvivarijantnost | skoro nikakve; uči ih iz podataka |
+| **Potreba za podacima** | radi i na manjim skupovima | treba mnogo podataka ili pretreniranje |
+| **Cena sa rezolucijom** | linearna u broju piksela | kvadratna u broju tokena |
+| **U medicini danas** | U-Net, nnU-Net: i dalje jak izbor za segmentaciju | osnova većine foundation modela |
+
+Za segmentaciju sa dovoljno oznaka dobro podešen nnU-Net je i dalje teško pobediti (Isensee i sar., MICCAI 2024).
+:::
+
+::: en
+| | CNN | ViT |
+|---|---|---|
+| **Receptive field** | local, grows with depth | global from the first layer |
+| **Built-in assumptions** | locality, translation equivariance | almost none; learned from data |
+| **Data needs** | works on smaller datasets | needs a lot of data or pretraining |
+| **Cost with resolution** | linear in the number of pixels | quadratic in the number of tokens |
+| **In medicine today** | U-Net, nnU-Net: still a strong choice for segmentation | the basis of most foundation models |
+
+For segmentation with enough labels, a well-configured nnU-Net is still hard to beat (Isensee et al., MICCAI 2024).
+:::
+
+## [Rezolucija medicinskih slika]{.sr}[The resolution of medical images]{.en} {#rezolucija}
+
+::: sr
+| Modalitet | Tipična veličina | Isečaka $16\times16$ |
+|---|---|---|
+| ulaz u ViT (ImageNet) | $224 \times 224$ | 196 |
+| RTG grudnog koša | $\sim 2500 \times 2500$ | $\sim 24\,000$ |
+| CT volumen | $512 \times 512 \times 300$ (3D) | $\sim 300\,000$ (2D isečci po preseku) |
+| histološki slajd (WSI) | $\sim 100\,000 \times 100\,000$ | $\sim 40$ miliona |
+
+**Šta se radi u praksi:** smanjivanje slike (rizik: male lezije nestaju), podela na pločice pa agregacija (učenje sa više instanci, MIL), ili 3D isečci.
+:::
+
+::: en
+| Modality | Typical size | $16\times16$ patches |
+|---|---|---|
+| ViT input (ImageNet) | $224 \times 224$ | 196 |
+| chest X-ray | $\sim 2500 \times 2500$ | $\sim 24{,}000$ |
+| CT volume | $512 \times 512 \times 300$ (3D) | $\sim 300{,}000$ (2D patches per slice) |
+| histology slide (WSI) | $\sim 100{,}000 \times 100{,}000$ | $\sim 40$ million |
+
+**What is done in practice:** downscaling (risk: small lesions vanish), tiling followed by aggregation (multiple-instance learning, MIL), or 3D patches.
+:::
+
+# [02 · Samonadgledano učenje]{.sr}[02 · Self-supervised learning]{.en} {#ssl background-color="#4a4a4a"}
+
+::: sr
+Zadatak se pravi iz same slike, bez oznaka.
+:::
+
+::: en
+The task is built from the image itself, without labels.
+:::
+
+## [Tri porodice samonadgledanog učenja]{.sr}[Three families of self-supervised learning]{.en} {#ssl-porodice .smaller}
+
+::: sr
+| Porodica | Zadatak | Primeri | U medicini |
+|---|---|---|---|
+| **Kontrastivno** | dva pogleda iste slike blizu, različite slike daleko | SimCLR, MoCo | rani radiološki enkoderi |
+| **Maskirano modelovanje** | rekonstruisati sakrivene isečke | MAE | CT, MR, histologija |
+| **Samodestilacija** | student oponaša učitelja na drugom pogledu iste slike | DINO, DINOv2, DINOv3 | RAD-DINO, UNI |
+| **Slika–tekst** | spojiti sliku i opis u isti prostor | CLIP | CONCH, BiomedCLIP |
+
+Izbor augmentacija određuje šta model uči da **zanemari**.
+:::
+
+::: en
+| Family | Task | Examples | In medicine |
+|---|---|---|---|
+| **Contrastive** | two views of the same image close, different images far apart | SimCLR, MoCo | early radiology encoders |
+| **Masked modelling** | reconstruct hidden patches | MAE | CT, MR, histology |
+| **Self-distillation** | a student mimics a teacher on another view of the same image | DINO, DINOv2, DINOv3 | RAD-DINO, UNI |
+| **Image–text** | bring an image and its description into the same space | CLIP | CONCH, BiomedCLIP |
+
+The choice of augmentations determines what the model learns to **ignore**.
+:::
+
+## [Maskirano modelovanje (MAE)]{.sr}[Masked modelling (MAE)]{.en} {#mae}
+
+::: sr
+```{=html}
+<video class="ams-media" src="transformeri/anim/mae-sr.mp4" poster="transformeri/anim/mae-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="transformeri/anim/mae-en.mp4" poster="transformeri/anim/mae-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+MAE (He i sar., CVPR 2022) sakrije oko 75% isečaka, enkoder vidi samo ostatak, a mali dekoder pokušava da rekonstruiše sakriveno. Gubitak se računa samo na maskiranim isečcima. Da bi rekonstruisao organ ili leziju iz delića, model mora da nauči kako anatomija izgleda. Posle pretreniranja dekoder se baca, a enkoder ostaje kao izvor obeležja.
+:::
+::: en
+MAE (He et al., CVPR 2022) hides about 75% of patches; the encoder sees only the rest, and a small decoder tries to reconstruct what was hidden. The loss is computed only on masked patches. To reconstruct an organ or a lesion from fragments, the model has to learn what anatomy looks like. After pretraining the decoder is discarded, and the encoder remains as a feature extractor.
+:::
+:::
+
+## [Samodestilacija: DINO]{.sr}[Self-distillation: DINO]{.en} {#dino .zbijeno}
+
+::: sr
+- Od iste slike se prave dva različita isečka (pogleda): veliki i mali, sa različitim augmentacijama.
+- **Student** vidi jedan pogled, **učitelj** drugi. Student uči da da isti izlaz kao učitelj.
+- Učitelj se ne trenira gradijentom: njegove težine su pokretni prosek studentovih.
+- Nisu potrebni negativni primeri, a guste mape obeležja (po isečku) su kvalitetne.
+
+**DINOv2** (2023) i **DINOv3** (2025) skaliraju ovaj pristup; DINOv3 ide do modela sa 7 milijardi parametara i 1,7 milijardi slika. **RAD-DINO** je DINOv2 treniran samo na RTG snimcima grudnog koša.
+:::
+
+::: en
+- Two different crops (views) are made from the same image: a large one and a small one, with different augmentations.
+- The **student** sees one view, the **teacher** the other. The student learns to produce the same output as the teacher.
+- The teacher is not trained by gradient: its weights are a moving average of the student's.
+- No negative examples are needed, and the dense (per-patch) feature maps are of high quality.
+
+**DINOv2** (2023) and **DINOv3** (2025) scale this approach; DINOv3 goes up to a 7-billion-parameter model and 1.7 billion images. **RAD-DINO** is DINOv2 trained only on chest X-rays.
+:::
+
+## [Slika i tekst: CLIP i zero-shot]{.sr}[Image and text: CLIP and zero-shot]{.en} {#clip}
+
+::: sr
+![](transformeri/slike/kontrastivno-sr.png){width=64%}
+:::
+
+::: en
+![](transformeri/slike/kontrastivno-en.png){width=64%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+CLIP (Radford i sar., 2021) trenira dva enkodera, za sliku i za tekst, tako da pravi parovi imaju slična ugrađivanja, a ostali različita. Posle toga klasifikacija može bez treniranja: sliku poredimo sa tekstualnim upitima („snimak sa lezijom“, „snimak bez nalaza“) i biramo najsličniji. U medicini: **CONCH** (histopatologija, 1,17 miliona parova slika–opis) i **BiomedCLIP** (slike i opisi iz naučnih radova sa PubMed Central). Zero-shot je osetljiv na formulaciju upita i obično slabiji od linear probe-a sa malo oznaka.
+:::
+::: en
+CLIP (Radford et al., 2021) trains two encoders, one for images and one for text, so that true pairs have similar embeddings and other pairs dissimilar ones. Classification is then possible without training: we compare the image with text prompts ("an image with a lesion", "an image with no finding") and pick the most similar. In medicine: **CONCH** (histopathology, 1.17 million image–caption pairs) and **BiomedCLIP** (images and captions from PubMed Central papers). Zero-shot is sensitive to prompt wording and is usually weaker than a linear probe with a few labels.
+:::
+:::
+
+# [03 · Kako se foundation model koristi]{.sr}[03 · How a foundation model is used]{.en} {#prilagodjavanje background-color="#4a4a4a"}
+
+::: sr
+Što manje menjamo, to manje oznaka treba, ali je manje i prostora za prilagođavanje.
+:::
+
+::: en
+The less we change, the fewer labels we need, but the less room there is to adapt.
+:::
+
+## [Spektar prilagođavanja]{.sr}[The adaptation spectrum]{.en} {#spektar}
+
+::: sr
+![](transformeri/slike/spektar-adaptacije-sr.png){width=88%}
+:::
+
+::: en
+![](transformeri/slike/spektar-adaptacije-en.png){width=88%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+- **Zero-shot:** ništa se ne trenira; radi samo za modele slika–tekst.
+- **Linear probe:** enkoder je zamrznut, uči se samo linearni klasifikator nad ugrađivanjima. Brzo, stabilno, dobro za poređenje kvaliteta obeležja.
+- **Lagani dekoder ili adapter:** enkoder zamrznut, uči se mala mreža za segmentaciju, ili mali broj dodatnih parametara unutar enkodera (LoRA).
+- **Fino podešavanje:** menjaju se sve težine. Najviše prostora za prilagođavanje, ali traži više oznaka i lako se preprilagodi malom skupu.
+:::
+::: en
+- **Zero-shot:** nothing is trained; works only for image–text models.
+- **Linear probe:** the encoder is frozen, only a linear classifier on the embeddings is learned. Fast, stable, good for comparing feature quality.
+- **Lightweight decoder or adapter:** encoder frozen; a small network for segmentation is learned, or a small number of extra parameters inside the encoder (LoRA).
+- **Fine-tuning:** all weights change. Most room to adapt, but needs more labels and easily overfits a small dataset.
+:::
+:::
+
+## [Linear probe i pomak domena]{.sr}[Linear probe and domain shift]{.en} {#linear-probe}
+
+::: sr
+```{=html}
+<video class="ams-media" src="transformeri/anim/linear-probe-sr.mp4" poster="transformeri/anim/linear-probe-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="transformeri/anim/linear-probe-en.mp4" poster="transformeri/anim/linear-probe-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Ako su klase u prostoru ugrađivanja dobro razdvojene, jedna prava (hiperravan) je dovoljna. To je dobar znak kvaliteta enkodera. Ali zamrznut enkoder nije imun na pomak domena: ako novi skener pomeri ugrađivanja, ista prava pravi više grešaka. Linear probe se zato proverava na eksternom centru isto kao i svaki drugi model (predavanje o pouzdanosti).
+:::
+::: en
+If the classes are well separated in embedding space, a single line (hyperplane) is enough. That is a good sign of encoder quality. But a frozen encoder is not immune to domain shift: if a new scanner moves the embeddings, the same line makes more errors. That is why a linear probe is checked at an external site just like any other model (reliability lecture).
+:::
+:::
+
+## [Priprema ulaza]{.sr}[Input preparation]{.en} {#ulaz .smaller}
+
+::: sr
+Enkoder očekuje ulaz **onakav kakav je video tokom pretreniranja**.
+
+| Šta | Zašto | Tipična greška |
+|---|---|---|
+| veličina i rezolucija | broj i značenje tokena | smanjivanje koje briše male lezije |
+| normalizacija | statistike modela, ne vašeg skupa | ImageNet srednje vrednosti na RAD-DINO ili obrnuto |
+| broj kanala | RGB enkoder očekuje 3 kanala | siva slika bez kopiranja u 3 kanala |
+| dinamički opseg | 8-bitni ulaz | CT u HU bez prozora, 16-bitni RTG odsečen |
+| uvećanje (histologija) | model treniran na $20\times$ | pločice sa $40\times$ ili $10\times$ |
+
+::: {.content-hidden when-format="revealjs"}
+```python
+cfg = timm.data.resolve_data_config({}, model=model)   # veličina, mean, std modela
+transform = timm.data.create_transform(**cfg)
+```
+:::
+:::
+
+::: en
+The encoder expects input **as it saw it during pretraining**.
+
+| What | Why | Typical mistake |
+|---|---|---|
+| size and resolution | number and meaning of tokens | downscaling that erases small lesions |
+| normalisation | the model's statistics, not your dataset's | ImageNet means on RAD-DINO, or the other way round |
+| number of channels | an RGB encoder expects 3 channels | a grey image not copied into 3 channels |
+| dynamic range | 8-bit input | CT in HU without windowing, 16-bit X-ray clipped |
+| magnification (histology) | model trained at $20\times$ | tiles at $40\times$ or $10\times$ |
+
+::: {.content-hidden when-format="revealjs"}
+```python
+cfg = timm.data.resolve_data_config({}, model=model)   # the model's size, mean, std
+transform = timm.data.create_transform(**cfg)
+```
+:::
+:::
+
+## [Efikasnost oznaka]{.sr}[Label efficiency]{.en} {#efikasnost}
+
+::: sr
+![](transformeri/slike/efikasnost-oznaka-sr.png){width=85%}
+:::
+
+::: en
+![](transformeri/slike/efikasnost-oznaka-en.png){width=85%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Glavna prednost pretreniranog enkodera vidi se kad oznaka ima malo. Pošteno poređenje zato prikazuje **krivu**: učinak za 1%, 10% i 100% oznaka, a ne jedan broj. Krive na slici su ilustrativne.
+:::
+::: en
+The main advantage of a pretrained encoder shows when labels are scarce. A fair comparison therefore shows a **curve**: performance at 1%, 10% and 100% of the labels, not a single number. The curves in the figure are illustrative.
+:::
+:::
+
+## [Segmentacija uz prompt: SAM i MedSAM]{.sr}[Promptable segmentation: SAM and MedSAM]{.en} {#medsam .smaller}
+
+::: sr
+![](transformeri/slike/prompt-segmentacija-sr.png){width=72%}
+
+- **SAM** (Kirillov i sar., 2023): segmentacija prirodnih slika na osnovu okvira ili tačke.
+- **MedSAM** (Ma i sar., Nature Communications 2024): SAM prilagođen medicinskim slikama.
+- **MedSAM2** (2025): 3D volumeni i video; prilagođen na više od 455.000 parova 3D slika–maska.
+:::
+
+::: en
+![](transformeri/slike/prompt-segmentacija-en.png){width=72%}
+
+- **SAM** (Kirillov et al., 2023): segmentation of natural images from a box or a point.
+- **MedSAM** (Ma et al., Nature Communications 2024): SAM adapted to medical images.
+- **MedSAM2** (2025): 3D volumes and video; fine-tuned on more than 455,000 3D image–mask pairs.
+:::
+
+## [Da li uvek treba foundation model?]{.sr}[Do we always need a foundation model?]{.en} {#kada-ne}
+
+::: sr
+| Verovatno da | Verovatno ne |
+|---|---|
+| malo oznaka, puno neoznačenih slika | dovoljno oznaka i jasan, uzak zadatak |
+| postoji model iz istog domena (RAD-DINO, UNI) | domen bez dobrog modela (neobičan modalitet) |
+| klasifikacija ili pretraga sličnih slučajeva | 3D segmentacija sa dobrim oznakama (nnU-Net) |
+| potrebna brza prva verzija | licenca ne dozvoljava nameravanu upotrebu |
+
+[Koji red tabele odgovara vašoj temi projekta?]{.pitanje}
+:::
+
+::: en
+| Probably yes | Probably no |
+|---|---|
+| few labels, many unlabelled images | enough labels and a clear, narrow task |
+| a model from the same domain exists (RAD-DINO, UNI) | a domain without a good model (unusual modality) |
+| classification or retrieval of similar cases | 3D segmentation with good labels (nnU-Net) |
+| a quick first version is needed | the licence does not allow the intended use |
+
+[Which row of the table fits your project topic?]{.pitanje}
+:::
+
+# [04 · Medicinski enkoderi]{.sr}[04 · Medical encoders]{.en} {#modeli background-color="#4a4a4a"}
+
+## [Pregled modela]{.sr}[Model overview]{.en} {#pregled-modela .smaller}
+
+::: sr
+| Model | Domen | Pretreniranje | Pristup |
+|---|---|---|---|
+| **RAD-DINO** | RTG grudnog koša | DINOv2; ≈ 883.000 snimaka iz 5 javnih skupova | javne težine |
+| **UNI / UNI2-h** | histopatologija | UNI: >100 mil. pločica, >100.000 H&E slajdova; UNI2: >200 mil., >350.000 slajdova | uz odobrenje; CC-BY-NC-ND |
+| **CONCH** | histopatologija | slika–tekst; 1,17 mil. parova | uz odobrenje; CC-BY-NC-ND |
+| **BiomedCLIP** | biomedicina, više modaliteta | slika–tekst iz PubMed Central | javne težine |
+| **MedSAM / MedSAM2** | segmentacija uz prompt | SAM / SAM2 prilagođen medicinskim maskama | javne težine |
+| **DINOv2 / DINOv3** | prirodne slike | samodestilacija, opšti | javne težine (posebne licence) |
+
+Pre upotrebe uvek pročitajte karticu modela: podatke, preprocessing, licencu i poznata ograničenja.
+:::
+
+::: en
+| Model | Domain | Pretraining | Access |
+|---|---|---|---|
+| **RAD-DINO** | chest X-ray | DINOv2; ≈ 883,000 images from 5 public datasets | public weights |
+| **UNI / UNI2-h** | histopathology | UNI: >100M tiles, >100,000 H&E slides; UNI2: >200M, >350,000 slides | on approval; CC-BY-NC-ND |
+| **CONCH** | histopathology | image–text; 1.17M pairs | on approval; CC-BY-NC-ND |
+| **BiomedCLIP** | biomedicine, multiple modalities | image–text from PubMed Central | public weights |
+| **MedSAM / MedSAM2** | promptable segmentation | SAM / SAM2 adapted to medical masks | public weights |
+| **DINOv2 / DINOv3** | natural images | self-distillation, general-purpose | public weights (specific licences) |
+
+Before use, always read the model card: data, preprocessing, licence and known limitations.
+:::
+
+## [Licenca i pristup su deo plana]{.sr}[Licence and access are part of the plan]{.en} {#licenca}
+
+::: sr
+- **Odobrenje traje.** UNI i CONCH traže prijavu sa institucionalnim e-mailom koji se poklapa sa Hugging Face nalogom; prijave sa gmail adresom se odbijaju.
+- **NC:** samo nekomercijalna, akademska upotreba.
+- **ND:** nema distribucije izvedenih modela; ni model treniran na izlazima nije slobodan za deljenje.
+- **Plan B:** ako odobrenje ne stigne do K1, isti eksperiment sa javnim enkoderom (DINOv2), uz jasnu napomenu u izveštaju.
+
+[Kada se prijavljujete za pristup i ko u timu to radi?]{.pitanje}
+:::
+
+::: en
+- **Approval takes time.** UNI and CONCH require an application with an institutional e-mail that matches the Hugging Face account; applications with a gmail address are rejected.
+- **NC:** non-commercial, academic use only.
+- **ND:** no distribution of derived models; even a model trained on the outputs is not free to share.
+- **Plan B:** if approval has not arrived by K1, run the same experiment with a public encoder (DINOv2), with a clear note in the report.
+
+[When do you apply for access, and who in the team does it?]{.pitanje}
+:::
+
+# [05 · Šta poređenje sme da tvrdi]{.sr}[05 · What a comparison may claim]{.en} {#poredjenje background-color="#4a4a4a"}
+
+::: sr
+„Foundation model je bolji“ je tvrdnja koja traži pošteno poređenje.
+:::
+
+::: en
+"The foundation model is better" is a claim that needs a fair comparison.
+:::
+
+## [Pošteno poređenje]{.sr}[A fair comparison]{.en} {#posteno}
+
+::: sr
+| Uslov | Zašto |
+|---|---|
+| ista podela, po pacijentu | inače se porede različita pitanja |
+| isti označeni podaci | inače se poredi količina oznaka, ne modeli |
+| isti budžet podešavanja | 50 pokušaja za jedan i 1 za drugi nije fer |
+| broj parametara koji se uče | linear probe ($10^3$) i ceo CNN ($10^7$) nisu ista klasa |
+| upareni bootstrap na istim pacijentima | razlika mora imati interval poverenja |
+| kriva za više količina oznaka | jedan broj sakriva gde je razlika |
+:::
+
+::: en
+| Condition | Why |
+|---|---|
+| same split, by patient | otherwise different questions are compared |
+| same labelled data | otherwise the amount of labels is compared, not the models |
+| same tuning budget | 50 attempts for one and 1 for the other is not fair |
+| number of trainable parameters | a linear probe ($10^3$) and a full CNN ($10^7$) are not the same class |
+| paired bootstrap on the same patients | the difference needs a confidence interval |
+| a curve over several label amounts | a single number hides where the difference is |
+:::
+
+## [Curenje kroz pretreniranje]{.sr}[Leakage through pretraining]{.en} {#curenje-pretreniranje}
+
+::: sr
+Ako su **test slike bile u skupu za pretreniranje**, enkoder ih je već video. Rezultat je tada optimističan, čak i kad oznake nikad nisu korišćene.
+
+- RAD-DINO je pretreniran na NIH-CXR, CheXpert, MIMIC-CXR, PadChest i BRAX. Test na snimcima iz tih skupova nije potpuno nezavisan.
+- Autori UNI i CONCH su namerno izostavili javne skupove (TCGA, CPTAC, CAMELYON, PANDA i druge) da bi se na njima moglo pošteno testirati.
+
+**Pravilo:** za svaki enkoder zapišite na čemu je pretreniran i proverite da li se to preklapa sa vašim testom.
+:::
+
+::: en
+If the **test images were in the pretraining set**, the encoder has already seen them. The result is then optimistic, even if the labels were never used.
+
+- RAD-DINO was pretrained on NIH-CXR, CheXpert, MIMIC-CXR, PadChest and BRAX. A test on images from those datasets is not fully independent.
+- The UNI and CONCH authors deliberately left out public datasets (TCGA, CPTAC, CAMELYON, PANDA and others) so that they could be used for fair testing.
+
+**Rule:** for each encoder, record what it was pretrained on and check whether it overlaps with your test set.
+:::
+
+## [Zamrznut enkoder i curenje podataka]{.sr}[Frozen encoder and data leakage]{.en} {#zamrznut-curenje}
+
+::: sr
+U temi 06 zamrznut enkoder sa linearnom glavom dobija **manje** od curenja po presecima nego mali CNN.
+
+- Objašnjenje: linear probe ima malo parametara i teško „pamti“ pacijenta.
+- To **ne znači** da bolje uopštava na novog pacijenta ili novi centar.
+- Uopštavanje se meri samo čistom podelom i eksternim testom.
+
+[Šta biste još proverili pre nego što napišete „foundation model je otporniji“?]{.pitanje}
+:::
+
+::: en
+In topic 06, a frozen encoder with a linear head gains **less** from slice-level leakage than a small CNN.
+
+- Explanation: a linear probe has few parameters and struggles to "memorise" a patient.
+- That does **not mean** it generalises better to a new patient or a new site.
+- Generalisation is measured only with a clean split and an external test.
+
+[What else would you check before writing "the foundation model is more robust"?]{.pitanje}
+:::
+
+# [Završetak]{.sr}[Wrap-up]{.en} {#zavrsetak background-color="#4a4a4a"}
+
+## [Zadatak: pneumotoraks sa RAD-DINO]{.sr}[Task: pneumothorax with RAD-DINO]{.en} {#zadatak}
+
+::: sr
+Jedan tim prijavljuje: RAD-DINO + linear probe, AUROC **0,93**; CNN od nule, AUROC **0,88**. Test: 40 pacijenata iz javnog skupa.
+
+1. Koja tri pitanja postavljate pre nego što prihvatite zaključak „RAD-DINO je bolji“?
+2. Kako biste proverili curenje kroz pretreniranje?
+3. Kako biste proverili da model ne koristi torakalni dren kao prečicu?
+:::
+
+::: en
+A team reports: RAD-DINO + linear probe, AUROC **0.93**; CNN from scratch, AUROC **0.88**. Test: 40 patients from a public dataset.
+
+1. Which three questions do you ask before accepting the conclusion "RAD-DINO is better"?
+2. How would you check for leakage through pretraining?
+3. How would you check that the model does not use the chest drain as a shortcut?
+:::
+
+## [Pet stvari za pamćenje]{.sr}[Five things to remember]{.en} {#poruke}
+
+::: sr
+1. ViT tretira sliku kao niz isečaka; pažnja je globalna, ali skupa sa rezolucijom.
+2. Samonadgledano pretreniranje koristi neoznačene slike; augmentacije određuju šta model zanemaruje.
+3. Linear probe nad zamrznutim enkoderom je brz, pošten početak, ali nije imun na pomak domena.
+4. Ulaz se priprema onako kako je model video tokom pretreniranja.
+5. Pošteno poređenje: ista podela, isti podaci, isti budžet, upareni interval, i provera šta je bilo u pretreniranju.
+
+[Koji enkoder biste izabrali za svoju temu i zašto?]{.pitanje}
+:::
+
+::: en
+1. ViT treats an image as a sequence of patches; attention is global, but expensive with resolution.
+2. Self-supervised pretraining uses unlabelled images; augmentations determine what the model ignores.
+3. A linear probe on a frozen encoder is a fast, fair start, but it is not immune to domain shift.
+4. Input is prepared the way the model saw it during pretraining.
+5. A fair comparison: same split, same data, same budget, a paired interval, and a check of what was in pretraining.
+
+[Which encoder would you choose for your topic, and why?]{.pitanje}
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .smaller}
+
+::: sr
+1. Vaswani i sar., *Attention Is All You Need*, NeurIPS 2017.
+2. Dosovitskiy i sar., *An Image is Worth 16x16 Words* (ViT), ICLR 2021.
+3. He i sar., *Masked Autoencoders Are Scalable Vision Learners*, CVPR 2022.
+4. Radford i sar., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), ICML 2021.
+5. Oquab i sar., *DINOv2*, TMLR 2024; Siméoni i sar., [*DINOv3*](https://arxiv.org/abs/2508.10104), 2025.
+6. Pérez-García i sar., [*RAD-DINO*](https://www.nature.com/articles/s42256-024-00965-w), Nature Machine Intelligence 2025.
+7. Chen i sar., [*UNI*](https://www.nature.com/articles/s41591-024-02857-3), Nature Medicine 2024; Lu i sar., [*CONCH*](https://www.nature.com/articles/s41591-024-02856-4), Nature Medicine 2024.
+8. Ma i sar., *MedSAM*, Nature Communications 2024; Ma i sar., [*MedSAM2*](https://arxiv.org/abs/2504.03600), 2025.
+9. Isensee i sar., *nnU-Net Revisited*, MICCAI 2024.
+10. Bommasani i sar., *On the Opportunities and Risks of Foundation Models*, 2021.
+:::
+
+::: en
+1. Vaswani et al., *Attention Is All You Need*, NeurIPS 2017.
+2. Dosovitskiy et al., *An Image is Worth 16x16 Words* (ViT), ICLR 2021.
+3. He et al., *Masked Autoencoders Are Scalable Vision Learners*, CVPR 2022.
+4. Radford et al., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), ICML 2021.
+5. Oquab et al., *DINOv2*, TMLR 2024; Siméoni et al., [*DINOv3*](https://arxiv.org/abs/2508.10104), 2025.
+6. Pérez-García et al., [*RAD-DINO*](https://www.nature.com/articles/s42256-024-00965-w), Nature Machine Intelligence 2025.
+7. Chen et al., [*UNI*](https://www.nature.com/articles/s41591-024-02857-3), Nature Medicine 2024; Lu et al., [*CONCH*](https://www.nature.com/articles/s41591-024-02856-4), Nature Medicine 2024.
+8. Ma et al., *MedSAM*, Nature Communications 2024; Ma et al., [*MedSAM2*](https://arxiv.org/abs/2504.03600), 2025.
+9. Isensee et al., *nnU-Net Revisited*, MICCAI 2024.
+10. Bommasani et al., *On the Opportunities and Risks of Foundation Models*, 2021.
+:::

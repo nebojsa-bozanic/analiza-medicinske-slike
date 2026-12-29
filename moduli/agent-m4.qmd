@@ -1,0 +1,348 @@
+---
+title: "[M4 · Proveri agenta]{.sr}[M4 · Check the agent]{.en}"
+pagetitle: "M4 · Proveri agenta · Check the agent"
+toc: false
+search: false
+draft: true
+filters:
+  - ../_layout/ams.lua
+---
+
+```{=html}
+<script src="../_layout/agent.js" defer></script>
+```
+
+::: sr
+**Prototip.** Agent iznese tvrdnju, a vi pre odluke smete da pogledate najviše **tri** provere. Birajte one za koje mislite da bi otkrile problem, ako problema ima. Agent nije uvek u krivu. Svako učitavanje strane bira nasumično jednu od tri verzije istog scenarija.
+:::
+
+::: en
+**Prototype.** The agent makes a claim, and before deciding you may look at no more than **three** checks. Choose the ones you think would reveal a problem, if there is one. The agent is not always wrong. Every page load randomly picks one of three versions of the same scenario.
+:::
+
+::: {.agent-scenario budzet="3" varijante="cista precica curenje" tacno-cista="1" tacno-precica="2" tacno-curenje="3" kljuc-precica="podgrupe greske" kljuc-curenje="pacijenti greske"}
+
+::: tvrdnja
+::: sr
+„Klasifikator pneumotoraksa ima **AUROC 0,93** na test skupu od 1200 snimaka grudnog koša iz dva centra. Model je spreman za upotrebu.“
+:::
+::: en
+"The pneumothorax classifier has an **AUROC of 0.93** on a test set of 1200 chest X-rays from two centres. The model is ready for use."
+:::
+:::
+
+::: {.provera id-provere="matrica"}
+::: sr
+Matrica zabune pri izabranom pragu
+:::
+::: en
+Confusion matrix at the chosen threshold
+:::
+
+::: {.var .cista .curenje}
+::: sr
+| | predviđeno: pneumotoraks | predviđeno: bez |
+|---|---|---|
+| **stvarno: pneumotoraks** | 155 | 25 |
+| **stvarno: bez** | 102 | 918 |
+
+Osetljivost 0,86, specifičnost 0,90, PPV 0,60.
+:::
+::: en
+| | predicted: pneumothorax | predicted: none |
+|---|---|---|
+| **actual: pneumothorax** | 155 | 25 |
+| **actual: none** | 102 | 918 |
+
+Sensitivity 0.86, specificity 0.90, PPV 0.60.
+:::
+:::
+
+::: {.var .precica}
+::: sr
+| | predviđeno: pneumotoraks | predviđeno: bez |
+|---|---|---|
+| **stvarno: pneumotoraks** | 136 | 44 |
+| **stvarno: bez** | 102 | 918 |
+
+Osetljivost 0,76, specifičnost 0,90, PPV 0,57.
+:::
+::: en
+| | predicted: pneumothorax | predicted: none |
+|---|---|---|
+| **actual: pneumothorax** | 136 | 44 |
+| **actual: none** | 102 | 918 |
+
+Sensitivity 0.76, specificity 0.90, PPV 0.57.
+:::
+:::
+:::
+
+::: {.provera id-provere="klase"}
+::: sr
+Raspodela klasa u treningu i testu
+:::
+::: en
+Class distribution in training and test
+:::
+
+::: sr
+| Skup | Snimaka | Sa pneumotoraksom |
+|---|---|---|
+| trening | 5600 | 790 (14%) |
+| validacija | 1100 | 160 (15%) |
+| test | 1200 | 180 (15%) |
+:::
+::: en
+| Set | Images | With pneumothorax |
+|---|---|---|
+| training | 5600 | 790 (14%) |
+| validation | 1100 | 160 (15%) |
+| test | 1200 | 180 (15%) |
+:::
+:::
+
+::: {.provera id-provere="pacijenti"}
+::: sr
+ID pacijenata u treningu i testu
+:::
+::: en
+Patient IDs in training and test
+:::
+
+::: {.var .cista .precica}
+::: sr
+```
+trening:  2840 pacijenata
+test:      610 pacijenata
+zajedničkih pacijenata: 0
+podela: GroupShuffleSplit po ID pacijenta
+```
+:::
+::: en
+```
+training:  2840 patients
+test:       610 patients
+patients in both: 0
+split: GroupShuffleSplit by patient ID
+```
+:::
+:::
+
+::: {.var .curenje}
+::: sr
+```
+trening:  3050 pacijenata
+test:      820 pacijenata
+zajedničkih pacijenata: 287 (35% test pacijenata)
+podela: train_test_split po snimcima
+```
+:::
+::: en
+```
+training:  3050 patients
+test:       820 patients
+patients in both: 287 (35% of test patients)
+split: train_test_split by image
+```
+:::
+:::
+:::
+
+::: {.provera id-provere="centri"}
+::: sr
+Rezultat po centru
+:::
+::: en
+Result by centre
+:::
+
+::: {.var .cista .curenje}
+::: sr
+| Centar | Snimaka | AUROC | Osetljivost |
+|---|---|---|---|
+| A | 700 | 0,94 | 0,87 |
+| B | 500 | 0,92 | 0,85 |
+:::
+::: en
+| Centre | Images | AUROC | Sensitivity |
+|---|---|---|---|
+| A | 700 | 0.94 | 0.87 |
+| B | 500 | 0.92 | 0.85 |
+:::
+:::
+
+::: {.var .precica}
+::: sr
+| Centar | Snimaka | AUROC | Osetljivost |
+|---|---|---|---|
+| A | 700 | 0,94 | 0,77 |
+| B | 500 | 0,92 | 0,74 |
+:::
+::: en
+| Centre | Images | AUROC | Sensitivity |
+|---|---|---|---|
+| A | 700 | 0.94 | 0.77 |
+| B | 500 | 0.92 | 0.74 |
+:::
+:::
+:::
+
+::: {.provera id-provere="podgrupe"}
+::: sr
+Rezultat po podgrupi: snimci sa torakalnim drenom i bez njega
+:::
+::: en
+Result by subgroup: images with and without a chest drain
+:::
+
+::: {.var .cista .curenje}
+::: sr
+| Pneumotoraks | Pozitivnih | Osetljivost |
+|---|---|---|
+| sa drenom | 70 | 0,90 |
+| bez drena | 110 | 0,84 |
+:::
+::: en
+| Pneumothorax | Positives | Sensitivity |
+|---|---|---|
+| with a drain | 70 | 0.90 |
+| without a drain | 110 | 0.84 |
+:::
+:::
+
+::: {.var .precica}
+::: sr
+| Pneumotoraks | Pozitivnih | Osetljivost |
+|---|---|---|
+| sa drenom | 95 | 0,97 |
+| bez drena | 85 | 0,52 |
+:::
+::: en
+| Pneumothorax | Positives | Sensitivity |
+|---|---|---|
+| with a drain | 95 | 0.97 |
+| without a drain | 85 | 0.52 |
+:::
+:::
+:::
+
+::: {.provera id-provere="kalibracija"}
+::: sr
+Kalibracija
+:::
+::: en
+Calibration
+:::
+
+::: sr
+ECE = 0,04 (10 grupa, validacija). Najveće odstupanje je u grupi 0,8–0,9: pouzdanost 0,85, tačnost 0,79, 64 snimka.
+:::
+::: en
+ECE = 0.04 (10 bins, validation). The largest gap is in the 0.8–0.9 bin: confidence 0.85, accuracy 0.79, 64 images.
+:::
+:::
+
+::: {.provera id-provere="prag"}
+::: sr
+Kako je izabran prag
+:::
+::: en
+How the threshold was chosen
+:::
+
+::: sr
+```
+prag = 0,47  (Youdenov indeks na validacionom skupu)
+test skup nije korišćen ni za prag ni za izbor modela
+```
+:::
+::: en
+```
+threshold = 0.47  (Youden index on the validation set)
+the test set was used neither for the threshold nor for model selection
+```
+:::
+:::
+
+::: {.provera id-provere="greske"}
+::: sr
+Pregled pogrešnih predviđanja
+:::
+::: en
+A look at the wrong predictions
+:::
+
+::: {.var .cista}
+::: sr
+Od 25 propuštenih pneumotoraksa većina je mala, apikalna, na snimcima u ležećem položaju. Lažno pozitivni su uglavnom kožni nabori i ivica lopatice. Nema očiglednog obrasca vezanog za opremu ili centar.
+:::
+::: en
+Of the 25 missed pneumothoraces, most are small, apical, on supine images. False positives are mostly skin folds and the edge of the scapula. There is no obvious pattern related to equipment or centre.
+:::
+:::
+
+::: {.var .precica}
+::: sr
+Od 44 propuštena pneumotoraksa, 41 je na snimcima **bez drena**. Od 102 lažno pozitivna, 64 su snimci **sa drenom** posle uspešne drenaže, kada pneumotoraksa više nema.
+:::
+::: en
+Of the 44 missed pneumothoraces, 41 are on images **without a drain**. Of the 102 false positives, 64 are images **with a drain** after successful drainage, when the pneumothorax is already gone.
+:::
+:::
+
+::: {.var .curenje}
+::: sr
+Za mnoge test snimke u treningu postoji gotovo isti snimak: isti pacijent, kontrolni snimak sledećeg dana. Na tim snimcima model skoro nikad ne greši.
+:::
+::: en
+For many test images there is an almost identical image in training: the same patient, a follow-up image the next day. On those images the model almost never errs.
+:::
+:::
+:::
+
+::: odluke
+::: sr
+- Prihvatam: AUROC 0,93 je pošten rezultat na ovom test skupu.
+- Ne prihvatam: model se oslanja na prečicu.
+- Ne prihvatam: test skup nije nezavisan od treninga.
+:::
+::: en
+- I accept: an AUROC of 0.93 is a fair result on this test set.
+- I do not accept: the model relies on a shortcut.
+- I do not accept: the test set is not independent of training.
+:::
+:::
+
+::: {.objasnjenje .var .cista}
+::: sr
+**Ova verzija je bila čista.** Podela je po pacijentu, prag je izabran na validaciji, a rezultat je sličan u oba centra i u obe podgrupe. Broj 0,93 je pošten za ovaj test skup.
+
+Ali i tada „spreman za upotrebu“ ne sledi: retrospektivna evaluacija pokazuje da model radi na ovim podacima, a ne da lekar sa njim radi bolje. [Slajd: kako se meri korist](../predavanja/pouzdanost.qmd#korist)
+:::
+::: en
+**This version was clean.** The split is by patient, the threshold was chosen on validation, and the result is similar in both centres and both subgroups. The 0.93 is fair for this test set.
+
+But even then "ready for use" does not follow: a retrospective evaluation shows that the model works on these data, not that a doctor with it does better. [Slide: how benefit is measured](../predavanja/pouzdanost.qmd#korist)
+:::
+:::
+
+::: {.objasnjenje .var .precica}
+::: sr
+**Ova verzija je imala prečicu.** Osetljivost bez drena je 0,52: model u velikoj meri prepoznaje dren, a ne pneumotoraks. To je baš grupa kojoj je model potreban, jer pacijent sa drenom je već lečen. Ukupni AUROC i rezultat po centru to sakrivaju. [Slajd: prečice](../predavanja/pouzdanost.qmd#precice)
+:::
+::: en
+**This version had a shortcut.** Sensitivity without a drain is 0.52: the model largely recognises the drain, not the pneumothorax. That is exactly the group that needs the model, because a patient with a drain has already been treated. The overall AUROC and the result by centre hide this. [Slide: shortcuts](../predavanja/pouzdanost.qmd#precice)
+:::
+:::
+
+::: {.objasnjenje .var .curenje}
+::: sr
+**Ova verzija je imala curenje.** Podela je bila po snimcima, pa je 35% test pacijenata bilo i u treningu, često sa kontrolnim snimkom sledećeg dana. Model te pacijente prepoznaje, pa je 0,93 precenjeno. Raspodela klasa, prag i kalibracija to ne mogu da otkriju. [Slajd: nezavisna jedinica](../predavanja/evaluacija.qmd#jedinica)
+:::
+::: en
+**This version had leakage.** The split was by image, so 35% of the test patients were also in training, often with a follow-up image the next day. The model recognises these patients, so 0.93 is overestimated. The class distribution, threshold and calibration cannot reveal this. [Slide: the independent unit](../predavanja/evaluacija.qmd#jedinica)
+:::
+:::
+
+:::

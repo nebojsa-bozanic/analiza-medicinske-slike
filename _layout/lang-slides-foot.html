@@ -1,0 +1,15 @@
+<button class="ams-lang-btn" aria-label="Toggle language" onclick="amsToggleLang()">EN</button>
+<script>
+  function amsSetLang(lang) {
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.lang = lang === 'en' ? 'en' : 'sr-Latn';
+    try { localStorage.setItem('language', lang); } catch (e) {}
+    var b = document.querySelector('.ams-lang-btn');
+    if (b) b.textContent = lang === 'sr' ? 'EN' : 'SR';
+    if (window.Reveal && Reveal.layout) Reveal.layout();
+  }
+  function amsToggleLang() {
+    amsSetLang(document.documentElement.getAttribute('data-lang') === 'sr' ? 'en' : 'sr');
+  }
+  amsSetLang(localStorage.getItem('language') || 'sr');
+</script>

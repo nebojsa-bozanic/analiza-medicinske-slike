@@ -1,36 +1,50 @@
 ---
-title: "[Moduli]{.sr}[Modules]{.en}"
-pagetitle: "Moduli · Modules"
+title: "[Mapa predmeta]{.sr}[Course map]{.en}"
+pagetitle: "Mapa predmeta · Course map"
 filters:
   - ../_layout/ams.lua
 ---
 
 ::: sr
-Predmet ima šest modula. Prva tri daju domen i metodologiju koja je potrebna za svaki projekat, a druga tri savremene modele i proveru pouzdanosti. Osnove mašinskog učenja (backpropagation, optimizacija, trening mreža) ne ponavljaju se, jer se uče na drugim predmetima.
+Predmet ima pet modula, i svaki odgovara na jedno pitanje. Na strani modula je sve što vam za njega treba: predavanje, vežba, šta treba da znate i šta nosite u projekat.
 
-| Modul | Fokus | Teme projekata koje ga najviše koriste |
-|---|---|---|
-| [M1 · Osnove medicinskog snimanja](m1-osnove-snimanja.qmd) | modaliteti, fizika nastanka slike, šum, DICOM, geometrija | 01, 03, 04, 05, 10 |
-| [M2 · Zadaci i metode analize](m2-zadaci-i-metode.qmd) | klasifikacija, detekcija, segmentacija, registracija, restauracija | sve |
-| [M3 · Podaci i evaluacija](m3-podaci-i-evaluacija.qmd) | skupovi, podela, metrike po zadatku, neizvesnost | sve |
-| [M4 · Pouzdana analiza](m4-pouzdana-analiza.qmd) | trijaža, kalibracija, prečice, pomak domena, intervenciona objašnjivost | sve |
-| [M5 · Transformeri i foundation modeli](m5-transformeri-i-foundation.qmd) | ViT, samonadgledano učenje, linear probe, medicinski enkoderi | 02, 06, 07 |
-| [M6 · Multimodalni i generativni modeli](m6-multimodalni-i-generativni.qmd) | slika–tekst modeli, zero-shot, difuzija, sintetički podaci | 07, 08, 03 |
+**Kako ide:** na predavanju vidite problem → na vežbi ga sami otkrijete u izlazu agenta → na projektu ga proveravate na svojim podacima, kroz [Listu za praćenje projekta](../projekti/lista.qmd).
 
-Zajednički metodološki sloj (podela, bootstrap, trijaža, intervencione provere) skupljen je u jedno predavanje pre prve kontrolne tačke projekta: [Metodološki minimum](../predavanja/metodoloski-minimum.qmd). Kako se koncepti iz projekata raspoređuju po modulima, pogledajte u [mapi koncepata](../projekti/index.qmd#mapa-koncepata).
+| Nedelja | Modul | Pitanje | Vežba | U projektu |
+|---|---|---|---|---|
+| 1–2 | [M1 · Osnove medicinskog snimanja](m1-osnove-snimanja.qmd) | Šta piksel zaista meri? | [1 · Slika kao merenje](../vezbe/index.qmd#vezba-1) | znate šta su vaši podaci (K0) |
+| 3–4 | [M2 · Zadaci i metode analize](m2-zadaci-i-metode.qmd) | Šta tačno tražimo od slike? | [2 · Restauracija i registracija](../vezbe/index.qmd#vezba-2) | birate zadatak i početnu metodu (K1) |
+| 5 | **Test 1** (M1–M2) | | | objavljuju se teme |
+| 5–6 | [M3 · Podaci i evaluacija](m3-podaci-i-evaluacija.qmd) | Da li ovaj broj važi? | [3 · Audit evaluacije](../vezbe/index.qmd#vezba-3) | delite podatke i birate metriku (K1) |
+| 7 | [M4 · Pouzdana analiza](m4-pouzdana-analiza.qmd) | Kada modelu smete da verujete? | [4 · Audit pouzdanosti](../vezbe/index.qmd#vezba-4) | interval, trijaža, provera sa kontrolom (K2–K3) |
+| 9–10 | [M5 · Pretrenirani i generativni modeli](m5-pretrenirani-i-generativni.qmd) | Kako proveriti model koji niste sami trenirali? | — | glavni model u temama 02, 06, 07 (K2); proširenja u 03, 04, 07, 08 |
+| 11 | **Test 2** (M3–M5) | | | |
+
+: {tbl-colwidths="[9,24,25,20,22]"}
+
+Sve četiri vežbe su uslov za izbor teme projekta. Osnove mašinskog učenja (backpropagation, optimizacija, trening mreža) ne ponavljaju se, jer se uče na drugim predmetima.
+
+Sve na jednom mestu: [predavanja i slajdovi](../predavanja/index.qmd) · [vežbe](../vezbe/index.qmd) · [raspored](../index.qmd#plan)
 :::
 
 ::: en
-The course has six modules. The first three cover the domain and the methodology every project needs; the other three cover modern models and reliability checks. Machine learning basics (backpropagation, optimisation, network training) are not repeated, as they are taught in other courses.
+The course has five modules, and each answers one question. The module page has everything you need for it: the lecture, the lab, what you should know and what you take into the project.
 
-| Module | Focus | Project topics that use it most |
-|---|---|---|
-| [M1 · Fundamentals of medical imaging](m1-osnove-snimanja.qmd) | modalities, physics of image formation, noise, DICOM, geometry | 01, 03, 04, 05, 10 |
-| [M2 · Analysis tasks and methods](m2-zadaci-i-metode.qmd) | classification, detection, segmentation, registration, restoration | all |
-| [M3 · Data and evaluation](m3-podaci-i-evaluacija.qmd) | datasets, splitting, task-specific metrics, uncertainty | all |
-| [M4 · Trustworthy analysis](m4-pouzdana-analiza.qmd) | triage, calibration, shortcuts, domain shift, interventional explainability | all |
-| [M5 · Transformers and foundation models](m5-transformeri-i-foundation.qmd) | ViT, self-supervised learning, linear probe, medical encoders | 02, 06, 07 |
-| [M5 · Multimodal and generative models](m6-multimodalni-i-generativni.qmd) | image–text models, zero-shot, diffusion, synthetic data | 07, 08, 03 |
+**How it works:** in the lecture you see the problem → in the lab you find it yourself in the agent's output → in the project you check for it on your own data, through the [Project tracking list](../projekti/lista.qmd).
 
-The shared methodological layer (splitting, bootstrap, triage, interventional checks) is collected in one lecture before the first project checkpoint: [Methodological minimum](../predavanja/metodoloski-minimum.qmd). To see how the concepts from the projects map onto the modules, see the [concept map](../projekti/index.qmd#mapa-koncepata).
+| Week | Module | Question | Lab | In the project |
+|---|---|---|---|---|
+| 1–2 | [M1 · Fundamentals of medical imaging](m1-osnove-snimanja.qmd) | What does a pixel really measure? | [1 · The image as a measurement](../vezbe/index.qmd#vezba-1) | you know what your data are (K0) |
+| 3–4 | [M2 · Analysis tasks and methods](m2-zadaci-i-metode.qmd) | What exactly are we asking of the image? | [2 · Restoration and registration](../vezbe/index.qmd#vezba-2) | you choose the task and the baseline (K1) |
+| 5 | **Test 1** (M1–M2) | | | topics are announced |
+| 5–6 | [M3 · Data and evaluation](m3-podaci-i-evaluacija.qmd) | Does this number hold? | [3 · Evaluation audit](../vezbe/index.qmd#vezba-3) | you split the data and choose the metric (K1) |
+| 7 | [M4 · Trustworthy analysis](m4-pouzdana-analiza.qmd) | When can you trust the model? | [4 · Reliability audit](../vezbe/index.qmd#vezba-4) | interval, triage, a check with a control (K2–K3) |
+| 9–10 | [M5 · Pretrained and generative models](m5-pretrenirani-i-generativni.qmd) | How do you check a model you did not train yourself? | — | the main model in topics 02, 06, 07 (K2); extensions in 03, 04, 07, 08 |
+| 11 | **Test 2** (M3–M5) | | | |
+
+: {tbl-colwidths="[9,24,25,20,22]"}
+
+All four labs are required before choosing a project topic. Machine learning basics (backpropagation, optimisation, training networks) are not repeated, because they are taught in other courses.
+
+Everything in one place: [lectures and slides](../predavanja/index.qmd) · [labs](../vezbe/index.qmd) · [schedule](../index.qmd#plan)
 :::

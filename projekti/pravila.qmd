@@ -8,13 +8,17 @@ filters:
 ::: sr
 Pročitajte uvod i istraživačko pitanje teme koja vas zanima. Pri izboru razmotrite koju vrstu snimka želite da analizirate, kako ćete proveriti rezultat i koje podatke možete da preuzmete. Projekti se rade u paru (2 studenta). Korišćenje AI asistenata za pisanje koda je očekivano i dozvoljeno, pa se ocenjuje prvenstveno ono što agent ne može da uradi umesto vas: razumevanje fizike i biologije podataka, metodološki ispravna podela i evaluacija, provera pouzdanosti i objašnjivosti modela, kao i odbrana zaključaka bez pomoći alata.
 
-> **Pravilo pristupa i spremnosti podataka:** Za skupove sa oznakom „uz registraciju“ i težine zaštićenih modela (UNI/CONCH) podnesite zahtev odmah po izboru teme u prvoj nedelji (K0), jer odobrenje može trajati nekoliko dana. Ukoliko odobrenje ne stigne u roku od 7 dana od izbora teme, tim na K0 prelazi na unapred pripremljeni rezervni skup ili bira drugu temu sa spiska.
+> **Pravilo pristupa i spremnosti podataka:** Za skupove sa oznakom „uz registraciju“ i težine zaštićenih modela (UNI/CONCH) podnesite zahtev odmah po dodeli teme, u prvoj nedelji (K0), jer odobrenje može trajati nekoliko dana. Ukoliko odobrenje ne stigne u roku od 7 dana od dodele teme, tim na K0 prelazi na unapred pripremljeni rezervni skup ili dobija drugu temu.
+
+> **Pravilo privatnosti:** Agentu i onlajn alatima ne šaljete snimke, DICOM zaglavlja ni nazive fajlova koji mogu da otkriju pacijenta. Radite na de-identifikovanoj kopiji i poštujte licencu skupa ([M1](../predavanja/nastanak-slike.qmd#privatnost)).
 :::
 
 ::: en
 Read the introduction and the research question of the topic you are interested in. When choosing, consider which type of image you want to analyse, how you will check the result and which data you can download. Projects are done in pairs (2 students). Using AI assistants to write code is expected and allowed, so grading focuses primarily on what an agent cannot do for you: understanding the physics and biology of the data, a methodologically sound split and evaluation, checking the reliability and explainability of the model, and defending your conclusions without the help of tools.
 
-> **Data access and readiness rule:** For datasets marked "registration required" and for gated model weights (UNI/CONCH), submit your request immediately after choosing a topic, in the first week (K0), because approval can take several days. If approval does not arrive within 7 days of choosing the topic, at K0 the team switches to a pre-prepared backup dataset or chooses another topic from the list.
+> **Data access and readiness rule:** For datasets marked "registration required" and for gated model weights (UNI/CONCH), submit your request immediately after your topic is assigned, in the first week (K0), because approval can take several days. If approval does not arrive within 7 days of the topic being assigned, at K0 the team switches to a pre-prepared backup dataset or gets another topic.
+
+> **Privacy rule:** You do not send the agent or online tools images, DICOM headers or file names that could identify a patient. Work on a de-identified copy and respect the dataset licence ([M1](../predavanja/nastanak-slike.qmd#privatnost)).
 :::
 
 ## [Organizacija rada]{.sr}[Organisation of work]{.en} {#organizacija}
@@ -34,7 +38,7 @@ Read the introduction and the research question of the topic you are interested 
 ## [Tok projekta]{.sr}[Checkpoints]{.en} {#kontrolne-tacke}
 
 ::: sr
-Rokovi se računaju od izbora teme.
+Rokovi se računaju od dodele teme. Na svaki presek stanja donosite popunjenu [Listu za praćenje projekta](lista.qmd): u njoj je za svaki presek detaljno navedeno šta treba da važi i šta pokazujete.
 
 | Presek stanja| Šta tim pokazuje | Posledica / korekcija |
 | ----- | ----- | ----- |
@@ -43,11 +47,11 @@ Rokovi se računaju od izbora teme.
 | **K2 – Glavni model** | Glavni rezultat na validaciji, prve tri dokumentovane provere u dnevniku i precizan plan za B1/B2. | Obavezna korekcija početne metode ili podele pre daljih poređenja |
 | **K3 – Pre predaje** | Završen razvoj na validaciji; sačuvan kod, težine, pragovi, spisak poređenja, metrike, unapred definisane podgrupe i nacrt slajdova. | Spremnost za jedinstveno otvaranje test skupa |
 
-: {tbl-colwidths="[18,12,45,25]"}
+: {tbl-colwidths="[20,50,30]"}
 :::
 
 ::: en
-Deadlines are counted from topic selection.
+Deadlines are counted from topic assignment. Bring the completed [Project tracking list](lista.qmd) to every checkpoint: for each checkpoint it details what must be true and what you show.
 
 | Checkpoint | What the team shows | Consequence / correction |
 | ----- | ----- | ----- |
@@ -56,7 +60,7 @@ Deadlines are counted from topic selection.
 | **K2 – Main model** | Main result on validation, the first three documented checks in the log and a precise plan for B1/B2. | Mandatory correction of the baseline method or split before further comparisons |
 | **K3 – Before submission** | Development finished on validation; saved code, weights, thresholds, list of comparisons, metrics, predefined subgroups and draft slides. | Ready for the single opening of the test set |
 
-: {tbl-colwidths="[18,12,45,25]"}
+: {tbl-colwidths="[20,50,30]"}
 :::
 
 ## [Završni test]{.sr}[Final test]{.en} {#zavrsni-test}
@@ -73,14 +77,14 @@ Deadlines are counted from topic selection.
 
 ::: sr
 - **Podela i poređenje:** Grupišite isključivo po nezavisnoj jedinici: pacijentu, proceduri, akviziciji ili preparatu. Sve izvedene slike i isečke držite uz njihov izvor. Parametre normalizacije učite na treningu, a konfiguraciju i pragove birajte na validaciji. Namerno curenje u temi 06 ograničeno je na jasno označenu eksperimentalnu kontrolu.
-- **Neizvesnost:** Navedite tačan broj nezavisnih jedinica i slika. Za glavnu metriku procenite **95% interval poverenja** ponovnim uzorkovanjem (*bootstrap*) nezavisnih jedinica. Kod uparenog poređenja uzorkujte iste jedinice za obe metode. Ako je nezavisnih akvizicija premalo (< 5), prikažite pojedinačne rezultate i objasnite ograničenje.
+- **Neizvesnost:** Navedite tačan broj nezavisnih jedinica i slika. Za glavnu metriku procenite **95% interval poverenja** ponovnim uzorkovanjem (*bootstrap*) nezavisnih jedinica. Kod uparenog poređenja uzorkujte iste jedinice za obe metode. Ako je nezavisnih akvizicija premalo (< 5), interval poverenja se ne računa: prikažite upareno poređenje za svaku akviziciju posebno (smer i veličinu razlike) i objasnite ograničenje. To važi i za stavku 5 (vidi [maksimum](#maksimum)).
 - **Pouzdanost, objašnjivost i trijaža:** Prikažite konkretan slučaj, intervencionu ili strukturnu proveru pretpostavke o ponašanju modela (na čemu model zasniva odluku) i jasnu granicu onoga što podaci dozvoljavaju da tvrdite. Za kvantitativnu trijažu koristite isključivo signal dostupan pri primeni, sa pragom podešenim na validaciji. Na testu prijavite uhvaćene velike greške među svim velikim greškama i nepotrebna upozorenja među ispravnim slučajevima, sa brojiocem i imeniocem.
 - **AI alati i dnevnik (2–3 strane, 10 bodova):** AI asistenti su dozvoljeni. Zabeležite najmanje **pet važnih provera**, od kojih se bar **tri** moraju odnositi na mesta visokog rizika (podela podataka, jedinica na kojoj se računa metrika, normalizacija, koordinatni sistem i izbor praga/konfiguracije). Za svaku proveru navedite: (1) tvrdnju ili pretpostavku, (2) razlog za proveru, (3) test i rezultat uz vezu ka kodu, i (4) ispravku i uticaj na rezultat (vrednuje se i uspešna provera ispravnog koda).
 :::
 
 ::: en
 - **Splitting and comparison:** Group strictly by independent unit: patient, procedure, acquisition or slide. Keep all derived images and patches with their source. Learn normalisation parameters on the training set, and choose configurations and thresholds on validation. The deliberate leakage in topic 06 is limited to a clearly labelled experimental control.
-- **Uncertainty:** State the exact number of independent units and images. For the main metric, estimate a **95% confidence interval** by resampling (*bootstrap*) independent units. In a paired comparison, resample the same units for both methods. If there are too few independent acquisitions (< 5), show individual results and explain the limitation.
+- **Uncertainty:** State the exact number of independent units and images. For the main metric, estimate a **95% confidence interval** by resampling (*bootstrap*) independent units. In a paired comparison, resample the same units for both methods. If there are too few independent acquisitions (< 5), no confidence interval is computed: show the paired comparison for each acquisition separately (direction and size of the difference) and explain the limitation. This also applies to item 5 (see [full marks](#maksimum)).
 - **Reliability, explainability and triage:** Show a concrete case, an interventional or structural check of an assumption about the model's behaviour (what the model bases its decision on) and a clear boundary of what the data allow you to claim. For quantitative triage, use only a signal available at deployment, with a threshold tuned on validation. On the test set, report the large errors caught among all large errors and the unnecessary alerts among correct cases, with numerator and denominator.
 - **AI tools and the log (2–3 pages, 10 points):** AI assistants are allowed. Record at least **five important checks**, of which at least **three** must concern high-risk points (data split, the unit on which the metric is computed, normalisation, coordinate system, and the choice of threshold/configuration). For each check, state: (1) the claim or assumption, (2) the reason for checking, (3) the test and result with a link to the code, and (4) the correction and its effect on the result (a successful check of correct code also counts).
 :::
@@ -88,51 +92,31 @@ Deadlines are counted from topic selection.
 ## [Šta se predaje]{.sr}[What to submit]{.en} {#predaja}
 
 ::: sr
-**Predaje se:** repozitorijum sa uputstvom za pokretanje, sačuvan spisak podele podataka, popunjena *Kontrolna lista ispravnosti evaluacije* (tabela ispod), dnevnik verifikacije i prezentacija do **10 slajdova** (sa posebnim slajdovima za objašnjivost/pouzdanost, trijažu i granice zaključka).
+**Predaje se:** repozitorijum sa uputstvom za pokretanje, sačuvan spisak podele podataka, popunjena [Lista za praćenje projekta](lista.qmd), dnevnik verifikacije i prezentacija do **10 slajdova** (sa posebnim slajdovima za objašnjivost/pouzdanost, trijažu i granice zaključka).
 :::
 
 ::: en
-**Submit:** a repository with instructions for running it, the saved data split list, the completed *Evaluation correctness checklist* (table below), the verification log and a presentation of up to **10 slides** (with dedicated slides on explainability/reliability, triage and the limits of the conclusion).
-:::
-
-### [Kontrolna lista ispravnosti evaluacije]{.sr}[Evaluation correctness checklist]{.en} {#kontrolna-lista}
-
-::: sr
-| Kontrolna tačka evaluacije | Šta tim obavezno potvrđuje i dokumentuje pre odbrane |
-| ----- | ----- |
-| **1. Jedinica podele** | Naveden tačan nivo grupisanja (pacijent / procedura / akvizicija / preparat) i dokaz da je u glavnoj evaluaciji presek ID-jeva između treninga, validacije i testa jednak nuli (kod namerno kontaminirane kontrole u temi 06 potvrđuje se tačno planirano preklapanje). |
-| **2. Transformacije i pragovi** | Potvrda da su normalizacija, izbor hiperparametara i prag trijaže određeni isključivo na treningu i validaciji, pre otvaranja testa. |
-| **3. Nivo agregacije metrike** | Jasno navedena jedinica na kojoj se računa glavna metrika (cela slika, 3D volumen ili pacijent) i pravilo za prazne maske ili neuparene detekcije. |
-| **4. Neizvesnost i datum testa** | Priložen 95% *bootstrap* interval poverenja po nezavisnim jedinicama (odnosno pojedinačni rezultati uz obrazloženje ograničenja ako je nezavisnih akvizicija manje od pet), uz zabeležen tačan datum i verziju koda pri jedinstvenom pokretanju testa. |
-:::
-
-::: en
-| Evaluation checkpoint | What the team must confirm and document before the defense |
-| ----- | ----- |
-| **1. Unit of splitting** | The exact level of grouping is stated (patient / procedure / acquisition / slide), with proof that in the main evaluation the intersection of IDs between training, validation and test is zero (for the deliberately contaminated control in topic 06, the exact planned overlap is confirmed). |
-| **2. Transforms and thresholds** | Confirmation that normalisation, hyperparameter selection and the triage threshold were determined only on training and validation, before opening the test set. |
-| **3. Metric aggregation level** | A clearly stated unit on which the main metric is computed (whole image, 3D volume or patient) and the rule for empty masks or unmatched detections. |
-| **4. Uncertainty and test date** | An attached 95% *bootstrap* confidence interval over independent units (or individual results with an explanation of the limitation if there are fewer than five independent acquisitions), with the exact date and code version recorded for the single test run. |
+**Submit:** a repository with instructions for running it, the saved data split list, the completed [Project tracking list](lista.qmd), the verification log and a presentation of up to **10 slides** (with dedicated slides on explainability/reliability, triage and the limits of the conclusion).
 :::
 
 ## [Odbrana]{.sr}[Defense]{.en} {#odbrana}
 
 ::: sr
-**Odbrana i vremenska satnica (25 min za par, 30 min za tročlani tim):** Odbrana se odvija po strogoj satnici kako bi svi timovi imali jednake uslove:
+**Odbrana i vremenska satnica (25 min):** Odbrana se odvija po strogoj satnici kako bi svi timovi imali jednake uslove:
 
-- **0–10 min (Izlaganje):** Sažeta prezentacija problema, metodologije, ključnih rezultata, trijaže i granica zaključka (oba/sva tri člana učestvuju).
+- **0–10 min (Izlaganje):** Sažeta prezentacija problema, metodologije, ključnih rezultata, trijaže i granica zaključka (oba člana učestvuju).
 - **10–15 min (Živa inferencija i ručni obračun):** Pokretanje modela na novom primeru koji donosi ispitivač i ručni obračun jedne metrike na malom primeru (na papiru ili tabli).
 - **15–20 min (Živa izmena bez AI agenta):** Ispitivač zadaje jednu izmenu (npr. prag, nivo šuma, maskiranje dela slike ili podskup); student prvo bez alata predviđa efekat, zatim pokreće kod i objašnjava razliku.
-- **20–25 / 30 min (Unakrsna pitanja):** Ispitivač bira člana koji odgovara; svaki član mora da obrazloži i eksperimentalni blok (B1/B2) koji je vodio drugi član tima.
+- **20–25 min (Unakrsna pitanja):** Ispitivač bira člana koji odgovara; svaki član mora da obrazloži i eksperimentalni blok (B1/B2) koji je vodio drugi član tima.
 :::
 
 ::: en
-**Defense and timetable (25 min for a pair, 30 min for a team of three):** The defense follows a strict timetable so that all teams have equal conditions:
+**Defense and timetable (25 min):** The defense follows a strict timetable so that all teams have equal conditions:
 
-- **0–10 min (Presentation):** A concise presentation of the problem, methodology, key results, triage and the limits of the conclusion (both/all three members take part).
+- **0–10 min (Presentation):** A concise presentation of the problem, methodology, key results, triage and the limits of the conclusion (both members take part).
 - **10–15 min (Live inference and manual calculation):** Running the model on a new example brought by the examiner, and computing one metric by hand on a small example (on paper or the board).
 - **15–20 min (Live change without an AI agent):** The examiner asks for one change (e.g. threshold, noise level, masking part of the image, or a subset); the student first predicts the effect without tools, then runs the code and explains the difference.
-- **20–25 / 30 min (Cross-questions):** The examiner chooses which member answers; each member must also explain the experimental block (B1/B2) led by the other team member.
+- **20–25 min (Cross-questions):** The examiner chooses which member answers; each member must also explain the experimental block (B1/B2) led by the other team member.
 :::
 
 ## [Bodovanje]{.sr}[Grading]{.en} {#bodovanje}
@@ -166,9 +150,9 @@ Deadlines are counted from topic selection.
 ### [Šta je dovoljno za svih 100 bodova]{.sr}[What is enough for full marks]{.en} {#maksimum}
 
 ::: sr
-**Šta je dovoljno za svih 100 bodova:** Za maksimalan broj bodova (100/100) **nije potrebno** raditi dodatno izborno proširenje ukoliko tim u potpunosti i metodološki ispravno realizuje sve obavezne stavke iz svog zadatka (*Zajednički eksperiment* + *B1* + *B2*, uz *Dnevnik verifikacije* i *Odbranu*) i u okviru svog B bloka sprovede bar jedno jasno upareno poređenje sa intervalom poverenja (čime se ostvaruje svih 5 bodova u stavci 5). Jedini izuzetak su lakše teme (**03** i **10**), kod kojih je obavezna i dodatna uporedna analiza navedena u opisu teme. Tim može zajednički sprovesti poređenje za stavku 5, a svaki član na odbrani pojedinačno obrazlaže svoj doprinos i tumači rezultat. U ostalim temama *Izborno proširenje* služi kao zamena ukoliko B blok ne sadrži zasebno upareno poređenje, ili kao produbljenje teme za budući master rad. Skromne performanse modela uz besprekoran eksperimentalni dizajn dopuštaju maksimalan broj bodova, dok curenje u glavnoj evaluaciji, podešavanje praga na testu ili pogrešna jedinica analize ograničavaju bodove za evaluaciju (stavka 3) na najviše polovinu.
+**Šta je dovoljno za svih 100 bodova:** Za maksimalan broj bodova (100/100) **nije potrebno** raditi dodatno izborno proširenje ukoliko tim u potpunosti i metodološki ispravno realizuje sve obavezne stavke iz svog zadatka (*Osnovni eksperiment* + *B1* + *B2*, uz *Dnevnik verifikacije* i *Odbranu*) i svaki član u okviru svog B bloka sprovede bar jedno jasno upareno poređenje sa intervalom poverenja (čime se ostvaruje svih 5 bodova u stavci 5). Ako tema ima manje od pet nezavisnih akvizicija (na primer tema 01), umesto intervala svih 5 bodova donosi upareno poređenje prikazano za svaku akviziciju posebno, uz jasno navedeno ograničenje. Jedini izuzetak su lakše teme (**03** i **10**), kod kojih je obavezna i dodatna uporedna analiza navedena u opisu teme. U ostalim temama *Izborno proširenje* služi kao zamena ukoliko B blok ne sadrži zasebno upareno poređenje, ili kao produbljenje teme za budući master rad. Skromne performanse modela uz besprekoran eksperimentalni dizajn dopuštaju maksimalan broj bodova, Kritična metodološka greška koja poništava glavni rezultat (curenje u glavnoj evaluaciji, podešavanje praga na testu, pogrešna jedinica analize) mora biti ispravljena pre odbrane. Greška koju je tim sam otkrio, dokumentovao u dnevniku i ispravio ne ograničava ocenu. Ako greška na odbrani nije ispravljena, projekat dobija najviše 60 od 100 bodova.
 :::
 
 ::: en
-**What is enough for all 100 points:** For the maximum score (100/100) it is **not necessary** to do an additional optional extension, provided the team fully and methodologically correctly completes all mandatory items of its assignment (*Joint experiment* + *B1* + *B2* together with the *Verification log* and the *Defense*) and, within its B block, carries out at least one clear paired comparison with a confidence interval (which earns all 5 points for item 5). The only exception is the easier topics (**03** and **10**), where the additional comparative analysis listed in the topic description is also mandatory. The team may carry out the comparison for item 5 jointly, and each member explains their own contribution and interprets the result individually at the defense. In the other topics, the *Optional extension* serves as a substitute if the B block does not contain a separate paired comparison, or as a deeper dive into the topic for a future master's thesis. Modest model performance with an impeccable experimental design allows the maximum score, while leakage in the main evaluation, tuning the threshold on the test set or the wrong unit of analysis limit the points for evaluation (item 3) to at most half.
+**What is enough for all 100 points:** For the maximum score (100/100) it is **not necessary** to do an additional optional extension, provided the team fully and methodologically correctly completes all mandatory items of its assignment (*Baseline experiment* + *B1* + *B2* together with the *Verification log* and the *Defense*) and each member, within their own B block, carries out at least one clear paired comparison with a confidence interval (which earns all 5 points for item 5). If a topic has fewer than five independent acquisitions (for example topic 01), all 5 points are earned instead by a paired comparison shown for each acquisition separately, with the limitation clearly stated. The only exception is the easier topics (**03** and **10**), where the additional comparative analysis listed in the topic description is also mandatory. In the other topics, the *Optional extension* serves as a substitute if the B block does not contain a separate paired comparison, or as a deeper dive into the topic for a future master's thesis. Modest model performance with an impeccable experimental design allows the maximum score, A critical methodological error that invalidates the main result (leakage in the main evaluation, tuning the threshold on the test set, the wrong unit of analysis) must be corrected before the defense. An error that the team found itself, documented in the log and corrected does not limit the grade. If the error has not been corrected by the defense, the project receives at most 60 of 100 points.
 :::

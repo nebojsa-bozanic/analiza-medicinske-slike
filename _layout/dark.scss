@@ -1,11 +1,21 @@
 /*-- scss:defaults --*/
-// Tamna tema podstrana, iste boje kao tamna tema početne
-$body-bg: #1a1a1a;
-$body-color: #e0e0e0;
-$link-color: #5aa3f0;
-$border-color: #404040;
-$navbar-bg: #2d2d2d;
-$navbar-fg: #e0e0e0;
-$sidebar-bg: #1a1a1a;
-$footer-bg: #1a1a1a;
-$code-block-bg: #252525;
+// Tamna tema podstrana: iste vrednosti kao u _layout/paleta.css ([data-theme="dark"])
+$body-bg: #363636;        // --siva
+$body-color: #f0f0f0;
+$link-color: #8DD3C7;     // --pistac
+$border-color: #505050;   // --siva-ivica
+$navbar-bg: #2e2e2e;      // --siva-traka
+$navbar-fg: #f0f0f0;
+$navbar-hl: #8DD3C7;      // aktivna stavka i hover u traci
+$sidebar-bg: #363636;
+$footer-bg: #363636;
+$code-block-bg: #2c2c2c;
+$table-border-color: #505050;
+$callout-color-note: #8AB0CF;  // --plava
+
+// Isti font kao na početnoj (sistemski font, kao u Bulmi); bez učitavanja Source Sans Pro
+$font-family-sans-serif: BlinkMacSystemFont, -apple-system, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+$web-font-path: false;
+
+// Linkovi bez podvlačenja, kao na početnoj
+$link-decoration: none;

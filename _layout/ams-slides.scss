@@ -1,0 +1,158 @@
+/*-- scss:defaults --*/
+// Tema slajdova predmeta: siva pozadina, Computer Modern (Latin Modern), paleta ColorBrewer Set3.
+// Font je u _layout/latin-modern.css (uključiti kao css: u zaglavlju predavanja).
+
+$ams-bg: #404040;
+$ams-grid: #595959;
+
+$body-bg: $ams-bg;
+$body-color: #ffffff;
+$link-color: #8DD3C7;
+$selection-bg: #8DD3C7;
+
+$font-family-sans-serif: "Latin Modern Roman", "Latin Modern", "CMU Serif", Georgia, serif;
+$presentation-font-size-root: 36px;
+$presentation-line-height: 1.35;
+
+$presentation-heading-font: "Latin Modern Roman", "Latin Modern", "CMU Serif", Georgia, serif;
+$presentation-heading-color: #ffffff;
+$presentation-heading-font-weight: 400;
+$presentation-heading-text-transform: none;
+$presentation-heading-letter-spacing: normal;
+$presentation-h1-font-size: 2.1em;
+$presentation-h2-font-size: 1.45em;
+$presentation-h3-font-size: 1.15em;
+
+$code-color: #FDB462;
+$code-block-bg: #353535;
+$code-block-border-color: $ams-grid;
+
+$border-color: $ams-grid;
+$table-border-color: $ams-grid;
+
+/*-- scss:rules --*/
+
+// Boje za formule i tekst (iste kao u animacijama). Makroi su u _layout/boje.qmd.
+.reveal {
+  --c-teal: #8DD3C7;
+  --c-zuta: #FFFFB3;
+  --c-crvena: #FB8072;
+  --c-plava: #80B1D3;
+  --c-narandzasta: #FDB462;
+  --c-zelena: #B3DE69;
+  --c-roze: #FCCDE5;
+  --c-ljubicasta: #BC80BD;
+}
+.c-teal { color: var(--c-teal); }
+.c-zuta { color: var(--c-zuta); }
+.c-crvena { color: var(--c-crvena); }
+.c-plava { color: var(--c-plava); }
+.c-narandzasta { color: var(--c-narandzasta); }
+.c-zelena { color: var(--c-zelena); }
+.c-roze { color: var(--c-roze); }
+.c-ljubicasta { color: var(--c-ljubicasta); }
+
+.reveal {
+  h1, h2, h3 { font-weight: 400; }
+  .slide-number, .footer { color: #9a9a9a; font-family: $font-family-sans-serif; }
+  .progress { color: #8DD3C7; }
+  strong { font-weight: 700; color: #ffffff; }
+  em { color: inherit; }
+
+  // tabele: tanke sive linije
+  table { border-collapse: collapse; margin: 0.6em auto; font-size: 0.8em; }
+  table th, table td { border: 1px solid $ams-grid !important; padding: 0.3em 0.7em; }
+  table thead th { border-bottom: 2px solid #9a9a9a !important; font-weight: 400; }
+
+  // slike i video bez okvira, na istoj pozadini
+  img, video { background: transparent; box-shadow: none; border: 0; }
+  .figure-caption, figcaption { color: #bdbdbd; font-size: 0.6em; }
+  blockquote { background: #4a4a4a; border-left: 4px solid #8DD3C7; box-shadow: none; padding: 0.4em 0.8em; width: 90%; }
+
+  // naslovni slajd
+  .title-slide h1.title { font-size: 2.2em; }
+  .subtitle { color: #bdbdbd; }
+
+  // pitanja i zadaci
+  .pitanje { color: #FDB462; }
+
+  .callout { background: #4a4a4a; }
+}
+
+// Matrica zabune obojena po kodu boja
+.matrica {
+  td, th { text-align: center; }
+  .tp { background: rgba(179, 222, 105, 0.22); }
+  .fp { background: rgba(253, 180, 98, 0.22); }
+  .fn { background: rgba(252, 205, 229, 0.20); }
+  .tn { background: rgba(255, 255, 179, 0.16); }
+}
+
+// Animacije: cela širina slajda, ali ne više od prostora ispod naslova
+.reveal .ams-media {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 560px;
+  margin: 0 auto;
+  border-radius: 0;
+}
+
+// Obeležavanje dopuna u predavanjima napravljenim iz starih pptx slajdova:
+//   ## Naslov {.novo}       → ceo slajd je nov (oznaka DOPUNA / NEW pored naslova)
+//   ::: {.za-analizu} … ::: → okvir dodat na postojeći slajd (šta to znači za analizu)
+.reveal section.novo > h2::after,
+.reveal section.novo > h1::after {
+  content: none;  /* oznaka DOPUNA/NEW isključena za studente; vratiti "DOPUNA" za pregled */
+  display: none;
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0.12em 0.45em;
+  border: 1px solid #8DD3C7;
+  border-radius: 4px;
+  color: #8DD3C7;
+  font-size: 0.32em;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+}
+html[data-lang="en"] .reveal section.novo > h2::after,
+html[data-lang="en"] .reveal section.novo > h1::after { content: "NEW"; }
+
+.reveal .za-analizu {
+  border-left: 4px solid #8DD3C7;
+  background: #4a4a4a;
+  padding: 0.25em 0.7em 0.35em;
+  margin: 0.45em 0 0;
+  font-size: 0.68em;
+  line-height: 1.3;
+}
+.reveal .za-analizu::before {
+  content: "Za analizu";
+  display: block;
+  color: #8DD3C7;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+}
+html[data-lang="en"] .reveal .za-analizu::before { content: "For analysis"; }
+.reveal .za-analizu p, .reveal .za-analizu ul { margin: 0.15em 0; }
+.reveal .izvor-slike { font-size: 0.45em; color: #9a9a9a; }
+.reveal .smaller .za-analizu { font-size: 0.85em; }
+.reveal .column.smaller { font-size: 0.7em; }
+.reveal pre code { font-size: 0.85em; line-height: 1.25; }
+
+// Slike ne smeju da izguraju tekst ispod donje ivice slajda
+.reveal .slides section img {
+  max-height: 430px;
+  object-fit: contain;
+}
+
+// Klasa za pretrpan slajd:  ## Naslov {#id .zbijeno}
+.reveal .slides section.zbijeno {
+  line-height: 1.22;
+  h2 { margin-bottom: 0.3em; font-size: 1.25em; }
+  p, li { font-size: 0.92em; }
+  li p { font-size: 1em; }
+  p, ul, ol, figure { margin-top: 0.25em; margin-bottom: 0.25em; }
+  img { max-height: 330px; }
+  .za-analizu { margin-top: 0.25em; }
+}

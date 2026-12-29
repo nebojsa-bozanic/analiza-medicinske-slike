@@ -1,9 +1,17 @@
 ---
-title: "[M4 · Pouzdana analiza]{.sr}[M6 · Trustworthy analysis]{.en}"
+title: "[M4 · Pouzdana analiza]{.sr}[M4 · Trustworthy analysis]{.en}"
 pagetitle: "M4 · Pouzdana analiza · Trustworthy analysis"
 filters:
   - ../_layout/ams.lua
 ---
+
+::: sr
+[Kada modelu smete da verujete?]{.pitanje-modula}
+:::
+
+::: en
+[When can you trust the model?]{.pitanje-modula}
+:::
 
 ::: sr
 Dobar prosečan rezultat nije dovoljan. Model treba da zna kada da ne odluči sam, da njegove verovatnoće nešto znače, i da odluku zasniva na patologiji, a ne na drenu, natpisu ili uređaju.
@@ -13,22 +21,55 @@ Dobar prosečan rezultat nije dovoljan. Model treba da zna kada da ne odluči sa
 A good average result is not enough. A model should know when not to decide on its own, its probabilities should mean something, and it should base its decision on the pathology, not on a drain, a text overlay or the device.
 :::
 
-## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+## [Predavanje]{.sr}[Lecture]{.en} {#predavanje}
 
 ::: sr
-Posle modula student ume da:
+**Predavanje · Pouzdana analiza**\
+Bootstrap i upareno poređenje, kalibracija, trijaža, okluzija sa kontrolom, prečice, pomak domena, stres test.
 
-- razlikuje neizvesnost procene (koliko bi se metrika promenila sa drugim pacijentima) od neizvesnosti predikcije (koliko je model siguran u jedan slučaj);
-- izračuna interval poverenja bootstrapom po nezavisnim jedinicama i upareno uporedi dve metode;
-- definiše signal za ručnu proveru dostupan pri primeni, podesi prag na validaciji i prijavi rezultat trijaže sa brojiocem i imeniocem;
-- nacrta dijagram pouzdanosti, izračuna ECE i protumači ga uz broj primera po grupi;
-- osmisli intervencionu proveru (okluzija, maskiranje) sa kontrolnom oblašću;
-- prepozna prečicu i napravi test koji je razotkriva (podgrupe, balansiran test, variranje korelacije);
-- proceni pad pri prelasku na drugu bazu, uređaj ili centar i razdvoji uzroke tog pada.
+[Otvori predavanje](../predavanja/pouzdanost.qmd){.dugme} [Slajdovi](../predavanja/pouzdanost-slajdovi.html){.dugme .dugme-sporedno}
 :::
 
 ::: en
-After the module, the student is able to:
+**Lecture · Trustworthy analysis**\
+Bootstrap and paired comparison, calibration, triage, occlusion with a control, shortcuts, domain shift, stress testing.
+
+[Open the lecture](../predavanja/pouzdanost.qmd){.dugme} [Slides](../predavanja/pouzdanost-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+## [Vežba]{.sr}[Lab]{.en} {#vezba}
+
+::: sr
+**Vežba 4 · Audit pouzdanosti**\
+Isti model ispitujete sa druge strane: koliko je broj siguran, kada pozvati čoveka i na čemu model zasniva odluku. Radi se uživo, na času, posle predavanja.
+
+[O vežbi](../vezbe/index.qmd#vezba-4){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lab 4 · Reliability audit**\
+You examine the same model from another side: how certain the number is, when to call a human, and what the model bases its decision on. Done live, in class, after the lecture.
+
+[About the lab](../vezbe/index.qmd#vezba-4){.dugme .dugme-sporedno}
+:::
+
+## [Šta treba da znate]{.sr}[What you should know]{.en} {#ciljevi}
+
+::: sr
+Posle modula umete da:
+
+- razlikujete neizvesnost procene (koliko bi se metrika promenila sa drugim pacijentima) od neizvesnosti predikcije (koliko je model siguran u jedan slučaj);
+- izračunate interval poverenja bootstrapom po nezavisnim jedinicama i upareno uporedite dve metode;
+- definišete signal za ručnu proveru dostupan pri primeni, podesite prag na validaciji i prijavite rezultat trijaže sa brojiocem i imeniocem;
+- nacrtate dijagram pouzdanosti, izračunate ECE i protumačite ga uz broj primera po grupi;
+- osmislite intervencionu proveru (okluzija, maskiranje) sa kontrolnom oblašću;
+- prepoznate prečicu i napravite test koji je razotkriva (podgrupe, balansiran test, variranje korelacije);
+- procenite pad pri prelasku na drugu bazu, uređaj ili centar i razdvojite uzroke tog pada;
+- napišete namenu modela i kažete koji stepen dokaza vaš rezultat daje, a koji ne (studija sa čitačima, pristrasnost automatizaciji).
+:::
+
+::: en
+After the module you are able to:
 
 - distinguish estimation uncertainty (how much the metric would change with different patients) from prediction uncertainty (how confident the model is about a single case);
 - compute a confidence interval by bootstrapping over independent units and compare two methods in a paired way;
@@ -36,52 +77,11 @@ After the module, the student is able to:
 - draw a reliability diagram, compute ECE and interpret it together with the number of examples per bin;
 - design an interventional check (occlusion, masking) with a control region;
 - recognise a shortcut and build a test that exposes it (subgroups, a balanced test, varying the correlation);
-- estimate the drop when moving to another dataset, device or centre, and separate the causes of that drop.
+- estimate the drop when moving to another dataset, device or centre, and separate the causes of that drop;
+- write the model's intended use and say which level of evidence your result provides and which it does not (reader studies, automation bias).
 :::
 
-## [Teme]{.sr}[Topics]{.en} {#teme}
-
-::: sr
-1. Neizvesnost procene: bootstrap po jedinicama, zašto se uzorkuju pacijenti a ne preseci, upareno poređenje, rad sa malim skupovima (manje od pet jedinica).
-2. Trijaža i selektivna predikcija: entropija, maksimalna verovatnoća, neslaganje varijanti, nestabilnost; pokrivenost i tačnost.
-3. Kalibracija: šta znači skor 0,9; dijagram pouzdanosti; ECE; temperaturno skaliranje.
-4. Objašnjivost: zašto mape značajnosti nisu dokaz; intervencione provere; kontrolna oblast; artefakti zaklona.
-5. Prečice: torakalni dren, natpisi i okviri, izvor klase, oznake bolnice.
-6. Pomak domena: drugi uređaj, proizvođač, centar, protokol; eksterna validacija.
-7. Robusnost: stabilnost pri pomeranju mreže isečaka, ponovnom uzorkovanju i malim promenama intenziteta.
-:::
-
-::: en
-1. Estimation uncertainty: bootstrapping over units, why patients rather than slices are resampled, paired comparison, working with small datasets (fewer than five units).
-2. Triage and selective prediction: entropy, maximum probability, disagreement between variants, instability; coverage and accuracy.
-3. Calibration: what a score of 0.9 means; reliability diagram; ECE; temperature scaling.
-4. Explainability: why saliency maps are not evidence; interventional checks; control region; occlusion artefacts.
-5. Shortcuts: chest drain, text overlays and frames, class source, hospital markers.
-6. Domain shift: another device, vendor, centre, protocol; external validation.
-7. Robustness: stability under shifting the patch grid, resampling and small intensity changes.
-:::
-
-## [Materijali]{.sr}[Materials]{.en} {#materijali}
-
-::: sr
-- [Metodološki minimum](../predavanja/metodoloski-minimum.qmd): bootstrap, trijaža, kalibracija i intervencione provere na ručnim primerima.
-- [Vežba 2 · Audit pouzdanosti](../vezbe/index.qmd#vezba-2).
-
-::: {.dopuna}
-**Za dopunu:** Dodati poslednja predavanja.
-:::
-:::
-
-::: en
-- [Methodological minimum](../predavanja/metodoloski-minimum.qmd): bootstrap, triage, calibration and interventional checks on worked examples.
-- [Lab 2 · Reliability audit](../vezbe/index.qmd#vezba-2).
-
-<!-- ::: {.dopuna}
-**To be completed:** slides for the redesigned module.
-::: -->
-:::
-
-## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+## [Šta nosite u projekat]{.sr}[What you take into the project]{.en} {#projekti}
 
 ::: sr
 Svaka tema traži signal za ručnu proveru i jednu intervencionu ili strukturnu proveru. Najdirektnije:
@@ -89,8 +89,6 @@ Svaka tema traži signal za ručnu proveru i jednu intervencionu ili strukturnu 
 | Tema projekta | Šta iz ovog modula koristi |
 |---|---|
 | 07 · Endoskopija | kalibracija, prečice (okviri, natpisi), eksterna baza |
-| 11 · Pneumotoraks | prečica (dren), variranje korelacije, maskiranje |
-| 12 · Kardio MR | pomak domena (proizvođač), stabilnost pri promeni intenziteta |
 | 02, 05 | stabilnost pri pomeranju mreže isečaka |
 :::
 
@@ -100,25 +98,27 @@ Every topic requires a signal for manual review and one interventional or struct
 | Project topic | What it uses from this module |
 |---|---|
 | 07 · Endoscopy | calibration, shortcuts (frames, text overlays), external dataset |
-| 11 · Pneumothorax | shortcut (drain), varying the correlation, masking |
-| 12 · Cardiac MR | domain shift (vendor), stability under intensity changes |
 | 02, 05 | stability under shifting the patch grid |
 :::
 
-<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
-
 ::: sr
-1. Zašto bootstrap treba da uzorkuje pacijente, a ne preseke, i šta se dešava sa intervalom ako uzorkujete preseke?
-2. Intervali za metode A i B se preklapaju, a interval uparene razlike ne obuhvata nulu. Šta zaključujete, i zašto?
-3. Signal za trijažu označi 30 od 200 test slučajeva, a među njima je 14 od ukupno 20 velikih grešaka. Kako glasi izveštaj, i šta je „cena“ ove trijaže?
-4. Zaklanjanje tumora smanjuje skor predviđene klase. Zašto to samo po sebi ne dokazuje da model gleda tumor?
-5. Klasifikator pneumotoraksa ima AUROC 0,93. Koji jedan broj biste tražili pre nego što mu poverujete?
+U listi za praćenje ovo vam treba od [K1](../projekti/lista.qmd#k1) do [završnog testa](../projekti/lista.qmd#test), najviše na [K2](../projekti/lista.qmd#k2) i [K3](../projekti/lista.qmd#k3).
 :::
 
 ::: en
-1. Why should the bootstrap resample patients rather than slices, and what happens to the interval if you resample slices?
-2. The intervals for methods A and B overlap, but the interval of the paired difference does not include zero. What do you conclude, and why?
-3. A triage signal flags 30 of 200 test cases, and among them are 14 of the 20 large errors in total. How should the report read, and what is the "cost" of this triage?
-4. Occluding the tumour lowers the score of the predicted class. Why does that alone not prove that the model is looking at the tumour?
-5. A pneumothorax classifier has an AUROC of 0.93. Which single number would you ask for before believing it?
-::: -->
+In the tracking list you need this from [K1](../projekti/lista.qmd#k1) to the [final test](../projekti/lista.qmd#test), mostly at [K2](../projekti/lista.qmd#k2) and [K3](../projekti/lista.qmd#k3).
+:::
+
+## [Provera znanja]{.sr}[Practice quiz]{.en} {#pitanja}
+
+::: sr
+::: kviz-poziv
+[Otvori proveru znanja](kviz-m4.qmd){.dugme} 13 pitanja, oko 15 minuta. Ništa se ne beleži, a pitanja ovog tipa dolaze i na test 2.
+:::
+:::
+
+::: en
+::: kviz-poziv
+[Open the practice quiz](kviz-m4.qmd){.dugme} 13 questions, about 15 minutes. Nothing is recorded, and questions of this kind also appear on test 2.
+:::
+:::

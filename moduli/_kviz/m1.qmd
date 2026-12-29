@@ -1,0 +1,370 @@
+<!-- Kviz za M1. Uključuje se u stranu modula. Format: vidi README i _layout/kviz.js -->
+
+```{=html}
+<script src="../_layout/kviz.js" defer></script>
+```
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Kod kog modaliteta ista vrednost piksela znači isto tkivo na svakom uređaju?
+
+- Magnetna rezonanca
+- Ultrazvuk
+- CT
+- Endoskopija
+
+::: objasnjenje
+CT je jedini od ovih modaliteta sa apsolutnom jedinicom: voda je 0 HU, a vazduh −1000 HU, na svakom uređaju. Kod MR-a ista materija daje različite vrednosti na različitim uređajima i protokolima. [Slajd: Hounsfieldove jedinice](../predavanja/nastanak-slike.qmd#hu)
+:::
+:::
+
+::: en
+In which modality does the same pixel value mean the same tissue on every device?
+
+- Magnetic resonance
+- Ultrasound
+- CT
+- Endoscopy
+
+::: objasnjenje
+CT is the only one of these modalities with an absolute unit: water is 0 HU and air −1000 HU on every device. In MRI the same material gives different values on different devices and protocols. [Slide: Hounsfield units](../predavanja/nastanak-slike.qmd#hu)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Skup CT snimaka dat je kao PNG fajlovi. Šta je nepovratno izgubljeno?
+
+- Vrednosti HU van prozora i razmak piksela
+- Rezolucija u ravni preseka i broj preseka
+- Natpisi i markeri upisani u samu sliku
+- Oblik i položaj organa na preseku
+
+::: objasnjenje
+PNG ima 0–255 nivoa sa već primenjenim prozorom, pa je sve van prozora izgubljeno, a sa njim i geometrija iz zaglavlja. Natpisi ugrađeni u piksele, nažalost, ostaju. [Slajd: šta se gubi konverzijom u PNG](../predavanja/sum-geometrija.qmd#png)
+:::
+:::
+
+::: en
+A CT dataset is provided as PNG files. What is irretrievably lost?
+
+- HU values outside the window, and pixel spacing
+- In-plane resolution and the number of slices
+- Text and markers burned into the image
+- The shape and position of the organs
+
+::: objasnjenje
+PNG has 0–255 levels with a window already applied, so everything outside the window is gone, and so is the geometry from the header. Text burned into the pixels, unfortunately, remains. [Slide: what is lost in conversion to PNG](../predavanja/sum-geometrija.qmd#png)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Kako se normalizuju intenziteti MR snimaka pre treninga?
+
+- Globalno, jednom srednjom vrednošću za ceo skup
+- Po snimku, npr. z-skor unutar maske mozga
+- Prozorom u HU, isto kao kod CT snimaka
+- Nije potrebno, MR ima apsolutnu skalu
+
+::: objasnjenje
+MR nema apsolutnu jedinicu: ista materija daje različite vrednosti na različitim uređajima, protokolima, pa i pregledima. Zato se normalizuje po snimku. [Slajd: MR za analizu](../predavanja/nastanak-slike.qmd#mr-analiza)
+:::
+:::
+
+::: en
+How are MRI intensities normalised before training?
+
+- Globally, with one mean for the whole dataset
+- Per scan, e.g. a z-score within a brain mask
+- With an HU window, just as for CT scans
+- Not needed, MRI has an absolute scale
+
+::: objasnjenje
+MRI has no absolute unit: the same material gives different values on different devices, protocols and even examinations. That is why it is normalised per scan. [Slide: MRI for analysis](../predavanja/nastanak-slike.qmd#mr-analiza)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Slika i maska sa oznakama klasa (0, 1, 2, 3) preuzorkuju se na novi razmak. Kojom interpolacijom ide maska?
+
+- Linearnom, istom kao i slika
+- Kubnom, jer daje glađe ivice
+- Linearnom, pa pragom na 0,5
+- Najbližim susedom
+
+::: objasnjenje
+Maska mora kroz istu geometrijsku transformaciju kao slika, ali ne i kroz istu interpolaciju. Linearna interpolacija između oznaka 1 i 3 daje 2, a to je druga klasa. [Slajd: interpolacija slike i maske](../predavanja/sum-geometrija.qmd#interpolacija)
+:::
+:::
+
+::: en
+An image and a mask with class labels (0, 1, 2, 3) are resampled to a new spacing. Which interpolation does the mask use?
+
+- Linear, the same as the image
+- Cubic, because it gives smoother edges
+- Linear, then a threshold at 0.5
+- Nearest neighbour
+
+::: objasnjenje
+The mask must go through the same geometric transformation as the image, but not through the same interpolation. Linear interpolation between labels 1 and 3 gives 2, which is another class. [Slide: interpolating image and mask](../predavanja/sum-geometrija.qmd#interpolacija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Pravite parove „sa šumom / bez šuma“ za rendgensku restauraciju. Kako se dodaje realističan šum?
+
+- Gausov šum dodat na gotov PNG snimak
+- Poasonov na sirove podatke, pa log i obrada
+- So i biber šum na prozorovanu sliku
+- Poasonov šum dodat na gotov PNG snimak
+
+::: objasnjenje
+Šum nastaje u detektoru, pre logaritma i obrade: Poasonov za fotone, Gausov za elektroniku. Model naučen na Gausovom šumu dodatom na PNG uči pogrešnu raspodelu i lošije radi na pravim snimcima. [Slajd: šum na pravom mestu](../predavanja/sum-geometrija.qmd#sum-mesto)
+:::
+:::
+
+::: en
+You are making 'noisy / clean' pairs for X-ray restoration. How do you add realistic noise?
+
+- Gaussian noise added to the finished PNG
+- Poisson on the raw data, then log and processing
+- Salt-and-pepper noise on the windowed image
+- Poisson noise added to the finished PNG
+
+::: objasnjenje
+Noise arises in the detector, before the logarithm and processing: Poisson for photons, Gaussian for the electronics. A model trained on Gaussian noise added to a PNG learns the wrong distribution and does worse on real images. [Slide: noise in the right place](../predavanja/sum-geometrija.qmd#sum-mesto)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Možete li na običnom rendgenskom snimku direktno izmeriti veličinu lezije u milimetrima?
+
+- Da: broj piksela pomnožen razmakom iz zaglavlja
+- Da, ako je snimak sačuvan u DICOM formatu
+- Ne direktno: uvećanje zavisi od dubine strukture
+- Samo za kosti, jer imaju najveću atenuaciju
+
+::: objasnjenje
+Piksel je zbir atenuacije duž celog zraka, a snop je lepezast, pa su strukture bliže izvoru uvećane više. Bez poznate geometrije snimanja veličina u milimetrima nije pouzdana. [Slajd: šta znači projekcija](../predavanja/nastanak-slike.qmd#projekcija)
+:::
+:::
+
+::: en
+Can you directly measure the size of a lesion in millimetres on a plain X-ray?
+
+- Yes: pixel count times the spacing in the header
+- Yes, if the image is stored in DICOM format
+- Not directly: magnification depends on depth
+- Only for bones, as they attenuate the most
+
+::: objasnjenje
+A pixel is the sum of attenuation along the whole ray, and the beam is fan-shaped, so structures closer to the source are magnified more. Without the known imaging geometry, a size in millimetres is not reliable. [Slide: what projection means](../predavanja/nastanak-slike.qmd#projekcija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+PET snimak je u skupu sačuvan kao RGB slika sa mapom boja. Šta je problem?
+
+- Analizira se SUV, a mapa boja je samo prikaz
+- Nema problema, boje nose više informacija od sive
+- PET mora da se pretvori u HU pre analize
+- RGB ima tri kanala, pa je model tri puta sporiji
+
+::: objasnjenje
+Vrednost PET voksela je SUV: aktivnost normalizovana na ubrizganu dozu i masu pacijenta. Mapa boja je izbor za prikaz, a ne podatak. [Slajd: PET](../predavanja/nastanak-slike.qmd#pet)
+:::
+:::
+
+::: en
+A PET scan is stored in the dataset as an RGB image with a colour map. What is the problem?
+
+- You analyse the SUV; the colour map is a display
+- No problem, colour carries more than grey
+- PET must be converted to HU before analysis
+- RGB has three channels, so the model is slower
+
+::: objasnjenje
+The value of a PET voxel is the SUV: activity normalised by injected dose and body weight. The colour map is a display choice, not data. [Slide: PET](../predavanja/nastanak-slike.qmd#pet)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Agent učitava DICOM seriju (LPS) i čuva je kao NIfTI (RAS) bez promene orijentacije. Šta se može desiti?
+
+- Ništa, razlikuju se samo zapisi u zaglavlju
+- Intenziteti se preslikaju u drugi opseg
+- Razmak piksela se pogrešno pročita
+- Leva i desna strana mogu da se zamene
+
+::: objasnjenje
+DICOM koristi LPS, a NIfTI i mnoge biblioteke RAS. Bez konverzije osa se okreće, a greška strane tela se ne vidi golim okom na jednom preseku. [Slajd: koordinatni sistemi](../predavanja/sum-geometrija.qmd#koordinate)
+:::
+:::
+
+::: en
+The agent loads a DICOM series (LPS) and saves it as NIfTI (RAS) without changing the orientation. What can happen?
+
+- Nothing, only the header records differ
+- Intensities are mapped to a different range
+- The pixel spacing is read incorrectly
+- Left and right can be swapped
+
+::: objasnjenje
+DICOM uses LPS, while NIfTI and many libraries use RAS. Without conversion an axis is flipped, and a body-side error is invisible to the naked eye on a single slice. [Slide: coordinate systems](../predavanja/sum-geometrija.qmd#koordinate)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="r=0.80:1.20:0.01" odgovor="1000*(r-1)" tolerancija="1" decimale="0" jedinica="HU"}
+::: sr
+Linearni koeficijent atenuacije tkiva je {r} puta veći od koeficijenta vode. Kolika je vrednost u HU?
+
+::: objasnjenje
+HU = 1000 · (μ − μ_vode) / μ_vode = 1000 · (odnos − 1). Voda je 0 HU, a vazduh, sa μ ≈ 0, −1000 HU. [Slajd: Hounsfieldove jedinice](../predavanja/nastanak-slike.qmd#hu)
+:::
+:::
+
+::: en
+The linear attenuation coefficient of a tissue is {r} times that of water. What is its value in HU?
+
+::: objasnjenje
+HU = 1000 · (μ − μ_water) / μ_water = 1000 · (ratio − 1). Water is 0 HU, and air, with μ ≈ 0, is −1000 HU. [Slide: Hounsfield units](../predavanja/nastanak-slike.qmd#hu)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="L=-600|40|50|400; W=80|350|400|1500" odgovor="L-W/2" tolerancija="0.5" decimale="0" jedinica="HU"}
+::: sr
+Prozor ima centar L = {L} HU i širinu W = {W} HU. Ispod koje vrednosti HU je sve crno?
+
+::: objasnjenje
+Prozor pokriva opseg od L − W/2 do L + W/2. Sve ispod donje granice je crno, sve iznad gornje belo, i taj deo opsega se u PNG-u gubi. [Slajd: prozorovanje](../predavanja/nastanak-slike.qmd#prozorovanje)
+:::
+:::
+
+::: en
+A window has centre L = {L} HU and width W = {W} HU. Below which HU value is everything black?
+
+::: objasnjenje
+The window covers the range from L − W/2 to L + W/2. Everything below the lower limit is black and everything above the upper limit white, and that part of the range is lost in a PNG. [Slide: windowing](../predavanja/nastanak-slike.qmd#prozorovanje)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="k=1.5|2|2.5|3|4" odgovor="k*k" tolerancija="0.05" decimale="2"}
+::: sr
+Šum na snimku treba smanjiti {k} puta. Koliko puta veća doza je za to potrebna?
+
+::: objasnjenje
+Ako u piksel stigne N fotona, šum je √N, pa je SNR = √N. Šum k puta manji traži k² puta više fotona, dakle k² puta veću dozu. [Slajd: SNR i doza](../predavanja/sum-geometrija.qmd#snr)
+:::
+:::
+
+::: en
+The noise in an image needs to be reduced {k} times. How many times higher a dose does that require?
+
+::: objasnjenje
+If N photons reach a pixel, the noise is √N, so SNR = √N. Noise k times lower needs k² times more photons, so a k² times higher dose. [Slide: SNR and dose](../predavanja/sum-geometrija.qmd#snr)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="n=2000:20000:500; dx=0.5|0.7|0.9; dz=1|2.5|5" odgovor="n*dx*dx*dz/1000" tolerancija="1%" decimale="2" jedinica="ml"}
+::: sr
+Maska leve komore ima {n} voksela. Razmak voksela je {dx} × {dx} × {dz} mm. Kolika je zapremina u ml?
+
+::: objasnjenje
+Zapremina = broj voksela × dx · dy · dz (u mm³), a 1 ml = 1000 mm³. Ko zaboravi debljinu preseka, pogreši onoliko puta koliko je dz veće od 1 mm. [Slajd: anizotropija](../predavanja/sum-geometrija.qmd#anizotropija)
+:::
+:::
+
+::: en
+A left-ventricle mask has {n} voxels. The voxel spacing is {dx} × {dx} × {dz} mm. What is the volume in ml?
+
+::: objasnjenje
+Volume = number of voxels × dx · dy · dz (in mm³), and 1 ml = 1000 mm³. Whoever forgets the slice thickness is off by as many times as dz exceeds 1 mm. [Slide: anisotropy](../predavanja/sum-geometrija.qmd#anizotropija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Obrisali ste ime i ID iz zaglavlja MR snimka glave. Navedite dva načina na koja pacijent i dalje može da bude prepoznat.
+
+::: odgovor
+Na primer: privatna polja proizvođača u zaglavlju, koja ne čisti svaki alat; tekst upisan u same piksele; lice rekonstruisano iz MR snimka glave, koje softver za prepoznavanje lica može da prepozna; naziv fajla ili fascikle sa imenom ili datumom. [Slajd: šta snimak otkriva o pacijentu](../predavanja/nastanak-slike.qmd#privatnost)
+:::
+:::
+
+::: en
+You removed the name and ID from the header of a head MRI. Name two ways in which the patient can still be identified.
+
+::: odgovor
+For example: vendor private fields in the header, which not every tool removes; text written into the pixels themselves; a face reconstructed from a head MRI, which face-recognition software can recognise; a file or folder name containing a name or a date. [Slide: what an image reveals about the patient](../predavanja/nastanak-slike.qmd#privatnost)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Agent predlaže 3D mrežu sa jezgrom 3 × 3 × 3 na CT volumenima sa vokselima 0,4 × 0,4 × 5 mm. Šta je problem i šta biste uradili?
+
+::: odgovor
+Jezgro od tri voksela pokriva 1,2 mm u ravni, a 15 mm po z, pa model po z „vidi“ dvanaest puta dalje. Volumeni se obično najpre preuzorkuju na zajednički razmak (ili se bira anizotropno jezgro), a izbor razmaka se zapisuje kao deo metode. [Slajd: anizotropija](../predavanja/sum-geometrija.qmd#anizotropija)
+:::
+:::
+
+::: en
+The agent proposes a 3D network with a 3 × 3 × 3 kernel on CT volumes with 0.4 × 0.4 × 5 mm voxels. What is the problem and what would you do?
+
+::: odgovor
+A three-voxel kernel covers 1.2 mm in-plane but 15 mm along z, so the model 'sees' twelve times further along z. Volumes are usually first resampled to a common spacing (or an anisotropic kernel is chosen), and the choice of spacing is recorded as part of the method. [Slide: anisotropy](../predavanja/sum-geometrija.qmd#anizotropija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Trening je na CT presecima debljine 1 mm, a eksterni test na presecima od 5 mm, interpoliranim na 1 mm. Rezultat pada. Kako to tumačite i šta prijavljujete?
+
+::: odgovor
+Interpolacija daje lepšu sliku, ali ne vraća informaciju izgubljenu debljim presekom. Pad može da dolazi od podataka, a ne od modela. Prijavite debljinu preseka u oba skupa i, ako možete, rezultat po debljini preseka. [Slajd: preuzorkovanje](../predavanja/sum-geometrija.qmd#preuzorkovanje)
+:::
+:::
+
+::: en
+Training uses 1 mm CT slices, and the external test uses 5 mm slices interpolated to 1 mm. The result drops. How do you interpret this, and what do you report?
+
+::: odgovor
+Interpolation gives a nicer image but does not restore the information lost by the thicker slice. The drop may come from the data, not the model. Report the slice thickness in both sets and, if you can, the result by slice thickness. [Slide: resampling](../predavanja/sum-geometrija.qmd#preuzorkovanje)
+:::
+:::
+
+:::

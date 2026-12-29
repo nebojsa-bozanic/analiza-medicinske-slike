@@ -1,0 +1,672 @@
+---
+title: "[Šta slika nosi sa sobom: šum, obrada i geometrija]{.sr}[What an image carries: noise, processing and geometry]{.en}"
+subtitle: "[Analiza medicinske slike · M1 · predavanje 2]{.sr}[Medical Image Analysis · M1 · lecture 2]{.en}"
+pagetitle: "Šum, obrada i geometrija · Noise, processing and geometry"
+lang: sr-Latn
+resources:
+  - sum-geometrija/*.jpg
+  - sum-geometrija/*.png
+  - sum-geometrija/anim/*.mp4
+  - sum-geometrija/anim/*.jpg
+  - sum-geometrija/slike/*.png
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: sum-geometrija-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M1 · Osnove medicinskog snimanja](../moduli/m1-osnove-snimanja.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](sum-geometrija-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Animacije su napravljene u [Manim](https://www.manim.community/)-u; izvorni kod je u `predavanja/evaluacija/manim/geometrija.py`. Prethodno predavanje: [Kako nastaje medicinska slika](nastanak-slike.qmd).
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M1 · Fundamentals of medical imaging](../moduli/m1-osnove-snimanja.qmd). **This lecture is also available as slides:** [open slides](sum-geometrija-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). The animations were made with [Manim](https://www.manim.community/); the source code is in `predavanja/evaluacija/manim/geometrija.py`. Previous lecture: [How medical images are formed](nastanak-slike.qmd).
+:::
+:::
+:::
+
+## [Danas ćemo proći]{.sr}[Today's outline]{.en} {#pregled}
+
+::: sr
+1. Šum i doza: odakle dolazi šum i kako zavisi od signala
+2. Sirova slika i slika za prikaz
+3. Dimenzionalnost, preseci, MPR i anizotropija
+4. Interpolacija: slika i maska nisu isto
+5. Kontekst snimanja i koordinatni sistemi
+6. DICOM: zaglavlje koje morate da pročitate
+7. Zamke po temama projekata
+:::
+
+::: en
+1. Noise and dose: where noise comes from and how it depends on the signal
+2. Raw image and display image
+3. Dimensionality, slices, MPR and anisotropy
+4. Interpolation: an image and a mask are not the same
+5. Imaging context and coordinate systems
+6. DICOM: the header you have to read
+7. Pitfalls by project topic
+:::
+
+# [Šum i doza]{.sr}[Noise and dose]{.en} {#sum background-color="#4a4a4a"}
+
+## [Odakle dolazi šum]{.sr}[Where noise comes from]{.en} {#model-suma .novo}
+
+::: sr
+![](sum-geometrija/slike/sum-model-sr.png){width=85%}
+:::
+
+::: en
+![](sum-geometrija/slike/sum-model-en.png){width=85%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Detektor broji fotone, a broj fotona koji stigne u piksel je slučajan: ima Poissonovu raspodelu, čija je varijansa jednaka srednjoj vrednosti. To je **kvantni šum** i ne može se ukloniti boljim detektorom, samo većom dozom. Na njega se dodaje **elektronski šum** detektora i pojačavača, približno Gaussov i nezavisan od signala. Pri visokoj dozi dominira kvantni šum, a pri niskoj (fluoroskopija, iza debelih delova tela) elektronski postaje značajan. Ovaj Poisson–Gaussov model je osnova svake realistične simulacije rendgenskog šuma.
+:::
+::: en
+The detector counts photons, and the number of photons reaching a pixel is random: it follows a Poisson distribution, whose variance equals its mean. This is **quantum noise** and it cannot be removed by a better detector, only by a higher dose. On top of it comes the **electronic noise** of the detector and amplifier, approximately Gaussian and independent of the signal. At high dose quantum noise dominates; at low dose (fluoroscopy, behind thick parts of the body) electronic noise becomes significant. This Poisson–Gaussian model is the basis of every realistic simulation of X-ray noise.
+:::
+:::
+
+## [Doza i šum]{.sr}[Dose and noise]{.en} {#doza .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="sum-geometrija/anim/doza-sr.mp4" poster="sum-geometrija/anim/doza-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="sum-geometrija/anim/doza-en.mp4" poster="sum-geometrija/anim/doza-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+## [SNR raste sa korenom doze]{.sr}[SNR grows with the square root of dose]{.en} {#snr .novo .smaller .zbijeno}
+
+::: sr
+![](sum-geometrija/slike/sum-doza-sr.png){width=82%}
+:::
+
+::: en
+![](sum-geometrija/slike/sum-doza-en.png){width=82%}
+:::
+
+::: sr
+Ako u piksel stigne $N$ fotona, signal je $N$, a šum $\sqrt{N}$, pa je $\mathrm{SNR} = \sqrt{N}$. Duplo manji šum traži četiri puta veću dozu.
+:::
+
+::: en
+If $N$ photons reach a pixel, the signal is $N$ and the noise is $\sqrt{N}$, so $\mathrm{SNR} = \sqrt{N}$. Halving the noise requires four times the dose.
+:::
+
+::: {.za-analizu}
+::: sr
+Isti model sa istim snimkom radi različito na snimcima različite doze. Kada uporedite metode za suzbijanje šuma, prijavite rezultat po nivou doze, ne samo prosek (teme 03 i 04).
+:::
+::: en
+The same model performs differently on images of different dose. When comparing denoising methods, report the result per dose level, not only the average (topics 03 and 04).
+:::
+:::
+
+# [Sirova slika i slika za prikaz]{.sr}[Raw image and display image]{.en} {#obrada background-color="#4a4a4a"}
+
+## [Od detektora do ekrana]{.sr}[From detector to screen]{.en} {#lanac-obrade .novo}
+
+::: sr
+![](sum-geometrija/slike/lanac-obrade-sr.png){width=92%}
+:::
+
+::: en
+![](sum-geometrija/slike/lanac-obrade-en.png){width=92%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Detektor meri broj fotona $I$: iza gustog tkiva stiže malo fotona, pa je to područje tamno. Logaritam $p = -\ln(I/I_0)$ daje veličinu linearnu po tkivu, ali sa šumom koji je veći tamo gde je tkivo gušće (manje fotona, relativno veća fluktuacija). Na kraju uređaj primenjuje obradu za prikaz: izoštravanje, potiskivanje dinamike, krivu (LUT), a ponekad i invertovanje. Ta obrada je specifična za proizvođača, menja se sa verzijama softvera i retko je dokumentovana. Javni skupovi gotovo uvek sadrže samo poslednju, obrađenu sliku.
+:::
+::: en
+The detector measures the photon count $I$: few photons arrive behind dense tissue, so that area is dark. The logarithm $p = -\ln(I/I_0)$ gives a quantity that is linear in tissue, but with noise that is larger where tissue is denser (fewer photons, relatively larger fluctuation). Finally the device applies display processing: sharpening, dynamic-range compression, a curve (LUT), and sometimes inversion. This processing is vendor-specific, changes with software versions and is rarely documented. Public datasets almost always contain only the last, processed image.
+:::
+:::
+
+## [Šum na pravom mestu]{.sr}[Noise in the right place]{.en} {#sum-mesto .novo .smaller}
+
+::: sr
+![](sum-geometrija/slike/sum-na-pravom-mestu-sr.png){width=72%}
+:::
+
+::: en
+![](sum-geometrija/slike/sum-na-pravom-mestu-en.png){width=72%}
+:::
+
+::: {.za-analizu}
+::: sr
+Agent će za „realističan šum“ najčešće dodati Gaussov šum na PNG. Model naučen na takvim parovima uči pogrešnu raspodelu šuma i lošije radi na pravim snimcima. Šum se simulira u domenu sirovih podataka: Poisson za fotone, Gauss za elektroniku, pa tek onda log i obrada (tema 03).
+:::
+::: en
+For "realistic noise" an agent will most often add Gaussian noise to a PNG. A model trained on such pairs learns the wrong noise distribution and works worse on real images. Noise is simulated in the raw-data domain: Poisson for photons, Gaussian for the electronics, and only then the log and processing (topic 03).
+:::
+:::
+
+## [Šta još menja vrednosti piksela]{.sr}[What else changes pixel values]{.en} {#vrednosti .novo .smaller}
+
+::: sr
+- **Bitska dubina**: detektori daju 12–16 bita (4096–65 536 nivoa). PNG i JPG za prikaz imaju 8 bita (256 nivoa); fini kontrasti nestaju.
+- **MONOCHROME1 i MONOCHROME2**: u prvom je najmanja vrednost bela, u drugom crna. Isti snimak može biti sačuvan „naopako“; čitač to ispravlja pri prikazu, a vaš kod možda ne.
+- **Rescale Slope i Intercept**: vrednost u fajlu nije uvek fizička veličina; kod CT-a je HU = Slope · vrednost + Intercept.
+- **Prozor u zaglavlju** (Window Center/Width) je preporuka za prikaz, ne transformacija podataka.
+- **Natpisi i markeri** u pikselima: oznaka strane, ime ustanove, merne linije, kod ultrazvuka i podešavanja.
+:::
+
+::: en
+- **Bit depth**: detectors deliver 12–16 bits (4,096–65,536 levels). PNG and JPG for display have 8 bits (256 levels); fine contrasts disappear.
+- **MONOCHROME1 and MONOCHROME2**: in the first the smallest value is white, in the second black. The same image can be stored "inverted"; the viewer corrects this when displaying, but your code may not.
+- **Rescale Slope and Intercept**: the value in the file is not always the physical quantity; for CT, HU = Slope · value + Intercept.
+- **The window in the header** (Window Center/Width) is a display recommendation, not a transformation of the data.
+- **Text and markers** in the pixels: side markers, institution name, measurement lines, and for ultrasound the settings too.
+:::
+
+::: {.za-analizu}
+::: sr
+Ako u skupu pomešate snimke dva uređaja sa različitom obradom ili invertovanim prikazom, model lako nauči uređaj umesto nalaza. Pre treninga proverite raspodelu intenziteta po izvoru (M4, prečice).
+:::
+::: en
+If you mix images from two devices with different processing or inverted display in one dataset, a model easily learns the device instead of the finding. Before training, check the intensity distribution per source (M4, shortcuts).
+:::
+:::
+
+# [Dimenzionalnost i geometrija]{.sr}[Dimensionality and geometry]{.en} {#geometrija background-color="#4a4a4a"}
+
+## [Dimenzionalnost slika]{.sr}[Image dimensionality]{.en} {#dimenzionalnost .smaller}
+
+::: sr
+- 2D snimci: rendgen
+- 2D dinamički snimci: dinamički rendgen, ultrazvuk
+- 3D snimci: CT, MR, PET
+- 4D snimci: dinamički CT/MR, serija zapremina u vremenu
+:::
+
+::: en
+- 2D images: X-ray
+- 2D dynamic images: dynamic X-ray, ultrasound
+- 3D images: CT, MRI, PET
+- 4D images: dynamic CT/MRI, a series of volumes over time
+:::
+
+![](sum-geometrija/rtg-dinamicki.jpg){height=270px} ![](sum-geometrija/ct-4d-a.jpg){height=270px} ![](sum-geometrija/ct-4d-b.jpg){height=270px}
+
+::: sr
+[Levo: 2D dinamički snimak; sredina i desno: preseci iz 4D CT-a.]{.izvor-slike}
+:::
+
+::: en
+[Left: a 2D dynamic image; middle and right: slices from a 4D CT.]{.izvor-slike}
+:::
+
+## [3D snimci]{.sr}[3D images]{.en} {#3d}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Prikazuju celu zapreminu neke anatomije u tri dimenzije.
+- Osnovna jedinica je **voksel**.
+:::
+::: en
+- They show a whole volume of some anatomy in three dimensions.
+- The basic unit is the **voxel**.
+:::
+
+::: {.za-analizu}
+::: sr
+Jedan CT pregled od 512 × 512 × 300 voksela u 16 bita zauzima oko 150 MB. 3D mreža zato radi na isečcima (*patches*) ili na smanjenoj zapremini, i oba izbora menjaju šta model može da vidi.
+:::
+::: en
+One CT examination of 512 × 512 × 300 voxels at 16 bits takes about 150 MB. A 3D network therefore works on patches or on a downsampled volume, and both choices change what the model can see.
+:::
+:::
+:::
+::: {.column width="45%"}
+![](sum-geometrija/mr-glava-3d.jpg){width=80%}
+:::
+::::
+
+## [Prikaz 3D podataka]{.sr}[Displaying 3D data]{.en} {#preseci .zbijeno}
+
+:::: {.columns}
+::: {.column width="62%"}
+::: sr
+- 3D podatke je moguće prikazati samo kao 2D preseke.
+- Standardni preseci kroz telo: **sagitalni**, **koronalni**, **aksijalni** (transverzalni).
+- Lekari koriste ove nazive za orijentaciju kroz telo; svi snimci su obeleženi tom notacijom.
+- Npr. snimak pluća **PA** (postero-anteriorni): snop ide od leđa ka napred.
+:::
+::: en
+- 3D data can only be displayed as 2D slices.
+- The standard planes through the body: **sagittal**, **coronal**, **axial** (transverse).
+- Physicians use these names to orient themselves in the body; all images are labelled with this notation.
+- E.g. a **PA** (postero-anterior) chest image: the beam goes from the back to the front.
+:::
+
+::: {.za-analizu}
+::: sr
+PA i AP snimci pluća nisu isti: kod AP snimka (obično ležeći pacijent, teže stanje) srce izgleda veće. Ako su AP snimci češći kod bolesnih, model može da nauči projekciju umesto bolesti.
+:::
+::: en
+PA and AP chest images are not the same: on an AP image (usually a supine patient, a more severe condition) the heart looks larger. If AP images are more frequent among the sick, a model can learn the projection instead of the disease.
+:::
+:::
+:::
+::: {.column width="38%"}
+![](sum-geometrija/ravni-tela.jpg){width=75%}
+:::
+::::
+
+## [Multiplanarna rekonstrukcija (MPR)]{.sr}[Multiplanar reconstruction (MPR)]{.en} {#mpr}
+
+:::: {.columns}
+::: {.column width="40%"}
+::: sr
+- Prikaz zapremine kroz sva tri preseka istovremeno.
+:::
+::: en
+- Displaying a volume through all three planes at once.
+:::
+
+::: {.za-analizu}
+::: sr
+Koronalni i sagitalni presek se računaju iz aksijalnih preseka. Njihov kvalitet zavisi od debljine preseka i od toga da li je razmak između preseka ispravno pročitan iz zaglavlja.
+:::
+::: en
+Coronal and sagittal views are computed from the axial slices. Their quality depends on the slice thickness and on whether the spacing between slices was read correctly from the header.
+:::
+:::
+:::
+::: {.column width="60%"}
+![](sum-geometrija/mpr.jpg){width=90%}
+:::
+::::
+
+## [(An)izotropija]{.sr}[(An)isotropy]{.en} {#anizotropija .smaller}
+
+:::: {.columns}
+::: {.column width="62%"}
+::: sr
+- (Ne)jednakost rezolucije u svim prostornim pravcima.
+- Veličina voksela je pravilna (kocka) ili nepravilna (kvadar).
+- Sreće se u 3D modalitetima; obično osa po kojoj se rade preseci ima manju rezoluciju.
+- Mora da se uzme u obzir pri geometrijskim transformacijama i interpolaciji.
+:::
+::: en
+- (In)equality of resolution in all spatial directions.
+- The voxel size is regular (a cube) or irregular (a cuboid).
+- It occurs in 3D modalities; usually the axis along which slices are taken has lower resolution.
+- It must be taken into account in geometric transformations and interpolation.
+:::
+
+::: {.za-analizu}
+::: sr
+Zapremina je broj voksela × $d_x d_y d_z$. 3D konvolucija sa kockastim jezgrom na vokselima 0,4 × 0,4 × 5 mm „vidi“ dvanaest puta dalje po $z$ nego u ravni. Zato se volumeni često najpre preuzorkuju na zajednički razmak, a izbor tog razmaka je deo metode.
+:::
+::: en
+Volume is the number of voxels × $d_x d_y d_z$. A 3D convolution with a cubic kernel on 0.4 × 0.4 × 5 mm voxels "sees" twelve times further along $z$ than in-plane. That is why volumes are often first resampled to a common spacing, and the choice of that spacing is part of the method.
+:::
+:::
+:::
+::: {.column width="38%"}
+![$d_x = d_y < d_z$](sum-geometrija/anizotropija-kocka.png){width=70%}
+:::
+::::
+
+## [Debljina preseka]{.sr}[Slice thickness]{.en} {#debljina .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="sum-geometrija/anim/anizotropija-sr.mp4" poster="sum-geometrija/anim/anizotropija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="sum-geometrija/anim/anizotropija-en.mp4" poster="sum-geometrija/anim/anizotropija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Debeo presek usrednjava sve što se nalazi u njegovoj debljini (efekat delimične zapremine). Velika struktura dobija stepenaste ivice u koronalnom prikazu, a mala lezija se „razblaži“ sa okolnim tkivom: njen kontrast pada, a na najdebljim presecima može skoro da nestane. Volumen je sintetički: elipsoid sa jednim većim organom i jednom malom lezijom.
+:::
+::: en
+A thick slice averages everything within its thickness (the partial-volume effect). A large structure gets stair-step edges in the coronal view, and a small lesion is "diluted" with the surrounding tissue: its contrast drops, and on the thickest slices it can almost disappear. The volume is synthetic: an ellipsoid with one larger organ and one small lesion.
+:::
+:::
+
+## [Preuzorkovanje ne vraća izgubljeno]{.sr}[Resampling does not bring back what was lost]{.en} {#preuzorkovanje .novo .zbijeno}
+
+::: sr
+![](sum-geometrija/slike/anizotropija-sr.png){width=88%}
+:::
+
+::: en
+![](sum-geometrija/slike/anizotropija-en.png){width=88%}
+:::
+
+::: {.za-analizu}
+::: sr
+Interpolacija na tanje preseke daje lepšu sliku, ali ne i novu informaciju. Ako su test snimci deblji od trening snimaka, pad rezultata dolazi od podataka, ne od modela; prijavite debljinu preseka u oba skupa.
+:::
+::: en
+Interpolating to thinner slices gives a nicer image, but no new information. If the test images are thicker than the training images, the drop in performance comes from the data, not the model; report the slice thickness in both sets.
+:::
+:::
+
+## [Interpolacija: slika i maska]{.sr}[Interpolation: image and mask]{.en} {#interpolacija .novo}
+
+::: sr
+![](sum-geometrija/slike/interpolacija-maske-sr.png){width=95%}
+:::
+
+::: en
+![](sum-geometrija/slike/interpolacija-maske-en.png){width=95%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Kada se slika i maska preuzorkuju (promena razmaka, rotacija pri augmentaciji, registracija), moraju da prođu kroz **istu** geometrijsku transformaciju, ali ne i kroz istu interpolaciju. Slika se interpolira linearno ili kubno. Maska sa oznakama klasa interpolira se najbližim susedom; inače nastaju vrednosti koje nisu oznake (kod više klasa, prosek oznaka 1 i 3 je oznaka 2, koja tu ne postoji). Ovo je česta tiha greška u kodu koji piše agent.
+:::
+::: en
+When an image and its mask are resampled (a change of spacing, rotation in augmentation, registration), they must undergo the **same** geometric transformation, but not the same interpolation. The image is interpolated linearly or cubically. A mask with class labels is interpolated with the nearest neighbour; otherwise values appear that are not labels (with several classes, the average of labels 1 and 3 is label 2, which does not belong there). This is a common silent error in agent-written code.
+:::
+:::
+
+# [Kontekst i koordinate]{.sr}[Context and coordinates]{.en} {#kontekst background-color="#4a4a4a"}
+
+## [Kontekst snimanja je jako bitan]{.sr}[The imaging context matters a lot]{.en} {#kontekst-snimanja .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](sum-geometrija/koleno-marker-desno.jpg)
+:::
+::: {.column width="50%"}
+![](sum-geometrija/koleno-marker-levo.jpg)
+:::
+::::
+
+::: sr
+[Isti snimak, različito postavljen marker „R“. Koje je koleno desno?]{.pitanje}
+:::
+
+::: en
+[The same image, with the "R" marker placed differently. Which knee is the right one?]{.pitanje}
+:::
+
+::: {.za-analizu}
+::: sr
+Horizontalno okretanje kao augmentacija menja stranu tela: na snimku pluća srce završi desno, a kod zuba se menja numeracija (FDI). Okretanje je dozvoljeno samo ako zadatak ne zavisi od strane, i tada se okreće i oznaka.
+:::
+::: en
+Horizontal flipping as an augmentation changes the side of the body: on a chest image the heart ends up on the right, and for teeth the numbering (FDI) changes. Flipping is allowed only if the task does not depend on the side, and then the label is flipped too.
+:::
+:::
+
+## [Koordinatni sistemi]{.sr}[Coordinate systems]{.en} {#koordinate .novo}
+
+::: sr
+![](sum-geometrija/slike/koordinatni-sistemi-sr.png){width=95%}
+:::
+
+::: en
+![](sum-geometrija/slike/koordinatni-sistemi-en.png){width=95%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Postoje bar tri koordinatna sistema: indeksi niza u memoriji (red, kolona, presek), koordinate pacijenta u milimetrima i koordinate ekrana. DICOM zaglavlje daje vezu između prva dva: položaj prvog piksela, pravce redova i kolona i razmak piksela. DICOM koristi sistem LPS (x raste ka levoj strani pacijenta, y ka leđima, z ka glavi), dok NIfTI i mnoge biblioteke koriste RAS. Mešanje ovih konvencija daje slike okrenute ili preslikane kao u ogledalu, a da kod ne prijavi grešku.
+:::
+::: en
+There are at least three coordinate systems: array indices in memory (row, column, slice), patient coordinates in millimetres and screen coordinates. The DICOM header gives the link between the first two: the position of the first pixel, the directions of rows and columns and the pixel spacing. DICOM uses the LPS system (x increases towards the patient's left, y towards the back, z towards the head), while NIfTI and many libraries use RAS. Mixing these conventions produces images that are rotated or mirrored, without the code reporting an error.
+:::
+:::
+
+# [DICOM]{.sr}[DICOM]{.en} {#dicom-deo background-color="#4a4a4a"}
+
+## [Arhiviranje medicinskih snimaka i podataka]{.sr}[Archiving medical images and data]{.en} {#pacs .zbijeno}
+
+::: sr
+- Čuvaju se u PACS-u (*Picture Archiving and Communication System*), digitalnoj arhivi medicinskih snimaka.
+- Digitalni snimci obično sadrže dodatne relevantne podatke.
+- Razmenjuju se i čuvaju u formatu DICOM.
+:::
+
+::: en
+- They are stored in a PACS (Picture Archiving and Communication System), a digital archive of medical images.
+- Digital images usually contain additional relevant data.
+- They are exchanged and stored in the DICOM format.
+:::
+
+:::: {.columns}
+::: {.column width="55%"}
+![](sum-geometrija/pacs-arhiva.jpg){width=85%}
+:::
+::: {.column width="45%"}
+![](sum-geometrija/pacs-radnik.jpg){width=85%}
+:::
+::::
+
+## [DICOM standard i format]{.sr}[The DICOM standard and format]{.en} {#dicom .smaller}
+
+:::: {.columns}
+::: {.column width="48%"}
+::: sr
+- **DICOM**: *Digital Imaging and Communications in Medicine*.
+- Izdaje ga NEMA (SAD) u saradnji sa industrijom i naučnom zajednicom.
+- Definiše format slike i komunikacioni protokol za čuvanje i razmenu slika i pripadajućih podataka.
+- Format sa oznakama (*tag*) i vrednostima, fajl `.dcm`; sve informacije su u oznakama, uključujući i samu sliku (*Pixel Data*).
+:::
+::: en
+- **DICOM**: Digital Imaging and Communications in Medicine.
+- Published by NEMA (USA) in cooperation with industry and the scientific community.
+- Defines the image format and the communication protocol for storing and exchanging images and associated data.
+- A tag–value format, `.dcm` files; all information is in tags, including the image itself (*Pixel Data*).
+:::
+:::
+::: {.column width="52%"}
+![](sum-geometrija/dicom-zaglavlje.jpg)
+:::
+::::
+
+## [Zaglavlje koje morate da pročitate]{.sr}[The header you have to read]{.en} {#oznake-dicom .novo .smaller}
+
+::: sr
+| Oznaka | Ime | Šta se pokvari ako je zanemarite |
+|---|---|---|
+| (0028,0030) | PixelSpacing | sva merenja u mm; poređenje snimaka različitih uređaja |
+| (0018,0050) | SliceThickness | zapremina, MPR, 3D model (anizotropija) |
+| (0020,0032) | ImagePositionPatient | redosled preseka, položaj u telu |
+| (0020,0037) | ImageOrientationPatient | strana tela, nagnuti preseci |
+| (0028,1052/1053) | RescaleIntercept / Slope | HU vrednosti na CT-u |
+| (0028,0004) | PhotometricInterpretation | invertovane slike (MONOCHROME1) |
+| (0028,0101) | BitsStored | normalizacija, gubitak opsega |
+| (0008,0070) | Manufacturer | provera pomaka domena po uređaju |
+| (0010,0020) | PatientID | podela po pacijentu (posle anonimizacije: pseudonim) |
+:::
+
+::: en
+| Tag | Name | What breaks if you ignore it |
+|---|---|---|
+| (0028,0030) | PixelSpacing | every measurement in mm; comparing images from different devices |
+| (0018,0050) | SliceThickness | volume, MPR, 3D models (anisotropy) |
+| (0020,0032) | ImagePositionPatient | slice order, position in the body |
+| (0020,0037) | ImageOrientationPatient | body side, tilted slices |
+| (0028,1052/1053) | RescaleIntercept / Slope | HU values in CT |
+| (0028,0004) | PhotometricInterpretation | inverted images (MONOCHROME1) |
+| (0028,0101) | BitsStored | normalisation, loss of range |
+| (0008,0070) | Manufacturer | checking domain shift per device |
+| (0010,0020) | PatientID | patient-level split (after anonymisation: a pseudonym) |
+:::
+
+## [Primer: zaglavlje CT preseka glave]{.sr}[Example: the header of a head CT slice]{.en} {#primer-zaglavlja .novo}
+
+:::: {.columns}
+::: {.column width="48%"}
+```
+(0008,0060) Modality                 CT
+(0018,0015) BodyPartExamined         HEAD
+(0018,0060) KVP                      120
+(0018,0050) SliceThickness           5.00
+(0028,0010) Rows                     512
+(0028,0011) Columns                  512
+(0028,0030) PixelSpacing             [0.431, 0.431]
+(0020,0037) ImageOrientationPatient  [1, 0, 0,
+                                      0, 0.9272, -0.3746]
+(0028,0101) BitsStored               13
+(0028,0004) Photometric...           MONOCHROME2
+(0028,1052) RescaleIntercept         0
+(0028,1053) RescaleSlope             1
+(0028,1050) WindowCenter             40
+(0028,1051) WindowWidth              100
+```
+:::
+::: {.column width="52%" .smaller}
+::: sr
+- Polje snimanja: 512 × 0,431 ≈ 221 mm.
+- Voksel 0,43 × 0,43 × 5 mm: skoro **12 puta** deblji po $z$.
+- Pravac kolona (0; 0,927; −0,375): presek je nagnut za oko **22°** (nagib gantrija), nije čisto aksijalan.
+- Intercept je ovde 0. U drugom CT fajlu iz istog skupa test podataka intercept je −1024: isti HU, drugačije sačuvan.
+- Prozor 40/100 je samo preporuka za prikaz.
+:::
+::: en
+- Field of view: 512 × 0.431 ≈ 221 mm.
+- Voxel 0.43 × 0.43 × 5 mm: almost **12 times** thicker along $z$.
+- Column direction (0, 0.927, −0.375): the slice is tilted by about **22°** (gantry tilt), not purely axial.
+- The intercept here is 0. In another CT file from the same test-data collection the intercept is −1024: the same HU, stored differently.
+- The 40/100 window is only a display recommendation.
+:::
+
+::: {.izvor-slike}
+[Izvor: test podaci biblioteke pydicom (J2K_pixelrep_mismatch.dcm i CT_small.dcm).]{.sr}[Source: pydicom test data (J2K_pixelrep_mismatch.dcm and CT_small.dcm).]{.en}
+:::
+:::
+::::
+
+## [Šta se gubi konverzijom u PNG]{.sr}[What is lost in conversion to PNG]{.en} {#png .novo}
+
+::: sr
+- **Fizička jedinica i opseg**: HU ili 12–16 bita postaju 0–255 sa ugrađenim prozorom.
+- **Geometrija**: razmak piksela, debljina preseka, orijentacija i položaj u telu.
+- **Redosled i pripadnost**: koji preseci čine jedan volumen, kojem pacijentu i pregledu pripadaju.
+- **Kontekst snimanja**: uređaj, protokol, doza, projekcija (PA ili AP).
+- Ostaje ono što ne želite: natpisi i markeri ugrađeni u piksele.
+:::
+
+::: en
+- **Physical unit and range**: HU or 12–16 bits become 0–255 with a burned-in window.
+- **Geometry**: pixel spacing, slice thickness, orientation and position in the body.
+- **Order and membership**: which slices form one volume, which patient and examination they belong to.
+- **Imaging context**: device, protocol, dose, projection (PA or AP).
+- What stays is what you do not want: text and markers burned into the pixels.
+:::
+
+::: {.za-analizu}
+::: sr
+Ako je skup dat samo kao PNG, zapišite u dnevnik verifikacije šta ne možete da proverite (npr. podelu po pacijentu bez ID-ja) i kako to ograničava zaključak.
+:::
+::: en
+If the dataset is given only as PNG, record in the verification log what you cannot check (e.g. a patient-level split without IDs) and how that limits the conclusion.
+:::
+:::
+
+# [Zamke po temama]{.sr}[Pitfalls by topic]{.en} {#zamke-deo background-color="#4a4a4a"}
+
+## [Gde agent najčešće pogreši u vašoj temi]{.sr}[Where an agent most often goes wrong in your topic]{.en} {#zamke .novo .smaller .scrollable}
+
+::: sr
+| Tema | Zamka iz ovog modula | Kako proveriti |
+|---|---|---|
+| 01 · SPR iz DECT-a | vrednosti bez Rescale Slope/Intercept; dve energije nisu poravnate | HU vode ≈ 0 i vazduha ≈ −1000 na oba snimka |
+| 02 · Histopatologija | različit nivo piramide (µm po pikselu) u treningu i testu | zapisati µm/px za svaki isečak |
+| 03 · Šum na RTG | Gaussov šum dodat na obrađenu sliku | lokalna jačina šuma zavisi od signala? |
+| 04 · Fluoroskopija | susedni kadrovi u treningu i testu; elektronski šum pri niskoj dozi | podela po sekvenci; šum u tamnim delovima |
+| 05 · Mikrokalcifikacije | smanjivanje rezolucije; MONOCHROME1/2; strana dojke | veličina lezije u pikselima posle obrade |
+| 06 · Tumori mozga | MR bez normalizacije po snimku; preseci istog pacijenta | histogram intenziteta po pacijentu |
+| 07 · Endoskopija | kadrovi iste procedure; natpisi u uglu slike | podela po pacijentu; maskiranje natpisa |
+| 08 · Senke rebara | „čista“ ciljna slika je i sama obrađena | odakle je cilj i kako je nastao |
+| 09 · Zubi na 3D skenu | okretanje u ogledalu menja FDI oznake; koordinate u mm | augmentacija bez okretanja ili sa zamenom oznaka |
+| 10 · Kolimacija | piksel umesto mm; geometrija detektora | PixelSpacing i veličina detektora iz zaglavlja |
+:::
+
+::: en
+| Topic | Pitfall from this module | How to check |
+|---|---|---|
+| 01 · SPR from DECT | values without Rescale Slope/Intercept; the two energies not aligned | water HU ≈ 0 and air ≈ −1000 on both images |
+| 02 · Histopathology | a different pyramid level (µm per pixel) in training and test | record µm/px for every patch |
+| 03 · X-ray noise | Gaussian noise added to the processed image | does the local noise level depend on the signal? |
+| 04 · Fluoroscopy | neighbouring frames in training and test; electronic noise at low dose | split by sequence; noise in dark regions |
+| 05 · Microcalcifications | downscaling; MONOCHROME1/2; breast side | lesion size in pixels after processing |
+| 06 · Brain tumours | MRI without per-image normalisation; slices of the same patient | intensity histogram per patient |
+| 07 · Endoscopy | frames of the same procedure; text in the image corner | patient-level split; masking the text |
+| 08 · Rib shadows | the "clean" target image is itself processed | where the target comes from and how it was made |
+| 09 · Teeth on a 3D scan | mirroring changes FDI labels; coordinates in mm | augmentation without flips, or with label swapping |
+| 10 · Collimation | pixels instead of mm; detector geometry | PixelSpacing and detector size from the header |
+:::
+
+## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja .novo .zbijeno}
+
+::: sr
+1. Zašto aditivni Gaussov šum dodat na log-komprimovanu sliku nije realističan rendgenski šum?
+2. Snimak je napravljen sa četiri puta većom dozom. Koliko puta je manji šum?
+3. Kako anizotropija voksela utiče na računanje zapremine leve komore iz maski 2D preseka?
+4. Zašto se maska ne sme preuzorkovati linearnom interpolacijom, a slika sme?
+5. Gde u DICOM zaglavlju tražite razmak piksela, i šta se dešava sa merenjem u milimetrima ako ga zanemarite?
+6. Zašto je horizontalno okretanje loša augmentacija za snimke pluća?
+:::
+
+::: en
+1. Why is additive Gaussian noise added to a log-compressed image not realistic X-ray noise?
+2. An image was acquired with four times the dose. By what factor is the noise smaller?
+3. How does voxel anisotropy affect computing the left-ventricle volume from 2D slice masks?
+4. Why must a mask not be resampled with linear interpolation, while an image may?
+5. Where in the DICOM header do you find the pixel spacing, and what happens to a measurement in millimetres if you ignore it?
+6. Why is horizontal flipping a bad augmentation for chest images?
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .novo .smaller}
+
+::: sr
+1. J. T. Bushberg i sar. *The Essential Physics of Medical Imaging*, 4. izd. Wolters Kluwer, 2020. Poglavlja o kvalitetu slike, šumu i dozi.
+2. P. Suetens. *Fundamentals of Medical Imaging*, 3. izd. Cambridge University Press, 2017.
+3. [DICOM standard, deo 3: definicije objekata](https://dicom.nema.org/medical/dicom/current/output/html/part03.html) (Image Plane Module: položaj, orijentacija, razmak piksela).
+4. [NiBabel: koordinatni sistemi i afine transformacije](https://nipy.org/nibabel/coordinate_systems.html). Jasno objašnjenje veze voksel–milimetar.
+5. [SimpleITK: osnovni pojmovi](https://simpleitk.readthedocs.io/en/master/fundamentalConcepts.html) (slika kao fizički objekat: poreklo, razmak, pravac).
+6. [pydicom](https://pydicom.github.io/): čitanje DICOM-a u Python-u.
+7. Polazni slajdovi: AMS26-1 · Uvod i osnovni pojmovi (V. Petrović, N. Božanić).
+:::
+
+::: en
+1. J. T. Bushberg et al. *The Essential Physics of Medical Imaging*, 4th ed. Wolters Kluwer, 2020. Chapters on image quality, noise and dose.
+2. P. Suetens. *Fundamentals of Medical Imaging*, 3rd ed. Cambridge University Press, 2017.
+3. [DICOM standard, part 3: information object definitions](https://dicom.nema.org/medical/dicom/current/output/html/part03.html) (Image Plane Module: position, orientation, pixel spacing).
+4. [NiBabel: coordinate systems and affines](https://nipy.org/nibabel/coordinate_systems.html). A clear explanation of the voxel–millimetre link.
+5. [SimpleITK: fundamental concepts](https://simpleitk.readthedocs.io/en/master/fundamentalConcepts.html) (an image as a physical object: origin, spacing, direction).
+6. [pydicom](https://pydicom.github.io/): reading DICOM in Python.
+7. Original slides: AMS26-1 · Introduction and basic concepts (V. Petrović, N. Božanić).
+:::

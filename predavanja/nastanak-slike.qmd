@@ -1,0 +1,992 @@
+---
+title: "[Kako nastaje medicinska slika]{.sr}[How medical images are formed]{.en}"
+subtitle: "[Analiza medicinske slike · M1 · predavanje 1]{.sr}[Medical Image Analysis · M1 · lecture 1]{.en}"
+pagetitle: "Kako nastaje medicinska slika · How medical images are formed"
+lang: sr-Latn
+resources:
+  - nastanak-slike/*.jpg
+  - nastanak-slike/*.png
+  - nastanak-slike/anim/*.mp4
+  - nastanak-slike/anim/*.jpg
+  - nastanak-slike/slike/*.png
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: nastanak-slike-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M1 · Osnove medicinskog snimanja](../moduli/m1-osnove-snimanja.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](nastanak-slike-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Animacije su napravljene u [Manim](https://www.manim.community/)-u; izvorni kod je u `predavanja/evaluacija/manim/nastanak.py`.
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M1 · Fundamentals of medical imaging](../moduli/m1-osnove-snimanja.qmd). **This lecture is also available as slides:** [open slides](nastanak-slike-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). The animations were made with [Manim](https://www.manim.community/); the source code is in `predavanja/evaluacija/manim/nastanak.py`.
+:::
+:::
+:::
+
+## [Danas ćemo proći]{.sr}[Today's outline]{.en} {#pregled}
+
+::: sr
+1. Medicinska slika, dijagnostički proces i privatnost
+2. Zajednički okvir: kako bilo koji modalitet pravi sliku
+3. Rendgen: radiografija, mamografija, fluoroskopija, angiografija
+4. Kompjuterizovana tomografija: od projekcija do Hounsfieldovih jedinica
+5. Magnetna rezonanca, ultrazvuk, PET
+6. Endoskopija i digitalna histopatologija
+7. Pregled: šta piksel znači u kom modalitetu
+:::
+
+::: en
+1. Medical images, the diagnostic process and privacy
+2. A common frame: how any modality makes an image
+3. X-ray: radiography, mammography, fluoroscopy, angiography
+4. Computed tomography: from projections to Hounsfield units
+5. Magnetic resonance, ultrasound, PET
+6. Endoscopy and digital histopathology
+7. Overview: what a pixel means in each modality
+:::
+
+# [Medicinska slika]{.sr}[Medical images]{.en} {#medicinska-slika background-color="#4a4a4a"}
+
+## [Uvod u medicinsku sliku]{.sr}[Introduction to medical images]{.en} {#uvod}
+
+:::: {.columns}
+::: {.column width="52%"}
+::: sr
+- Medicinska slika je vizuelizacija telesnih struktura i tkiva (**anatomije**) i funkcija organa i organizma (**fiziologije**).
+- Služi za otkrivanje i procenu bolesti (**patologije**) i za praćenje terapije.
+:::
+::: en
+- A medical image is a visualisation of body structures and tissues (**anatomy**) and of the function of organs and of the organism (**physiology**).
+- It is used to detect and assess disease (**pathology**) and to monitor therapy.
+:::
+:::
+::: {.column width="48%"}
+![](nastanak-slike/ct-pregled.jpg)
+:::
+::::
+
+## [Medicinska dijagnostika]{.sr}[Medical diagnostics]{.en} {#dijagnostika .smaller}
+
+:::: {.columns}
+::: {.column width="60%"}
+::: sr
+- Proces određivanja koja bolest ili stanje objašnjava pacijentove simptome.
+- Grane: laboratorijske analize (krv, urin…), **medicinsko snimanje**, **patološki pregled tkiva**, napredne tehnike kao što je analiza DNK.
+- Dijagnostičke usluge „naručuju“ druge grane medicine:
+  - slomljena noga → rendgen
+  - pad na glavu → CT glave
+  - grudva u dojci → mamografija, pa biopsija i patologija
+- Snimanje se ponavlja na početku, tokom i na kraju lečenja.
+:::
+::: en
+- The process of determining which disease or condition explains the patient's symptoms.
+- Branches: laboratory tests (blood, urine…), **medical imaging**, **pathological examination of tissue**, advanced techniques such as DNA analysis.
+- Diagnostic services are "ordered" by other branches of medicine:
+  - broken leg → X-ray
+  - fall on the head → head CT
+  - breast lump → mammography, then biopsy and pathology
+- Imaging is repeated at the start, during and at the end of treatment.
+:::
+:::
+::: {.column width="40%"}
+![](nastanak-slike/laboratorija.jpg)
+:::
+::::
+
+## [Radiologija]{.sr}[Radiology]{.en} {#radiologija .zbijeno}
+
+::: sr
+- Grana medicine koja koristi medicinske snimke za dijagnozu i lečenje.
+- **Radiolozi** su glavni korisnici medicinskih slika i ciljna grupa ovog predmeta: oni koriste alate koje mi pravimo.
+- Njihov posao je da gledaju snimke i unose dijagnozu.
+:::
+
+::: en
+- The branch of medicine that uses medical images for diagnosis and treatment.
+- **Radiologists** are the main users of medical images and the target group of this course: they use the tools we build.
+- Their job is to look at images and enter a diagnosis.
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+![[Nekad]{.sr}[Then]{.en}](nastanak-slike/radiolozi-nekad.jpg){width=55%}
+:::
+::: {.column width="50%"}
+![[Sad]{.sr}[Now]{.en}](nastanak-slike/radiolog-sad.jpg){width=66%}
+:::
+::::
+
+## [Medicinski snimci]{.sr}[Medical images in practice]{.en} {#snimci .smaller}
+
+:::: {.columns}
+::: {.column width="40%"}
+::: sr
+- Snimanje uvek daje bar jedan, a obično nekoliko snimaka.
+- Prikazuju problematični deo anatomije, u različitim nivoima detalja i sa različitom vidljivošću struktura.
+- **Nije garantovano** da su simptomi vidljivi, ni svakome ko gleda.
+:::
+::: en
+- Imaging always yields at least one, and usually several, images.
+- They show the problematic part of the anatomy, at different levels of detail and with different visibility of structures.
+- It is **not guaranteed** that the symptoms are visible, or visible to everyone who looks.
+:::
+:::
+::: {.column width="35%"}
+![[CT: puknuće aneurizme abdominalne aorte]{.sr}[CT: ruptured abdominal aortic aneurysm]{.en}](nastanak-slike/ct-aneurizma.jpg)
+:::
+::: {.column width="25%"}
+![](nastanak-slike/rtg-koleno.jpg)
+:::
+::::
+
+## [Čitanje snimaka i izveštaj]{.sr}[Reading images and the report]{.en} {#citanje .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- **Čitanje snimaka** (*diagnostic reading*): radiolozi, ali i ortopedi, neurolozi…
+- Procena se zasniva na iskustvu stečenom godinama gledanja primera.
+- Rezultat je **dijagnostički izveštaj**: diktiran ili kucan, uglavnom slobodan tekst; za česte nalaze postoje gotove forme.
+- Izveštaji AI modela su obično vizuelni i numerički.
+:::
+::: en
+- **Diagnostic reading**: radiologists, but also orthopaedists, neurologists…
+- The assessment rests on experience gained over years of looking at examples.
+- The result is a **diagnostic report**: dictated or typed, mostly free text; standard forms exist for common findings.
+- Reports from AI models are usually visual and numerical.
+:::
+
+::: {.za-analizu}
+::: sr
+Oznake u javnim skupovima često su izvučene iz ovih izveštaja automatski (NLP). Takva oznaka nosi grešku i nesigurnost izveštaja, a „bez nalaza“ ponekad znači samo „nije pomenuto“.
+:::
+::: en
+Labels in public datasets are often extracted from these reports automatically (NLP). Such a label carries the report's error and uncertainty, and "no finding" sometimes only means "not mentioned".
+:::
+:::
+:::
+::: {.column width="45%"}
+![](nastanak-slike/citanje-snimaka.jpg){width=70%}
+
+![](nastanak-slike/izvestaj-ai.jpg){width=70%}
+:::
+::::
+
+## [Dijagnostički radni proces]{.sr}[The diagnostic workflow]{.en} {#radni-proces}
+
+::: sr
+![](nastanak-slike/slike/radni-proces-sr.png){width=92%}
+:::
+
+::: en
+![](nastanak-slike/slike/radni-proces-en.png){width=92%}
+:::
+
+## [Alati dijagnostičkog procesa]{.sr}[Tools of the diagnostic process]{.en} {#alati .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- RIS: zakazivanje
+- uređaji: snimanje
+- PACS: čuvanje snimaka
+- dijagnostičke stanice: obrada i unos dijagnoze
+- radni i poslovni proces se prepliću; ponuđačima usluga je poslovni deo nekad važniji od medicinskog
+- **automatizacija ovih koraka je naš posao**
+:::
+::: en
+- RIS: scheduling
+- devices: imaging
+- PACS: image storage
+- diagnostic workstations: processing and entering the diagnosis
+- the clinical and business workflows are intertwined; for service providers the business side is sometimes more important than the medical one
+- **automating these steps is our job**
+:::
+
+::: {.za-analizu}
+::: sr
+Skup za vaš projekat je nastao izvozom iz PACS-a: snimci su anonimizovani, često konvertovani i izabrani po nekom pravilu. Pitajte se šta je pri tome izgubljeno (zaglavlje, sirovi intenziteti) i ko nije ušao u skup.
+:::
+::: en
+The dataset for your project was created by exporting from a PACS: images were anonymised, often converted and selected by some rule. Ask what was lost on the way (header, raw intensities) and who did not make it into the dataset.
+:::
+:::
+:::
+::: {.column width="50%"}
+![](nastanak-slike/pacs-tok.png)
+:::
+::::
+
+## [Šta snimak otkriva o pacijentu]{.sr}[What an image reveals about the patient]{.en} {#privatnost .zbijeno}
+
+::: sr
+| Gde | Šta može da otkrije pacijenta |
+|---|---|
+| **DICOM zaglavlje** | ime, datum rođenja, ID, ustanova, datumi pregleda |
+| **privatna polja proizvođača** | bilo šta, a ne čisti ih svaki alat |
+| **pikseli** | ime upisano u samu sliku: ultrazvuk, stari i skenirani snimci |
+| **anatomija** | lice rekonstruisano iz MR glave: softver za prepoznavanje lica pogodio je 70 od 84 učesnika (Schwarz i sar., NEJM 2019) |
+
+: {tbl-colwidths="[30,70]"}
+
+Zdravstveni podaci su posebna kategorija ličnih podataka (GDPR, a u Srbiji Zakon o zaštiti podataka o ličnosti). Kod javnih skupova proverite kako su de-identifikovani, šta je ostalo i šta dozvoljava licenca.
+
+[Pravilo predmeta: agentu i onlajn alatima ne šaljete snimke, zaglavlja ni nazive fajlova koji mogu da otkriju pacijenta. Radite na de-identifikovanoj kopiji.]{.pitanje}
+:::
+
+::: en
+| Where | What can identify the patient |
+|---|---|
+| **DICOM header** | name, date of birth, ID, institution, examination dates |
+| **vendor private fields** | anything, and not every tool removes them |
+| **pixels** | a name written into the image itself: ultrasound, old and scanned images |
+| **anatomy** | a face reconstructed from a head MRI: face-recognition software matched 70 of 84 participants (Schwarz et al., NEJM 2019) |
+
+: {tbl-colwidths="[30,70]"}
+
+Health data are a special category of personal data (GDPR, and in Serbia the Law on Personal Data Protection). For public datasets, check how they were de-identified, what remains, and what the licence allows.
+
+[Course rule: you do not send the agent or online tools images, headers or file names that could identify a patient. Work on a de-identified copy.]{.pitanje}
+:::
+
+## [Analiza medicinske slike]{.sr}[Medical image analysis]{.en} {#analiza}
+
+::: sr
+Skup svih tehnika i algoritama koji na osnovu medicinske slike određuju neki podatak i/ili donose neki zaključak.
+:::
+
+::: en
+The set of all techniques and algorithms that, from a medical image, determine some quantity and/or reach some conclusion.
+:::
+
+![[Automatsko modeliranje: od niza MR preseka do 3D modela struktura mozga]{.sr}[Automatic modelling: from a stack of MR slices to a 3D model of brain structures]{.en}](nastanak-slike/modeliranje-3d.jpg){width=28%}
+
+## [Šta jeste, a šta nije slika za analizu]{.sr}[What is and what is not an image for analysis]{.en} {#jeste-nije}
+
+:::: {.columns}
+::: {.column width="50%"}
+![[Slike za analizu: snimci sa dijagnostičkih uređaja]{.sr}[Images for analysis: images from diagnostic devices]{.en}](nastanak-slike/jeste-za-analizu.jpg)
+:::
+::: {.column width="50%"}
+![[Nisu slike za analizu: 3D prikazi (*rendering*) i fotografije za prikaz]{.sr}[Not images for analysis: 3D renderings and display photographs]{.en}](nastanak-slike/nije-za-analizu.jpg)
+:::
+::::
+
+# [Zajednički okvir]{.sr}[A common frame]{.en} {#okvir background-color="#4a4a4a"}
+
+## [Kako bilo koji modalitet pravi sliku]{.sr}[How any modality makes an image]{.en} {#lanac .novo}
+
+::: sr
+![](nastanak-slike/slike/lanac-nastanka-sr.png)
+:::
+
+::: en
+![](nastanak-slike/slike/lanac-nastanka-en.png)
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Svi modaliteti prolaze isti lanac: neki oblik energije prolazi kroz telo ili iz njega izlazi, detektor meri šta je stiglo, a rekonstrukcija i obrada od toga prave sliku koja se čuva u DICOM-u zajedno sa zaglavljem. Model vidi samo kraj lanca. Ako ne znamo šta piksel meri, u kojoj jedinici, odakle dolazi šum i kakva je geometrija, ne znamo ni šta model sme da nauči, ni kako da proverimo da li je naučio pravu stvar.
+:::
+::: en
+All modalities go through the same chain: some form of energy passes through or leaves the body, a detector measures what arrived, and reconstruction and processing turn that into an image stored in DICOM together with its header. The model only sees the end of the chain. If we do not know what a pixel measures, in which unit, where the noise comes from and what the geometry is, we know neither what the model is allowed to learn nor how to check that it learned the right thing.
+:::
+:::
+
+## [Modaliteti snimanja]{.sr}[Imaging modalities]{.en} {#modaliteti .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Magnetna rezonanca (MR)
+- Rendgenski modaliteti
+  - kompjuterizovana tomografija (CT)
+  - angiografija
+  - digitalna radiografija, fluoroskopija, mamografija
+  - DEXA
+- Ultrazvuk
+- Pozitronska emisiona tomografija (PET)
+- Endoskopija
+- [Digitalna histopatologija]{.c-teal}
+:::
+::: en
+- Magnetic resonance imaging (MRI)
+- X-ray modalities
+  - computed tomography (CT)
+  - angiography
+  - digital radiography, fluoroscopy, mammography
+  - DEXA
+- Ultrasound
+- Positron emission tomography (PET)
+- Endoscopy
+- [Digital histopathology]{.c-teal}
+:::
+:::
+::: {.column width="45%"}
+![](nastanak-slike/mr-sagitalni.jpg){width=70%}
+:::
+::::
+
+# [Rendgen]{.sr}[X-ray]{.en} {#rendgen background-color="#4a4a4a"}
+
+## [Rendgen kao sistem]{.sr}[X-ray as a system]{.en} {#rendgen-sistem .novo}
+
+::: sr
+![](nastanak-slike/slike/rendgen-projekcija-sr.png){width=88%}
+:::
+
+::: en
+![](nastanak-slike/slike/rendgen-projekcija-en.png){width=88%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Cev emituje snop X-zraka, kolimator ga ograničava na polje koje nas zanima, a detektor iza pacijenta meri koliko je zračenja stiglo. Duž svakog zraka intenzitet opada eksponencijalno sa zbirom koeficijenata atenuacije $\mu$ tkiva kroz koja zrak prolazi (Beer–Lambertov zakon). Kost jako slabi snop, pluća (vazduh) skoro nimalo. Na prikazanom profilu visoka vrednost znači da je stiglo mnogo zračenja; na snimku za prikaz to su tamna pluća, jer se slika prikazuje kao negativ.
+:::
+::: en
+The tube emits an X-ray beam, the collimator restricts it to the field of interest, and the detector behind the patient measures how much radiation arrived. Along each ray the intensity falls exponentially with the sum of the attenuation coefficients $\mu$ of the tissues the ray passes through (the Beer–Lambert law). Bone attenuates the beam strongly, the lungs (air) hardly at all. On the profile shown, a high value means a lot of radiation arrived; on the display image these are the dark lungs, because the image is shown as a negative.
+:::
+:::
+
+## [Šta znači „projekcija“]{.sr}[What "projection" means]{.en} {#projekcija .novo .smaller}
+
+::: sr
+- Piksel je **zbir atenuacije duž celog zraka**: strukture na različitim dubinama se sabiraju i preklapaju.
+- Isti piksel može da dobije istu vrednost od tanke kosti ili od debljeg mekog tkiva.
+- Snop je lepezast, pa su strukture bliže izvoru **uvećane** više od onih uz detektor.
+- **Kolimacija** ograničava snop na polje od interesa: manja doza i manje rasejanog zračenja. Polje kolimacije se vidi na snimku kao oštra ivica.
+- Uzimanjem logaritma dobijamo veličinu linearnu po tkivu: $-\ln(I/I_0) = \int \mu\, ds$.
+:::
+
+::: en
+- A pixel is the **sum of attenuation along the whole ray**: structures at different depths add up and overlap.
+- The same pixel value can come from thin bone or from thicker soft tissue.
+- The beam is a fan, so structures closer to the source are **magnified** more than those near the detector.
+- **Collimation** restricts the beam to the field of interest: less dose and less scattered radiation. The collimation field is visible in the image as a sharp edge.
+- Taking the logarithm gives a quantity that is linear in tissue: $-\ln(I/I_0) = \int \mu\, ds$.
+:::
+
+::: {.za-analizu}
+::: sr
+Projekcija nema treću dimenziju: dubinu, debljinu i veličinu u milimetrima ne možete direktno izmeriti bez poznate geometrije snimanja. Polje kolimacije, markeri i natpisi su deo slike koji model lako „nauči“ umesto anatomije (teme 03, 08, 10).
+:::
+::: en
+A projection has no third dimension: depth, thickness and size in millimetres cannot be measured directly without the known imaging geometry. The collimation field, markers and labels are parts of the image that a model easily "learns" instead of the anatomy (topics 03, 08, 10).
+:::
+:::
+
+## [Digitalna radiografija (DR)]{.sr}[Digital radiography (DR)]{.en} {#dr .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- Klasično rendgensko snimanje, ali umesto filma digitalni detektor.
+- Snimak je projekcija anatomije na ravan detektora iza nje.
+- Oko 60% svih pregleda snimanjem.
+:::
+::: en
+- Classical X-ray imaging, but with a digital detector instead of film.
+- The image is a projection of the anatomy onto the detector plane behind it.
+- About 60% of all imaging examinations.
+:::
+
+::: {.za-analizu}
+::: sr
+Uređaj ne isporučuje sirove intenzitete, nego sliku obrađenu za prikaz (log, izoštravanje, LUT), i ta obrada se razlikuje od proizvođača do proizvođača. Detalji su u sledećem predavanju (M1-2).
+:::
+::: en
+The device does not deliver raw intensities but an image processed for display (log, sharpening, LUT), and that processing differs between manufacturers. Details are in the next lecture (M1-2).
+:::
+:::
+:::
+::: {.column width="25%"}
+![](nastanak-slike/dr-koleno.jpg)
+:::
+::: {.column width="30%"}
+![](nastanak-slike/dr-pluca.jpg){width=90%}
+
+![](nastanak-slike/dr-uredjaj.jpg){width=55%}
+:::
+::::
+
+## [Atenuacija zavisi od energije]{.sr}[Attenuation depends on energy]{.en} {#energija .novo}
+
+::: sr
+![](nastanak-slike/slike/atenuacija-energija-sr.png){width=90%}
+:::
+
+::: en
+![](nastanak-slike/slike/atenuacija-energija-en.png){width=90%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Koeficijent atenuacije nije konstanta tkiva, nego zavisi od energije fotona. Na niskim energijama dominira fotoelektrični efekat, koji jako zavisi od atomskog broja, pa se tkiva najviše razlikuju. Zato mamografija koristi niske napone cevi (oko 25–32 kVp): masno i žlezdano tkivo dojke su slični, a razlika među njima je najveća upravo na niskim energijama. Desno: jod (kontrastno sredstvo) ima K-ivicu na 33,2 keV i menja se sa energijom mnogo više od kosti. Kada isti presek snimimo na dve energije, odnos dva merenja je različit za različite materijale, i na tome se zasniva dvoenergetski CT.
+:::
+::: en
+The attenuation coefficient is not a constant of the tissue; it depends on photon energy. At low energies the photoelectric effect dominates, which depends strongly on atomic number, so tissues differ the most. That is why mammography uses low tube voltages (about 25–32 kVp): adipose and glandular breast tissue are similar, and the difference between them is largest exactly at low energies. Right: iodine (the contrast agent) has a K-edge at 33.2 keV and changes with energy much more than bone. When the same slice is imaged at two energies, the ratio of the two measurements differs between materials, and dual-energy CT is built on that.
+:::
+:::
+
+## [Mamografija]{.sr}[Mammography]{.en} {#mamografija .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="48%"}
+::: sr
+- Poseban vid radiografije: cilj je isključivo dojka, meko tkivo.
+- Zraci niže energije, da bi se povećao kontrast.
+- Obično četiri snimka: svaka dojka iz dva pravca (**CC** i **MLO**).
+- Snimci odražavaju gustinu tkiva i prikazuju se kao negativ; dojka ima mnogo mogućih struktura i gustina.
+:::
+::: en
+- A special kind of radiography: the target is only the breast, soft tissue.
+- Lower-energy rays, to increase contrast.
+- Usually four images: each breast from two directions (**CC** and **MLO**).
+- The images reflect tissue density and are shown as a negative; the breast has many possible structures and densities.
+:::
+
+::: {.za-analizu}
+::: sr
+Mikrokalcifikacije su velike 0,1–1 mm, a piksel detektora 50–100 µm: lezija zauzima samo nekoliko piksela. Smanjivanje snimka na 512 × 512 da bi „stao“ u mrežu ih briše (tema 05). Nezavisna jedinica je pacijentkinja, ne snimak: četiri snimka iste osobe ne smeju biti razdvojena.
+:::
+::: en
+Microcalcifications are 0.1–1 mm in size and the detector pixel is 50–100 µm: a lesion covers only a few pixels. Downscaling the image to 512 × 512 so that it "fits" the network erases them (topic 05). The independent unit is the patient, not the image: the four images of one person must not be split.
+:::
+:::
+:::
+::: {.column width="52%"}
+![[Projekcije CC (levo) i MLO (desno)]{.sr}[CC (left) and MLO (right) views]{.en}](nastanak-slike/mamografija-cc-mlo.jpg){width=72%}
+
+![[Različite gustine dojke]{.sr}[Different breast densities]{.en}](nastanak-slike/mamografija-gustine.jpg){width=62%}
+:::
+::::
+
+## [Fluoroskopija]{.sr}[Fluoroscopy]{.en} {#fluoroskopija .smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+::: sr
+- Dinamičko snimanje telesnih funkcija X-zracima: organi za varenje, disanje…
+- Promenljiva vremenska rezolucija, od nekoliko do tridesetak kadrova u sekundi.
+- **Niska doza po kadru** i dosta šuma u slikama.
+- Rezultat je dinamička slika: niz slika u vremenu.
+:::
+::: en
+- Dynamic X-ray imaging of body functions: digestive organs, breathing…
+- Variable temporal resolution, from a few to about thirty frames per second.
+- **Low dose per frame** and a lot of noise in the images.
+- The result is a dynamic image: a sequence of images over time.
+:::
+
+::: {.za-analizu}
+::: sr
+Doza po kadru je oko sto puta manja nego kod pojedinačnog snimka, pa je šum glavni problem. Uređaj šum smanjuje usrednjavanjem susednih kadrova, a pokret tada pravi „duhove“. Susedni kadrovi su skoro isti: nezavisna jedinica je sekvenca ili procedura, ne kadar (tema 04).
+:::
+::: en
+The dose per frame is roughly a hundred times lower than for a single radiograph, so noise is the main problem. The device reduces noise by averaging neighbouring frames, and motion then creates "ghosts". Neighbouring frames are almost identical: the independent unit is the sequence or the procedure, not the frame (topic 04).
+:::
+:::
+:::
+::: {.column width="42%"}
+![](nastanak-slike/fluoroskopija.jpg){width=80%}
+:::
+::::
+
+## [Angiografija]{.sr}[Angiography]{.en} {#angiografija .smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- Dinamičko snimanje kontrasta u krvotoku X-zracima.
+- Obično velika vremenska rezolucija.
+- U hirurgiji služi za navigaciju kroz telo u realnom vremenu.
+:::
+::: en
+- Dynamic X-ray imaging of contrast in the bloodstream.
+- Usually high temporal resolution.
+- In surgery it is used for navigation through the body in real time.
+:::
+
+::: {.za-analizu}
+::: sr
+Kod digitalne suptrakcione angiografije (DSA) od snimka sa kontrastom oduzima se snimak pre kontrasta, pa ostaju samo krvni sudovi. Svaki pokret pacijenta između dva snimka ostavlja artefakt; zato je registracija slika (M2) deo ovog modaliteta.
+:::
+::: en
+In digital subtraction angiography (DSA) the pre-contrast image is subtracted from the contrast image, leaving only the vessels. Any patient motion between the two images leaves an artefact; that is why image registration (M2) is part of this modality.
+:::
+:::
+:::
+::: {.column width="55%"}
+```{=html}
+<video class="ams-media" src="nastanak-slike/anim/angiografija.mp4" poster="nastanak-slike/anim/angiografija.jpg" controls muted loop playsinline preload="metadata"></video>
+```
+:::
+::::
+
+# [Kompjuterizovana tomografija]{.sr}[Computed tomography]{.en} {#ct background-color="#4a4a4a"}
+
+## [Kompjuterizovana tomografija (CT)]{.sr}[Computed tomography (CT)]{.en} {#ct-uvod}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- 3D snimak tela, tomografska rekonstrukcija iz projekcija X-zraka.
+- Meri propustljivost tkiva za X-zrake, okvirno srazmernu gustini.
+- Prikazuje gustinu tkiva u svakom elementu zapremine (**vokselu**).
+:::
+::: en
+- A 3D image of the body, a tomographic reconstruction from X-ray projections.
+- It measures how much tissue transmits X-rays, roughly proportional to density.
+- It shows tissue density in every volume element (**voxel**).
+:::
+:::
+::: {.column width="30%"}
+![](nastanak-slike/ct-uredjaj.jpg)
+:::
+::: {.column width="25%"}
+![](nastanak-slike/ct-glava.jpg)
+:::
+::::
+
+## [Od projekcija do preseka]{.sr}[From projections to a slice]{.en} {#rekonstrukcija .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="nastanak-slike/anim/ct-povratna-projekcija-sr.mp4" poster="nastanak-slike/anim/ct-povratna-projekcija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="nastanak-slike/anim/ct-povratna-projekcija-en.mp4" poster="nastanak-slike/anim/ct-povratna-projekcija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Cev i detektor se okreću oko pacijenta i za svaki ugao beleže jednu projekciju. Sve projekcije zajedno čine **sinogram**. Ako svaku projekciju „razmažemo“ nazad duž zraka iz kojih je nastala i saberemo, dobijamo zamućenu sliku, jer centar dobija doprinos iz svih pravaca. Kada svaku projekciju pre razmazivanja filtriramo (ramp filtar pojačava visoke frekvencije), zamućenje nestaje: to je **filtrirana povratna projekcija** (FBP). Savremeni uređaji koriste i iterativnu rekonstrukciju i rekonstrukciju dubokim učenjem, ali ideja je ista.
+:::
+::: en
+The tube and detector rotate around the patient and record one projection for each angle. All projections together form the **sinogram**. If each projection is "smeared" back along the rays it came from and the results are summed, we get a blurred image, because the centre receives contributions from every direction. If each projection is filtered before smearing (the ramp filter boosts high frequencies), the blur disappears: this is **filtered back-projection** (FBP). Modern scanners also use iterative and deep-learning reconstruction, but the idea is the same.
+:::
+:::
+
+## [Rekonstrukcija u jednoj slici]{.sr}[Reconstruction in one picture]{.en} {#rekonstrukcija-slika .novo}
+
+::: sr
+![](nastanak-slike/slike/ct-rekonstrukcija-sr.png){width=92%}
+:::
+
+::: en
+![](nastanak-slike/slike/ct-rekonstrukcija-en.png){width=92%}
+:::
+
+::: {.za-analizu}
+::: sr
+Šum, oštrina i artefakti CT preseka zavise od doze i od izbora rekonstrukcionog filtra (*kernel*): „oštar“ kernel za kost i pluća, „mek“ za meka tkiva. Isti pacijent rekonstruisan sa dva kernela daje dve različite slike; model treniran na jednom kernelu može lošije raditi na drugom.
+:::
+::: en
+Noise, sharpness and artefacts of a CT slice depend on dose and on the choice of reconstruction filter (*kernel*): a "sharp" kernel for bone and lung, a "soft" one for soft tissue. The same patient reconstructed with two kernels gives two different images; a model trained on one kernel may work worse on the other.
+:::
+:::
+
+## [Hounsfieldove jedinice]{.sr}[Hounsfield units]{.en} {#hu .novo}
+
+::: sr
+![](nastanak-slike/slike/hu-skala-sr.png){width=78%}
+:::
+
+::: en
+![](nastanak-slike/slike/hu-skala-en.png){width=78%}
+:::
+
+::: sr
+CT je jedini modalitet u ovom predavanju čiji piksel ima **apsolutnu jedinicu**: voda je 0 HU, vazduh −1000 HU, na svakom uređaju.
+:::
+
+::: en
+CT is the only modality in this lecture whose pixel has an **absolute unit**: water is 0 HU and air is −1000 HU, on every scanner.
+:::
+
+## [CT: šta najbolje prikazuje]{.sr}[CT: what it shows best]{.en} {#ct-prikaz}
+
+:::: {.columns}
+::: {.column width="40%"}
+::: sr
+- Kao svi rendgenski modaliteti, najbolje prikazuje koštane strukture.
+- Pregledi su brzi i dobre rezolucije, ali uključuju zračenje.
+:::
+::: en
+- Like all X-ray modalities, it shows bony structures best.
+- Examinations are fast and of good resolution, but involve radiation.
+:::
+:::
+::: {.column width="30%"}
+![](nastanak-slike/ct-koronalni.jpg)
+:::
+::: {.column width="30%"}
+![](nastanak-slike/ct-grudni.jpg)
+:::
+::::
+
+## [Prozorovanje]{.sr}[Windowing]{.en} {#prozorovanje .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="nastanak-slike/anim/prozorovanje-sr.mp4" poster="nastanak-slike/anim/prozorovanje-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="nastanak-slike/anim/prozorovanje-en.mp4" poster="nastanak-slike/anim/prozorovanje-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+CT ima oko 4000 mogućih vrednosti, a ekran i oko razlikuju mnogo manje nivoa sive. Prozor (širina $W$ i centar $L$) bira opseg HU koji se razvlači na celu skalu sive; sve ispod je crno, sve iznad belo. Radiolog menja prozor dok gleda isti presek. Primer preseka je iz test podataka biblioteke [pydicom](https://pydicom.github.io/).
+:::
+::: en
+CT has about 4000 possible values, while the screen and the eye distinguish far fewer grey levels. The window (width $W$ and centre $L$) selects the HU range that is stretched over the whole grey scale; everything below is black and everything above is white. The radiologist changes the window while looking at the same slice. The example slice is from the test data of the [pydicom](https://pydicom.github.io/) library.
+:::
+:::
+
+## [Prozor nije podatak]{.sr}[A window is not data]{.en} {#prozor-podatak .novo .zbijeno}
+
+::: sr
+![](nastanak-slike/slike/prozorovanje-sr.png){width=70%}
+:::
+
+::: en
+![](nastanak-slike/slike/prozorovanje-en.png){width=70%}
+:::
+
+::: {.za-analizu}
+::: sr
+Ulaz u model pravite vi: izaberite opseg HU svesno (jedan prozor, ili više prozora kao više kanala) i zapišite ga. Skupovi u PNG/JPG formatu već imaju „ugrađen“ prozor: sve van njega je nepovratno izgubljeno.
+:::
+::: en
+You build the model input: choose the HU range deliberately (one window, or several windows as several channels) and write it down. Datasets in PNG/JPG format already have a "burned-in" window: everything outside it is irreversibly lost.
+:::
+:::
+
+## [Dvoenergetski CT]{.sr}[Dual-energy CT]{.en} {#dect .novo .smaller}
+
+::: sr
+- Isti presek se snima sa **dva spektra** (npr. 80 i 140 kVp): dve cevi, brzo prebacivanje napona ili detektor sa dva sloja.
+- Dva merenja po vokselu → dve nepoznate: svaki voksel se predstavlja kao smeša dva osnovna materijala (npr. voda i jod).
+- Iz toga se računaju:
+  - virtuelne monoenergetske slike
+  - mape joda i virtuelni snimak bez kontrasta
+  - efektivni atomski broj i elektronska gustina
+- U planiranju terapije protonima iz ovoga se procenjuje **relativna zaustavna moć** (SPR) tkiva.
+:::
+
+::: en
+- The same slice is acquired with **two spectra** (e.g. 80 and 140 kVp): two tubes, fast voltage switching or a dual-layer detector.
+- Two measurements per voxel → two unknowns: each voxel is represented as a mixture of two basis materials (e.g. water and iodine).
+- From this one computes:
+  - virtual monoenergetic images
+  - iodine maps and a virtual non-contrast image
+  - effective atomic number and electron density
+- In proton therapy planning, the **stopping-power ratio** (SPR) of tissue is estimated from these.
+:::
+
+::: {.za-analizu}
+::: sr
+Ovde je izlaz modela fizička veličina sa jedinicom, a ne oznaka: greška se meri u procentima ili milimetrima dometa snopa, i proverava se na fantomu sa poznatim materijalima (tema 01).
+:::
+::: en
+Here the model output is a physical quantity with a unit, not a label: the error is measured in percent or in millimetres of beam range, and is checked on a phantom with known materials (topic 01).
+:::
+:::
+
+# [Magnetna rezonanca, ultrazvuk, PET]{.sr}[MRI, ultrasound, PET]{.en} {#mr-uz-pet background-color="#4a4a4a"}
+
+## [Magnetna rezonanca]{.sr}[Magnetic resonance imaging]{.en} {#mr .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Modalitet namenjen snimanju mekih tkiva.
+- 3D slika unutrašnjih struktura na osnovu relaksacije atoma vodonika u indukovanom magnetnom polju.
+- Više tipova snimaka, zavisno od **sekvence**: T1, T2, FLAIR, T1 sa kontrastom…
+- Najviše se koristi za tumore i povrede mekih tkiva: kičma, koleno…
+- Ograničenja: rezolucija, odnos signal–šum, dužina pregleda, komfor i cena uređaja.
+:::
+::: en
+- A modality intended for imaging soft tissue.
+- A 3D image of internal structures based on the relaxation of hydrogen atoms in an induced magnetic field.
+- Several image types depending on the **sequence**: T1, T2, FLAIR, contrast-enhanced T1…
+- Used mostly for tumours and soft-tissue injuries: spine, knee…
+- Limitations: resolution, signal-to-noise ratio, examination time, comfort and the cost of the device.
+:::
+:::
+::: {.column width="45%"}
+![](nastanak-slike/mr-uredjaj.png){width=85%}
+:::
+::::
+
+## [MR sekvence]{.sr}[MR sequences]{.en} {#mr-sekvence}
+
+::: sr
+Isti presek mozga snimljen različitim sekvencama: svaka ističe drugo svojstvo tkiva.
+:::
+
+::: en
+The same brain slice acquired with different sequences: each highlights a different tissue property.
+:::
+
+:::: {.columns}
+::: {.column width="25%"}
+![FLAIR](nastanak-slike/mr-flair.jpg){width=100%}
+:::
+::: {.column width="25%"}
+![T2\*](nastanak-slike/mr-t2-gre.jpg){width=100%}
+:::
+::: {.column width="25%"}
+![[T1 + kontrast]{.sr}[T1 + contrast]{.en}](nastanak-slike/mr-t1-kontrast.jpg){width=100%}
+:::
+::: {.column width="25%"}
+![T2](nastanak-slike/mr-t2.jpg){width=100%}
+:::
+::::
+
+## [MR za analizu]{.sr}[MRI for analysis]{.en} {#mr-analiza .novo .smaller}
+
+::: sr
+- **Nema apsolutne jedinice**: ista materija daje različite vrednosti na različitim uređajima, protokolima, pa i pregledima. Normalizacija se radi po snimku (npr. z-skor unutar mozga), ne globalno.
+- **Nehomogenost polja** (*bias field*): isto tkivo je svetlije na jednom kraju snimka nego na drugom.
+- Više sekvenci istog pacijenta = više kanala ulaza, ali samo ako su **poravnate** (registracija, M2).
+- Vokseli su često **anizotropni** (npr. 0,5 × 0,5 × 5 mm): 3D model mora to da zna (M1-2).
+:::
+
+::: en
+- **No absolute unit**: the same tissue gives different values on different scanners, protocols and even examinations. Normalisation is done per image (e.g. a z-score within the brain), not globally.
+- **Field inhomogeneity** (*bias field*): the same tissue is brighter at one end of the image than at the other.
+- Several sequences of the same patient = several input channels, but only if they are **aligned** (registration, M2).
+- Voxels are often **anisotropic** (e.g. 0.5 × 0.5 × 5 mm): a 3D model has to know this (M1-2).
+:::
+
+::: {.za-analizu}
+::: sr
+Model koji radi odlično na snimcima jednog proizvođača često je lošiji na drugom (pomak domena, M4). Proverite da li su trening i test sa istog uređaja (tema 06).
+:::
+::: en
+A model that works very well on images from one manufacturer is often worse on another (domain shift, M4). Check whether training and test come from the same scanner (topic 06).
+:::
+:::
+
+## [Ultrazvuk]{.sr}[Ultrasound]{.en} {#uz .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Meri odbijanje ultrazvučnih talasa od granica tkiva.
+- Pravi dinamičku sliku u pravilnim intervalima.
+- 2D snimci; savremeni uređaji imaju i 3D rekonstrukciju.
+- Primena značajno raste zbog sve boljeg kvaliteta i obrade signala.
+:::
+::: en
+- Measures the reflection of ultrasound waves from tissue boundaries.
+- Produces a dynamic image at regular intervals.
+- 2D images; modern devices also offer 3D reconstruction.
+- Its use is growing considerably thanks to better image quality and signal processing.
+:::
+
+::: {.za-analizu}
+::: sr
+Zrnasta tekstura (*speckle*) je deo signala, a ne običan šum. Slika zavisi od operatera: ugao, pritisak i podešavanja menjaju izgled iste strukture. Izvezene slike često sadrže natpise i markere merenja, koji su lak trag za model (prečica, M4).
+:::
+::: en
+The granular texture (*speckle*) is part of the signal, not ordinary noise. The image depends on the operator: angle, pressure and settings change the appearance of the same structure. Exported images often contain text and measurement markers, which are an easy cue for a model (shortcut, M4).
+:::
+:::
+:::
+::: {.column width="50%"}
+![](nastanak-slike/uz-snimak.jpg){width=75%}
+:::
+::::
+
+## [Pozitronska emisiona tomografija (PET)]{.sr}[Positron emission tomography (PET)]{.en} {#pet .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- 3D slika na osnovu gama zraka koje emituje radioaktivni obeleživač (*tracer*) ubrizgan u krv.
+- Prikazuje mesta sa najvećim metabolizmom i prokrvljenošću; tumori regrutuju lokalni krvotok da bi rasli.
+- Niska rezolucija i u prostoru i u kontrastu.
+- Sirovi podaci su jednobojni, ali se obično prikazuju mapom boja i kombinuju sa anatomskim modalitetom (PET/CT).
+:::
+::: en
+- A 3D image based on gamma rays emitted by a radioactive tracer injected into the blood.
+- Shows the places with the highest metabolism and blood supply; tumours recruit local blood supply to grow.
+- Low resolution in both space and contrast.
+- The raw data are monochrome, but are usually shown with a colour map and combined with an anatomical modality (PET/CT).
+:::
+
+::: {.za-analizu}
+::: sr
+Vrednost se izražava kao SUV: aktivnost u vokselu normalizovana na ubrizganu dozu i masu pacijenta. Mapa boja je samo prikaz; analizira se SUV, ne RGB slika.
+:::
+::: en
+The value is expressed as SUV: the activity in the voxel normalised by the injected dose and the patient's body weight. The colour map is only a display; one analyses the SUV, not the RGB image.
+:::
+:::
+:::
+::: {.column width="18%"}
+![](nastanak-slike/pet-telo.jpg)
+:::
+::: {.column width="32%"}
+![](nastanak-slike/pet-mapa-boja.jpg){width=45%}
+
+![PET · CT · PET/CT](nastanak-slike/pet-ct.jpg)
+:::
+::::
+
+# [Endoskopija i histopatologija]{.sr}[Endoscopy and histopathology]{.en} {#endo-histo background-color="#4a4a4a"}
+
+## [Endoskopija]{.sr}[Endoscopy]{.en} {#endoskopija .novo .smaller}
+
+::: sr
+- Kamera na savitljivoj cevi snima unutrašnjost organa: debelo crevo, želudac, jednjak…
+- Slika je **RGB video** (25–60 kadrova u sekundi), osvetljen izvorom svetla na samom vrhu instrumenta.
+- Nema fizičke jedinice ni poznate razmere: udaljenost od zida se stalno menja, sočivo izobličava (*fisheye*).
+- Tipične smetnje: odsjaji, mehurići, zamućenje pri pokretu, sadržaj creva.
+:::
+
+::: en
+- A camera on a flexible tube images the inside of an organ: colon, stomach, oesophagus…
+- The image is an **RGB video** (25–60 frames per second), lit by a light source at the tip of the instrument.
+- There is no physical unit and no known scale: the distance from the wall changes constantly and the lens distorts (*fisheye*).
+- Typical disturbances: specular reflections, bubbles, motion blur, bowel content.
+:::
+
+::: {.za-analizu}
+::: sr
+Kadrovi iste procedure su skoro isti: deljenje po kadru je curenje podataka, nezavisna jedinica je pacijent ili procedura. Skupovi iz jedne bolnice dele isti endoskop i način rada, pa je generalizacija na drugu bolnicu posebno pitanje (tema 07).
+:::
+::: en
+Frames from the same procedure are almost identical: splitting by frame is data leakage, the independent unit is the patient or the procedure. Datasets from one hospital share the same endoscope and practice, so generalisation to another hospital is a separate question (topic 07).
+:::
+:::
+
+## [Digitalna histopatologija]{.sr}[Digital histopathology]{.en} {#histopatologija .novo .zbijeno}
+
+::: sr
+![](nastanak-slike/slike/wsi-piramida-sr.png){width=68%}
+:::
+
+::: en
+![](nastanak-slike/slike/wsi-piramida-en.png){width=68%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Isečak tkiva se boji (najčešće hematoksilin i eozin, H&E) i skenira u celosti (*whole-slide image*, WSI). Na uvećanju 40× piksel je oko 0,25 µm, pa jedan preparat ima milijarde piksela i čuva se kao piramida rezolucija u posebnim formatima (SVS, NDPI, piramidalni TIFF). Model ne može da vidi ceo preparat odjednom: radi na isečcima, dok je dijagnoza obično data za ceo preparat ili pacijenta.
+:::
+::: en
+A tissue section is stained (most often with haematoxylin and eosin, H&E) and scanned in full (whole-slide image, WSI). At 40× magnification a pixel is about 0.25 µm, so one slide has billions of pixels and is stored as a resolution pyramid in special formats (SVS, NDPI, pyramidal TIFF). The model cannot see the whole slide at once: it works on patches, while the diagnosis is usually given for the whole slide or the patient.
+:::
+:::
+
+::: {.za-analizu}
+::: sr
+Boja zavisi od laboratorije i skenera (bojenje, debljina reza, skener): model lako nauči „iz koje je bolnice“ umesto „šta je u tkivu“. Isečci istog preparata dele podelu svog preparata, a preparati istog pacijenta podelu pacijenta (tema 02).
+:::
+::: en
+Colour depends on the laboratory and the scanner (staining, section thickness, scanner): a model easily learns "which hospital it came from" instead of "what is in the tissue". Patches of the same slide share the split of their slide, and slides of the same patient share the split of the patient (topic 02).
+:::
+:::
+
+# [Pregled]{.sr}[Overview]{.en} {#pregled-modaliteta background-color="#4a4a4a"}
+
+## [Šta piksel znači u kom modalitetu]{.sr}[What a pixel means in each modality]{.en} {#tabela .novo .smaller .scrollable}
+
+::: sr
+| Modalitet | Šta meri piksel | Jedinica | Dimenzije | Tipična zamka za analizu |
+|---|---|---|---|---|
+| radiografija, mamografija | atenuacija duž zraka (zbir) | nema; obrađeno za prikaz | 2D | obrada proizvođača, markeri, smanjivanje briše sitne lezije |
+| fluoroskopija, angiografija | isto, po kadru | nema | 2D + vreme | šum pri niskoj dozi, kadrovi nisu nezavisni |
+| CT | atenuacija u vokselu | **HU (apsolutna)** | 3D | prozor ugrađen u PNG, kernel, debljina preseka |
+| MR | signal relaksacije, zavisi od sekvence | nema | 3D, više sekvenci | normalizacija po snimku, *bias field*, proizvođač |
+| ultrazvuk | odbijeni eho | nema | 2D + vreme | operater, *speckle*, natpisi na slici |
+| PET | koncentracija obeleživača | SUV | 3D | niska rezolucija, mapa boja nije podatak |
+| endoskopija | odbijena svetlost (RGB) | nema | 2D + vreme | odsjaji, nepoznata razmera, kadrovi iste procedure |
+| histopatologija | apsorpcija boje (RGB) | µm po pikselu | 2D, gigapikseli | boja zavisi od laboratorije, oznaka za ceo preparat |
+:::
+
+::: en
+| Modality | What the pixel measures | Unit | Dimensions | Typical pitfall for analysis |
+|---|---|---|---|---|
+| radiography, mammography | attenuation along the ray (sum) | none; processed for display | 2D | vendor processing, markers, downscaling erases small lesions |
+| fluoroscopy, angiography | the same, per frame | none | 2D + time | noise at low dose, frames are not independent |
+| CT | attenuation in the voxel | **HU (absolute)** | 3D | window burned into PNG, kernel, slice thickness |
+| MRI | relaxation signal, sequence-dependent | none | 3D, several sequences | per-image normalisation, bias field, vendor |
+| ultrasound | reflected echo | none | 2D + time | operator, speckle, text on the image |
+| PET | tracer concentration | SUV | 3D | low resolution, the colour map is not data |
+| endoscopy | reflected light (RGB) | none | 2D + time | reflections, unknown scale, frames of the same procedure |
+| histopathology | stain absorption (RGB) | µm per pixel | 2D, gigapixels | colour depends on the lab, label for the whole slide |
+:::
+
+## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja .novo}
+
+::: sr
+1. Zašto je za mamografiju potreban niži napon cevi nego za snimak pluća?
+2. Na rendgenskom snimku pluća piksel ima istu vrednost iznad kosti i iznad debljeg mekog tkiva. Kako je to moguće, i zašto CT nema taj problem?
+3. Skup CT snimaka je dat kao PNG sa prozorom W 400 / L 40. Možete li iz njega proceniti zapreminu plućnog nodula? A gustinu kosti?
+4. Šta je nezavisna jedinica u skupu endoskopskih kadrova, a šta u skupu isečaka histopatoloških preparata?
+5. Zašto se MR snimci normalizuju po snimku, a CT ne mora?
+:::
+
+::: en
+1. Why does mammography need a lower tube voltage than a chest radiograph?
+2. On a chest radiograph a pixel has the same value over bone and over thicker soft tissue. How is that possible, and why does CT not have this problem?
+3. A CT dataset is given as PNG files with window W 400 / L 40. Can you estimate the volume of a lung nodule from it? And bone density?
+4. What is the independent unit in a dataset of endoscopy frames, and in a dataset of histopathology patches?
+5. Why are MR images normalised per image, while CT does not have to be?
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .novo .smaller}
+
+::: sr
+1. J. T. Bushberg i sar. *The Essential Physics of Medical Imaging*, 4. izd. Wolters Kluwer, 2020. Osnovni udžbenik fizike svih modaliteta.
+2. P. Suetens. *Fundamentals of Medical Imaging*, 3. izd. Cambridge University Press, 2017. Kraći, sa više obrade slike.
+3. J. L. Prince, J. M. Links. *Medical Imaging Signals and Systems*, 2. izd. Pearson, 2014. Signalni pogled na modalitete.
+4. A. C. Kak, M. Slaney. *Principles of Computerized Tomographic Imaging*. IEEE Press, 1988. [Besplatno na mreži](https://www.slaney.org/pct/). Rekonstrukcija CT-a.
+5. A. A. Bharath. *Introductory Medical Imaging*. Morgan & Claypool, 2008. ([link](https://link.springer.com/book/10.1007/978-3-031-01631-8))
+6. [NIST XCOM](https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html): koeficijenti atenuacije X-zraka; [Radiopaedia](https://radiopaedia.org/): primeri snimaka po modalitetima i nalazima.
+7. Polazni slajdovi: AMS26-1 · Uvod i osnovni pojmovi (V. Petrović, N. Božanić).
+:::
+
+::: en
+1. J. T. Bushberg et al. *The Essential Physics of Medical Imaging*, 4th ed. Wolters Kluwer, 2020. The standard physics textbook for all modalities.
+2. P. Suetens. *Fundamentals of Medical Imaging*, 3rd ed. Cambridge University Press, 2017. Shorter, with more image processing.
+3. J. L. Prince, J. M. Links. *Medical Imaging Signals and Systems*, 2nd ed. Pearson, 2014. A signals view of the modalities.
+4. A. C. Kak, M. Slaney. *Principles of Computerized Tomographic Imaging*. IEEE Press, 1988. [Free online](https://www.slaney.org/pct/). CT reconstruction.
+5. A. A. Bharath. *Introductory Medical Imaging*. Morgan & Claypool, 2008. ([link](https://link.springer.com/book/10.1007/978-3-031-01631-8))
+6. [NIST XCOM](https://physics.nist.gov/PhysRefData/Xcom/html/xcom1.html): X-ray attenuation coefficients; [Radiopaedia](https://radiopaedia.org/): example images by modality and finding.
+7. Original slides: AMS26-1 · Introduction and basic concepts (V. Petrović, N. Božanić).
+:::

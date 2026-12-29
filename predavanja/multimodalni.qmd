@@ -1,0 +1,559 @@
+---
+title: "[Multimodalni i generativni modeli u medicinskoj slici]{.sr}[Multimodal and generative models in medical imaging]{.en}"
+subtitle: "[Slika i tekst · difuzija · evaluacija sinteze · sintetički podaci]{.sr}[Image and text · diffusion · evaluating synthesis · synthetic data]{.en}"
+pagetitle: "Multimodalni i generativni modeli · Multimodal and generative models"
+lang: sr-Latn
+resources:
+  - multimodalni/anim/*.mp4
+  - multimodalni/anim/*.jpg
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: multimodalni-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M5 · Pretrenirani i generativni modeli](../moduli/m5-pretrenirani-i-generativni.qmd) (2/2). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](multimodalni-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Nastavlja se na [predavanje o transformerima](transformeri.qmd). Sve slike i brojevi u animacijama su sintetički i ilustrativni.
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M5 · Pretrained and generative models](../moduli/m5-pretrenirani-i-generativni.qmd) (2/2). **This lecture is also available as slides:** [open slides](multimodalni-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). It builds on the [transformers lecture](transformeri.qmd). All images and numbers in the animations are synthetic and illustrative.
+:::
+:::
+:::
+
+## [Ciljevi učenja]{.sr}[Learning objectives]{.en} {#ciljevi}
+
+{{< include ../_layout/boje.qmd >}}
+
+::: sr
+1. **Slika i tekst.** Objasniti zero-shot klasifikaciju i zašto zavisi od formulacije upita.
+2. **Izveštaji.** Razumeti izveštaje kao slab nadzor i kako se ocenjuje generisan izveštaj.
+3. **Difuzija.** Opisati princip difuzionih modela i uslovnog generisanja.
+4. **Evaluacija sinteze.** Kritički proceniti FID i znati šta još treba meriti.
+5. **Sintetički podaci.** Proceniti kada pomažu, a kada uvode curenje, pamćenje ili lažnu raznolikost.
+:::
+
+::: en
+1. **Image and text.** Explain zero-shot classification and why it depends on prompt wording.
+2. **Reports.** Understand reports as weak supervision, and how a generated report is evaluated.
+3. **Diffusion.** Describe the principle of diffusion models and conditional generation.
+4. **Evaluating synthesis.** Critically assess FID and know what else needs to be measured.
+5. **Synthetic data.** Judge when it helps and when it introduces leakage, memorisation or false diversity.
+:::
+
+## [Dve porodice modela]{.sr}[Two families of models]{.en} {#porodice}
+
+::: sr
+| | Razumevanje: slika $\rightarrow$ tekst ili klasa | Generisanje: $\rightarrow$ slika |
+|---|---|---|
+| **Primeri** | CLIP, BiomedCLIP, MedGemma, MAIRA-2 | VAE, GAN, difuzija, RoentGen |
+| **Koristi** | zero-shot klasifikacija, pretraga, pisanje izveštaja | augmentacija, prevođenje modaliteta, restauracija |
+| **Glavni rizik** | halucinacija u tekstu, osetljivost na upit | halucinacija u slici, pamćenje pacijenata, curenje |
+| **Kako se proverava** | klinička tačnost teksta, ne samo sličnost reči | korisnost za zadatak i privatnost, ne samo izgled |
+
+Oba pravca otvaraju nove mogućnosti i **nove načine da se rezultat pogrešno protumači**.
+:::
+
+::: en
+| | Understanding: image $\rightarrow$ text or class | Generation: $\rightarrow$ image |
+|---|---|---|
+| **Examples** | CLIP, BiomedCLIP, MedGemma, MAIRA-2 | VAE, GAN, diffusion, RoentGen |
+| **Uses** | zero-shot classification, retrieval, report writing | augmentation, modality translation, restoration |
+| **Main risk** | hallucination in text, prompt sensitivity | hallucination in images, patient memorisation, leakage |
+| **How it is checked** | clinical accuracy of the text, not just word overlap | task usefulness and privacy, not just appearance |
+
+Both directions open new possibilities, and **new ways to misinterpret a result**.
+:::
+
+# [01 · Slika i tekst]{.sr}[01 · Image and text]{.en} {#slika-tekst background-color="#4a4a4a"}
+
+::: sr
+Tekst kao oznaka, upit i izlaz.
+:::
+
+::: en
+Text as a label, a prompt and an output.
+:::
+
+## [Zero-shot: model bira između tekstualnih opisa]{.sr}[Zero-shot: the model chooses between text descriptions]{.en} {#zero-shot}
+
+::: sr
+- Modeli tipa CLIP smeštaju slike i tekst u **isti prostor** ugrađivanja (detaljnije u [predavanju o transformerima](transformeri.qmd#clip)).
+- Klasifikacija bez treniranja: sliku poredimo sa opisom svake klase i biramo najsličniji.
+- Medicinski modeli: **BiomedCLIP** (slike i opisi iz radova sa PubMed Central), **CONCH** (histopatologija), **MedSigLIP** (enkoder slike iz MedGemma kolekcije).
+
+$$
+\hat{p}(\text{klasa } k \mid \slika) = \frac{\exp\!\big(\mathrm{sim}(f(\slika), g(\text{opis}_k)) / \tau\big)}{\sum_j \exp\!\big(\mathrm{sim}(f(\slika), g(\text{opis}_j)) / \tau\big)}
+$$
+:::
+
+::: en
+- CLIP-type models place images and text in the **same** embedding space (more in the [transformers lecture](transformeri.qmd#clip)).
+- Classification without training: we compare the image with a description of each class and pick the most similar one.
+- Medical models: **BiomedCLIP** (images and captions from PubMed Central papers), **CONCH** (histopathology), **MedSigLIP** (the image encoder from the MedGemma collection).
+
+$$
+\hat{p}(\text{class } k \mid \slika) = \frac{\exp\!\big(\mathrm{sim}(f(\slika), g(\text{description}_k)) / \tau\big)}{\sum_j \exp\!\big(\mathrm{sim}(f(\slika), g(\text{description}_j)) / \tau\big)}
+$$
+:::
+
+## [Upit je hiperparametar]{.sr}[The prompt is a hyperparameter]{.en} {#upiti}
+
+::: sr
+```{=html}
+<video class="ams-media" src="multimodalni/anim/zero-shot-upiti-sr.mp4" poster="multimodalni/anim/zero-shot-upiti-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="multimodalni/anim/zero-shot-upiti-en.mp4" poster="multimodalni/anim/zero-shot-upiti-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Isti model i isti test skup daju vrlo različit rezultat samo zato što je opis klase drugačije formulisan. Razlog: enkoder teksta je učio iz stvarnih opisa i izveštaja, pa „razume“ formulacije koje su tamo česte. Posledice za evaluaciju:
+
+- upit (ili skup upita čiji se skorovi usrednjavaju) bira se na **validaciji**; ako se bira na testu, to je isto curenje kao izbor praga na testu;
+- uvek prijavite tačan tekst upita;
+- uporedite sa linear probe-om sa malo oznaka: često je bolji od najboljeg upita.
+
+Brojevi u animaciji su ilustrativni.
+:::
+::: en
+The same model and the same test set give very different results just because the class description is worded differently. The reason: the text encoder learned from real captions and reports, so it "understands" wordings that are common there. Consequences for evaluation:
+
+- the prompt (or a set of prompts whose scores are averaged) is chosen on **validation**; choosing it on test is the same leakage as choosing a threshold on test;
+- always report the exact prompt text;
+- compare with a linear probe with a few labels: it is often better than the best prompt.
+
+The numbers in the animation are illustrative.
+:::
+:::
+
+## [Izveštaji kao slab nadzor]{.sr}[Reports as weak supervision]{.en} {#izvestaji}
+
+::: sr
+![](multimodalni/slike/izvestaj-oznake-sr.png){width=88%}
+:::
+
+::: en
+![](multimodalni/slike/izvestaj-oznake-en.png){width=88%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Veliki javni skupovi (MIMIC-CXR, CheXpert, NIH-CXR) dobili su oznake **automatskim čitanjem izveštaja**, a ne ručnim označavanjem svakog snimka. To daje stotine hiljada oznaka, ali sa sistematskim greškama: negacija („bez znakova…“), nesigurnost („moguća…“), poređenje sa prethodnim snimkom i nalazi koje radiolog nije pomenuo jer nisu bili relevantni za kliničko pitanje. Model treniran na tim oznakama uči i njihove greške, pa test sa istim automatskim oznakama precenjuje ili potcenjuje učinak.
+:::
+::: en
+Large public datasets (MIMIC-CXR, CheXpert, NIH-CXR) got their labels by **automatically reading the reports**, not by manually labelling each image. This gives hundreds of thousands of labels, but with systematic errors: negation ("no signs of…"), uncertainty ("possible…"), comparison with a prior study, and findings the radiologist did not mention because they were not relevant to the clinical question. A model trained on these labels also learns their errors, so a test with the same automatic labels over- or under-estimates performance.
+:::
+:::
+
+## [Modeli koji pišu izveštaj]{.sr}[Models that write the report]{.en} {#vlm .smaller}
+
+::: sr
+![](multimodalni/slike/vlm-arhitektura-sr.png){width=68%}
+
+- **MedGemma** (Google, 2025): otvoreni vizuelno-jezički modeli zasnovani na Gemma 3; verzija 1.5 dodaje 3D CT/MR i cele histološke slajdove.
+- **MAIRA-2** (Microsoft, 2024): izveštaj sa **uzemljenjem**, svaki nalaz ima i mesto na slici.
+:::
+
+::: en
+![](multimodalni/slike/vlm-arhitektura-en.png){width=68%}
+
+- **MedGemma** (Google, 2025): open vision–language models based on Gemma 3; version 1.5 adds 3D CT/MR and whole histology slides.
+- **MAIRA-2** (Microsoft, 2024): a **grounded** report, where every finding also has a location in the image.
+:::
+
+## [Kako se ocenjuje generisan izveštaj?]{.sr}[How is a generated report evaluated?]{.en} {#ocena-izvestaja .smaller}
+
+::: sr
+| Referenca | Generisano | Sličnost reči | Klinički |
+|---|---|---|---|
+| „Bez pneumotoraksa.“ | „Pneumotoraks.“ | visoka | **suprotno** |
+| „Mali izliv levo.“ | „Mali izliv desno.“ | visoka | **pogrešna strana** |
+| „Bez promena u odnosu na prethodni.“ | (prethodni snimak nije dat) | visoka | **halucinacija** |
+
+| Vrsta metrike | Primeri | Šta meri |
+|---|---|---|
+| leksička | BLEU, ROUGE | preklapanje reči |
+| klinička | CheXbert F1, RadGraph F1, RadCliQ | nalazi, negacija, odnosi |
+| ljudska | ocena radiologa | klinički značaj greške |
+:::
+
+::: en
+| Reference | Generated | Word overlap | Clinical |
+|---|---|---|---|
+| "No pneumothorax." | "Pneumothorax." | high | **opposite** |
+| "Small left effusion." | "Small right effusion." | high | **wrong side** |
+| "No change compared with prior." | (no prior image given) | high | **hallucination** |
+
+| Type of metric | Examples | What it measures |
+|---|---|---|
+| lexical | BLEU, ROUGE | word overlap |
+| clinical | CheXbert F1, RadGraph F1, RadCliQ | findings, negation, relations |
+| human | radiologist rating | clinical significance of the error |
+:::
+
+# [02 · Generativni modeli]{.sr}[02 · Generative models]{.en} {#generativni background-color="#4a4a4a"}
+
+::: sr
+Model koji uči kako izgledaju podaci, pa može da pravi nove.
+:::
+
+::: en
+A model that learns what the data look like, so it can make new samples.
+:::
+
+## [Tri porodice]{.sr}[Three families]{.en} {#gen-porodice}
+
+::: sr
+| | VAE | GAN | Difuzija |
+|---|---|---|---|
+| **Ideja** | enkoder–dekoder sa verovatnosnim latentnim prostorom | generator protiv diskriminatora | postepeno uklanjanje šuma |
+| **Kvalitet slike** | često mutno | oštro | oštro |
+| **Raznolikost** | dobra | rizik od „kolapsa moda“ | dobra |
+| **Trening** | stabilan | nestabilan | stabilan |
+| **Brzina generisanja** | brza | brza | spora (mnogo koraka) |
+
+Danas dominira **latentna difuzija**: difuzija u prostoru koji je naučio autoenkoder.
+:::
+
+::: en
+| | VAE | GAN | Diffusion |
+|---|---|---|---|
+| **Idea** | encoder–decoder with a probabilistic latent space | generator versus discriminator | gradual noise removal |
+| **Image quality** | often blurry | sharp | sharp |
+| **Diversity** | good | risk of "mode collapse" | good |
+| **Training** | stable | unstable | stable |
+| **Generation speed** | fast | fast | slow (many steps) |
+
+Today **latent diffusion** dominates: diffusion in a space learned by an autoencoder.
+:::
+
+## [Difuzioni model]{.sr}[The diffusion model]{.en} {#difuzija}
+
+::: sr
+```{=html}
+<video class="ams-media" src="multimodalni/anim/difuzija-sr.mp4" poster="multimodalni/anim/difuzija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="multimodalni/anim/difuzija-en.mp4" poster="multimodalni/anim/difuzija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+**Napred** (fiksno, ništa se ne uči): slici se u $T$ koraka dodaje Gausov šum, dok ne ostane čist šum. U svakom koraku važi $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\varepsilon$.
+
+**Nazad** (to se uči): mreža $\varepsilon_\theta$ dobija zašumljenu sliku $x_t$, korak $t$ i uslov $c$, i predviđa šum koji je dodat. Gubitak je $\lVert \varepsilon - \varepsilon_\theta(x_t, t, c) \rVert^2$. Generisanje kreće od čistog šuma i ponavlja uklanjanje šuma korak po korak; rezultat je **nova** slika iz naučene raspodele, a ne kopija neke trening slike (bar u idealnom slučaju, vidi memorizaciju).
+:::
+::: en
+**Forward** (fixed, nothing is learned): Gaussian noise is added to the image over $T$ steps until only noise is left. At each step $x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\varepsilon$.
+
+**Reverse** (this is learned): a network $\varepsilon_\theta$ receives the noisy image $x_t$, the step $t$ and the condition $c$, and predicts the noise that was added. The loss is $\lVert \varepsilon - \varepsilon_\theta(x_t, t, c) \rVert^2$. Generation starts from pure noise and repeats noise removal step by step; the result is a **new** image from the learned distribution, not a copy of a training image (at least ideally; see memorisation).
+:::
+:::
+
+## [Latentna difuzija i uslovno generisanje]{.sr}[Latent diffusion and conditional generation]{.en} {#latentna}
+
+::: sr
+![](multimodalni/slike/latentna-difuzija-sr.png){width=88%}
+:::
+
+::: en
+![](multimodalni/slike/latentna-difuzija-en.png){width=88%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Difuzija direktno na pikselima je skupa, posebno za 3D. Latentna difuzija prvo trenira autoenkoder koji sliku sabija u mali latentni prostor $z$, a difuzija radi tamo. **Uslov** $c$ određuje šta se generiše: tekst izveštaja, klasa, maska segmentacije ili snimak drugog modaliteta. **RoentGen** (Stanford) je Stable Diffusion prilagođen na javnim RTG snimcima grudnog koša i njihovim izveštajima, pa pravi snimke iz slobodnog teksta. MONAI Generative (Pinaya i sar., 2023) daje gotove 2D i 3D medicinske modele.
+:::
+::: en
+Diffusion directly on pixels is expensive, especially in 3D. Latent diffusion first trains an autoencoder that compresses the image into a small latent space $z$, and diffusion runs there. The **condition** $c$ determines what is generated: report text, a class, a segmentation mask, or a scan of another modality. **RoentGen** (Stanford) is Stable Diffusion adapted to public chest X-rays and their reports, so it produces images from free text. MONAI Generative (Pinaya et al., 2023) provides ready-made 2D and 3D medical models.
+:::
+:::
+
+## [Primene u medicinskoj slici]{.sr}[Applications in medical imaging]{.en} {#primene .smaller}
+
+::: sr
+| Primena | Uslov | Šta može da pođe po zlu | Tema projekta |
+|---|---|---|---|
+| augmentacija retkih klasa | klasa, tekst | lažna raznolikost, curenje | 07 |
+| prevođenje modaliteta (npr. MR $\rightarrow$ sintetički CT) | snimak drugog modaliteta | izmišljene strukture | — |
+| restauracija (šum, artefakti, senke rebara) | snimak lošeg kvaliteta | „lepo, ali neverno“ | 03, 08 |
+| detekcija anomalija | model „normalnog“ | sve neobično izgleda kao bolest | — |
+| deljenje podataka | — | pamćenje pacijenata | — |
+| sintetičke deformacije | polje deformacije | nerealne deformacije | 04 |
+:::
+
+::: en
+| Application | Condition | What can go wrong | Project topic |
+|---|---|---|---|
+| augmentation of rare classes | class, text | false diversity, leakage | 07 |
+| modality translation (e.g. MR $\rightarrow$ synthetic CT) | a scan of another modality | invented structures | — |
+| restoration (noise, artefacts, rib shadows) | a low-quality scan | "pretty but unfaithful" | 03, 08 |
+| anomaly detection | a model of "normal" | anything unusual looks like disease | — |
+| data sharing | — | patient memorisation | — |
+| synthetic deformations | a deformation field | unrealistic deformations | 04 |
+:::
+
+## [Restauracija: lepa ili verna?]{.sr}[Restoration: pretty or faithful?]{.en} {#halucinacija}
+
+::: sr
+![](multimodalni/slike/halucinacija-sr.png){width=85%}
+:::
+
+::: en
+![](multimodalni/slike/halucinacija-en.png){width=85%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Generativni model za uklanjanje šuma ili senki rebara pravi sliku koja je **verovatna** prema onome što je video tokom treninga. Mala lezija koja je retka u trening skupu može da nestane kao „šum“, a model može da doda strukturu koja tipično postoji na tom mestu. PSNR i SSIM su prosečne mere po celoj slici i to ne primećuju. Zato se u temama 03 i 08 posebno proveravaju male strukture (ivice, čvorići) i korisnost za zadatak, na primer da li detektor nalazi isto na restauriranoj slici kao na referentnoj.
+:::
+::: en
+A generative model for removing noise or rib shadows produces an image that is **likely** given what it saw during training. A small lesion that is rare in the training set can disappear as "noise", and the model can add a structure that is typically present at that location. PSNR and SSIM are average measures over the whole image and do not notice this. That is why topics 03 and 08 check small structures (edges, nodules) separately, as well as task usefulness, for example whether a detector finds the same on the restored image as on the reference.
+:::
+:::
+
+# [03 · Kako oceniti generisane slike]{.sr}[03 · How to evaluate generated images]{.en} {#evaluacija-sinteze background-color="#4a4a4a"}
+
+::: sr
+„Izgleda realno“ nije metrika.
+:::
+
+::: en
+"Looks realistic" is not a metric.
+:::
+
+## [FID i njegova ograničenja]{.sr}[FID and its limitations]{.en} {#fid .smaller}
+
+$$
+\text{FID} = \lVert \mu_r - \mu_g \rVert_2^2 + \operatorname{Tr}\!\left(\Sigma_r + \Sigma_g - 2\,(\Sigma_r \Sigma_g)^{1/2}\right)
+$$
+
+::: sr
+- Poredi srednje vrednosti i kovarijanse obeležja stvarnih ($r$) i generisanih ($g$) slika (formula iz [predavanja o evaluaciji](evaluacija.qmd#fid)).
+- Obeležja dolaze iz mreže Inception trenirane na ImageNet-u, ne na medicinskim slikama.
+- Zavisi od broja uzoraka: FID na 500 i na 50.000 slika nije uporediv.
+- Ne meri vernost, kliničku ispravnost ni privatnost.
+- Zamena ekstraktora medicinskim (RadImageNet) ne pomaže automatski: na MICCAI 2024 obeležja sa ImageNet-a su se bolje slagala sa ljudskom procenom.
+:::
+
+::: en
+- Compares the means and covariances of features of real ($r$) and generated ($g$) images (formula from the [evaluation lecture](evaluacija.qmd#fid)).
+- The features come from an Inception network trained on ImageNet, not on medical images.
+- Depends on the number of samples: FID on 500 and on 50,000 images is not comparable.
+- Does not measure faithfulness, clinical correctness or privacy.
+- Swapping in a medical extractor (RadImageNet) does not automatically help: at MICCAI 2024, ImageNet features agreed better with human judgment.
+:::
+
+## [Pet pitanja za generisane slike]{.sr}[Five questions for generated images]{.en} {#pet-pitanja}
+
+::: sr
+| Pitanje | Kako se meri |
+|---|---|
+| **Realističnost:** da li liče na prave? | FID/FRD, vizuelni Tjuringov test sa radiolozima |
+| **Raznolikost:** da li pokrivaju celu raspodelu? | preciznost i odziv za generativne modele, pokrivenost podgrupa |
+| **Vernost:** da li odgovaraju ulazu ili uslovu? | za restauraciju PSNR/SSIM plus male strukture; za uslov, da li klasifikator prepoznaje traženu klasu |
+| **Korisnost:** da li pomažu zadatku? | treniranje na sintetičkim, test na **stvarnim** podacima |
+| **Privatnost:** da li kopiraju pacijente? | udaljenost do najbližeg trening snimka |
+:::
+
+::: en
+| Question | How it is measured |
+|---|---|
+| **Realism:** do they look like real ones? | FID/FRD, visual Turing test with radiologists |
+| **Diversity:** do they cover the whole distribution? | precision and recall for generative models, subgroup coverage |
+| **Faithfulness:** do they match the input or condition? | for restoration PSNR/SSIM plus small structures; for a condition, whether a classifier recognises the requested class |
+| **Usefulness:** do they help the task? | training on synthetic, testing on **real** data |
+| **Privacy:** do they copy patients? | distance to the nearest training scan |
+:::
+
+## [Memorizacija: sintetički nije automatski anoniman]{.sr}[Memorisation: synthetic is not automatically anonymous]{.en} {#memorizacija .zbijeno}
+
+::: sr
+```{=html}
+<video class="ams-media" src="multimodalni/anim/memorizacija-sr.mp4" poster="multimodalni/anim/memorizacija-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="multimodalni/anim/memorizacija-en.mp4" poster="multimodalni/anim/memorizacija-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Dar i sar. (Nature Biomedical Engineering) su trenirali 2D i 3D latentne difuzione modele na CT, MR i RTG skupovima. Oko 37% pacijenata iz trening skupa je detektovano kao zapamćeno, a oko 69% sintetičkih uzoraka prepoznato je kao kopija podataka nekog pacijenta. Latentni difuzioni modeli su pamtili više od autoenkodera i GAN-ova, iako daju kvalitetnije slike. Provera: za svaki sintetički snimak pronaći najbliži trening snimak u prostoru obeležja i pogledati raspodelu udaljenosti.
+:::
+::: en
+Dar et al. (Nature Biomedical Engineering) trained 2D and 3D latent diffusion models on CT, MR and X-ray datasets. About 37% of training patients were detected as memorised, and about 69% of synthetic samples were identified as copies of some patient's data. Latent diffusion models memorised more than autoencoders and GANs, even though they produce higher-quality images. The check: for each synthetic scan, find the nearest training scan in feature space and look at the distribution of distances.
+:::
+:::
+
+# [04 · Sintetički podaci: kada pomažu]{.sr}[04 · Synthetic data: when it helps]{.en} {#sinteticki background-color="#4a4a4a"}
+
+::: sr
+Više slika nije isto što i više informacija.
+:::
+
+::: en
+More images is not the same as more information.
+:::
+
+## [Curenje kroz generator]{.sr}[Leakage through the generator]{.en} {#curenje-generator}
+
+::: sr
+![](multimodalni/slike/curenje-sinteza-sr.png){width=90%}
+:::
+
+::: en
+![](multimodalni/slike/curenje-sinteza-en.png){width=90%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Ako je generator treniran na **celom** skupu, uključujući test, sintetičke slike nose informaciju o test pacijentima, a klasifikator treniran na njima zatim te pacijente „prepoznaje“ na testu. To je isto curenje kao u predavanju o evaluaciji, samo indirektno. Generator se trenira **samo na trening delu** iste podele, a izbor njegovih hiperparametara ide na validaciju. Ovo je odgovor na drugo pitanje za proveru iz modula M5.
+:::
+::: en
+If the generator was trained on the **whole** dataset, including the test set, the synthetic images carry information about test patients, and a classifier trained on them then "recognises" those patients at test time. It is the same leakage as in the evaluation lecture, just indirect. The generator is trained **only on the training part** of the same split, and its hyperparameters are chosen on validation. This answers the second self-check question in module M5.
+:::
+:::
+
+## [Lažna raznolikost]{.sr}[False diversity]{.en} {#lazna-raznolikost}
+
+::: sr
+- Generator najbolje reprodukuje **česte** slučajeve; retke podgrupe (mala lezija, neobična anatomija, drugi skener) slabo pokriva.
+- 5000 sintetičkih slika napravljenih iz 200 stvarnih ne daje informaciju kao 5000 pacijenata: nezavisna jedinica je i dalje **stvarni pacijent**.
+- Intervale poverenja računajte na stvarnim test pacijentima; sintetičke slike nikad ne ulaze u test.
+- Poređenje mora imati i bazni model sa **klasičnom augmentacijom** (rotacija, kontrast, šum): često daje isti dobitak, bez rizika.
+
+[Ako sintetičke slike popravljaju rezultat, šta je model zapravo naučio od njih?]{.pitanje}
+:::
+
+::: en
+- A generator reproduces **common** cases best; rare subgroups (a small lesion, unusual anatomy, another scanner) are poorly covered.
+- 5000 synthetic images made from 200 real ones do not carry the information of 5000 patients: the independent unit is still the **real patient**.
+- Compute confidence intervals on real test patients; synthetic images never go into the test set.
+- The comparison must also include a baseline with **classical augmentation** (rotation, contrast, noise): it often gives the same gain, without the risk.
+
+[If synthetic images improve the result, what has the model actually learned from them?]{.pitanje}
+:::
+
+## [Protokol za sintetičke podatke]{.sr}[A protocol for synthetic data]{.en} {#protokol .smaller}
+
+::: sr
+| | Pravilo |
+|---|---|
+| 1 | generator se trenira samo na trening delu podele po pacijentu |
+| 2 | test sadrži samo stvarne snimke i ne dira se do kraja |
+| 3 | prijavljuje se odnos sintetičkih i stvarnih slika u treningu |
+| 4 | bazni model: ista mreža bez sintetičkih, i sa klasičnom augmentacijom |
+| 5 | rezultat po podgrupama, posebno za retke slučajeve koje sinteza treba da pokrije |
+| 6 | provera memorizacije pre bilo kakvog deljenja sintetičkog skupa |
+:::
+
+::: en
+| | Rule |
+|---|---|
+| 1 | the generator is trained only on the training part of a patient-level split |
+| 2 | the test set contains only real scans and is not touched until the end |
+| 3 | report the ratio of synthetic to real images in training |
+| 4 | baselines: the same network without synthetic data, and with classical augmentation |
+| 5 | results per subgroup, especially for the rare cases the synthesis is meant to cover |
+| 6 | a memorisation check before any sharing of a synthetic dataset |
+:::
+
+# [Završetak]{.sr}[Wrap-up]{.en} {#zavrsetak background-color="#4a4a4a"}
+
+## [Zadatak: retki nalaz u endoskopiji]{.sr}[Task: a rare finding in endoscopy]{.en} {#zadatak}
+
+::: sr
+Tim u temi 07 ima 120 slika retkog nalaza. Difuzionim modelom pravi 5000 novih i dodaje ih u trening. Macro-F1 raste sa **0,61** na **0,74**.
+
+1. Na čemu je generator treniran, i zašto je to prvo pitanje?
+2. Sa kojim baznim modelom treba porediti?
+3. Kako biste pokazali da je dobitak stvaran za nove pacijente, a ne za slike koje liče na trening?
+:::
+
+::: en
+A team on topic 07 has 120 images of a rare finding. They make 5000 new ones with a diffusion model and add them to training. Macro-F1 rises from **0.61** to **0.74**.
+
+1. What was the generator trained on, and why is that the first question?
+2. Which baseline should it be compared against?
+3. How would you show that the gain is real for new patients, not for images that resemble the training set?
+:::
+
+## [Pet stvari za pamćenje]{.sr}[Five things to remember]{.en} {#poruke}
+
+::: sr
+1. Zero-shot zavisi od formulacije upita; upit se bira na validaciji.
+2. Oznake iz izveštaja su jeftine, ali šumne; generisan izveštaj se ocenjuje klinički, ne po rečima.
+3. Difuzija uči da uklanja šum; uslov određuje šta se generiše.
+4. FID nije dovoljan: merite i vernost, korisnost za zadatak i privatnost.
+5. Sintetički podaci: generator samo na treningu, test samo stvaran, bazni model sa klasičnom augmentacijom.
+
+[Gde biste u svom projektu mogli da upotrebite generativni ili multimodalni model, i kako biste proverili da pomaže?]{.pitanje}
+:::
+
+::: en
+1. Zero-shot depends on prompt wording; the prompt is chosen on validation.
+2. Labels from reports are cheap but noisy; a generated report is evaluated clinically, not by its words.
+3. Diffusion learns to remove noise; the condition determines what is generated.
+4. FID is not enough: also measure faithfulness, task usefulness and privacy.
+5. Synthetic data: generator on training only, test set real only, a baseline with classical augmentation.
+
+[Where in your project could you use a generative or multimodal model, and how would you check that it helps?]{.pitanje}
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .smaller}
+
+::: sr
+1. Radford i sar., *CLIP*, ICML 2021; Zhang i sar., *BiomedCLIP*, 2023.
+2. Sellergren i sar., [*MedGemma Technical Report*](https://arxiv.org/abs/2507.05201), 2025.
+3. Bannur i sar., [*MAIRA-2: Grounded Radiology Report Generation*](https://arxiv.org/abs/2406.04449), 2024.
+4. Yu i sar., *Evaluating progress in automatic chest X-ray radiology report generation* (RadGraph F1, RadCliQ), Patterns 2023.
+5. Ho i sar., *Denoising Diffusion Probabilistic Models*, NeurIPS 2020; Rombach i sar., *Latent Diffusion*, CVPR 2022.
+6. Chambon i sar., [*RoentGen*](https://arxiv.org/abs/2211.12737), 2022; Pinaya i sar., *Generative AI for Medical Imaging: extending the MONAI Framework*, 2023.
+7. Woodland i sar., [*Feature Extraction for Generative Medical Imaging Evaluation*](https://arxiv.org/abs/2311.13717), MICCAI 2024.
+8. Dar i sar., [*Unconditional Latent Diffusion Models Memorize Patient Imaging Data*](https://arxiv.org/abs/2402.01054), Nature Biomedical Engineering.
+:::
+
+::: en
+1. Radford et al., *CLIP*, ICML 2021; Zhang et al., *BiomedCLIP*, 2023.
+2. Sellergren et al., [*MedGemma Technical Report*](https://arxiv.org/abs/2507.05201), 2025.
+3. Bannur et al., [*MAIRA-2: Grounded Radiology Report Generation*](https://arxiv.org/abs/2406.04449), 2024.
+4. Yu et al., *Evaluating progress in automatic chest X-ray radiology report generation* (RadGraph F1, RadCliQ), Patterns 2023.
+5. Ho et al., *Denoising Diffusion Probabilistic Models*, NeurIPS 2020; Rombach et al., *Latent Diffusion*, CVPR 2022.
+6. Chambon et al., [*RoentGen*](https://arxiv.org/abs/2211.12737), 2022; Pinaya et al., *Generative AI for Medical Imaging: extending the MONAI Framework*, 2023.
+7. Woodland et al., [*Feature Extraction for Generative Medical Imaging Evaluation*](https://arxiv.org/abs/2311.13717), MICCAI 2024.
+8. Dar et al., [*Unconditional Latent Diffusion Models Memorize Patient Imaging Data*](https://arxiv.org/abs/2402.01054), Nature Biomedical Engineering.
+:::

@@ -10,15 +10,13 @@
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="_layout/paleta.css">
   <link rel="stylesheet" href="_layout/styles.css">
   <script>
     // Tema i jezik se postavljaju pre iscrtavanja da ne bi treptalo
-    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
     document.documentElement.setAttribute('data-lang', localStorage.getItem('language') || 'sr');
   </script>
-$if(math)$
-  $math$
-$endif$
 $for(header-includes)$
   $header-includes$
 $endfor$
@@ -90,6 +88,19 @@ $for(course.authors)$
             <span class="author-block"><a href="$course.authors.url$">$course.authors.name$</a><sup></sup></span>$sep$,
 $endfor$
           </div>
+$if(course.logos)$
+          <div class="hero-logos">
+$for(course.logos)$
+            <a class="hero-logo" href="$it.href$" target="_blank" rel="noopener">
+              <img class="logo-svetla" src="$it.src$" alt="$it.sr$ · $it.en$">
+$if(it.dark)$
+              <img class="logo-tamna" src="$it.dark$" alt="$it.sr$ · $it.en$">
+$endif$
+              <span class="hero-logo-naziv"><span class="sr">$it.sr$</span><span class="en">$it.en$</span></span>
+            </a>
+$endfor$
+          </div>
+$else$
           <div class="is-size-5 publication-authors">
             <span class="author-block"><sup></sup>
 $for(course.affiliation)$
@@ -97,6 +108,7 @@ $for(course.affiliation)$
 $endfor$
             </span>
           </div>
+$endif$
           <div class="column has-text-centered">
 $for(course.buttons)$
             <span class="link-block">

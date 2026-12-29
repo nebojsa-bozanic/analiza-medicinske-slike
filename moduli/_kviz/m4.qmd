@@ -1,0 +1,342 @@
+<!-- Kviz za M4. Uključuje se u stranu modula. Format: vidi README i _layout/kviz.js -->
+
+```{=html}
+<script src="../_layout/kviz.js" defer></script>
+```
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Test ima 5 pacijenata, svaki sa 20 preseka, a preseci istog pacijenta su međusobno vrlo slični. Kakav je bootstrap interval ako uzorkujete preseke umesto pacijenata?
+
+- Širi, pa je procena konzervativnija
+- Neopravdano uzak, jer zanemaruje zavisnost
+- Isti, jer broj preseka ne utiče na interval
+- Nedefinisan, jer pacijenata ima manje od 30
+
+::: objasnjenje
+Uzorkovanje preseka se pretvara da imate 100 nezavisnih merenja, a imate pet pacijenata. Koliko će interval biti uži zavisi od toga koliko su preseci istog pacijenta slični; na primeru iz predavanja oko četiri puta. [Slajd: uzorkujte jedinicu, ne sliku](../predavanja/pouzdanost.qmd#jedinica-uzorak)
+:::
+:::
+
+::: en
+The test set has 5 patients with 20 slices each, and slices of the same patient are very similar to each other. What happens to the bootstrap interval if you resample slices instead of patients?
+
+- Wider, so the estimate is more conservative
+- Unjustifiably narrow, as it ignores dependence
+- The same, the slice count does not matter
+- Undefined, as there are fewer than 30 patients
+
+::: objasnjenje
+Resampling slices pretends you have 100 independent measurements when you have five patients. How much narrower the interval gets depends on how similar slices of the same patient are; in the lecture example, about four times. [Slide: resample the unit, not the image](../predavanja/pouzdanost.qmd#jedinica-uzorak)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Intervali za metode A i B se jako preklapaju, a interval uparene razlike B − A je [0,020; 0,040]. Šta zaključujete?
+
+- Nema razlike, jer se intervali preklapaju
+- Ne može se zaključiti, uzorak je mali
+- B je bolja na istim pacijentima
+- A je bolja, jer joj je interval uži
+
+::: objasnjenje
+Pojedinačni intervali nose veliku razliku između pacijenata. Na istim pacijentima B je bolja skoro svaki put, a to vidi samo upareni interval. [Slajd: upareno poređenje](../predavanja/pouzdanost.qmd#upareno)
+:::
+:::
+
+::: en
+The intervals for methods A and B overlap a lot, and the paired difference interval B − A is [0.020, 0.040]. What do you conclude?
+
+- No difference, as the intervals overlap
+- No conclusion, the sample is small
+- B is better on the same patients
+- A is better, as its interval is narrower
+
+::: objasnjenje
+The individual intervals carry the large differences between patients. On the same patients B is better almost every time, and only the paired interval shows that. [Slide: paired comparison](../predavanja/pouzdanost.qmd#upareno)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Kada se tumor zakloni, skor predviđene klase pada. Šta je potrebno da bi to bio dokaz da model gleda tumor?
+
+- Kontrolni zaklon iste veličine van lezije
+- Grad-CAM mapa koja ističe baš tu leziju na slici
+- Veći zaklon koji pokriva i okolno tkivo
+- Isti zaklon ponovljen na više preseka
+
+::: objasnjenje
+Skor može da padne zbog samog zaklona: veštačke ivice ili izgubljenog konteksta. Tek poređenje sa zaklonom iste veličine van lezije razdvaja ta dva objašnjenja. [Slajd: okluzija sa kontrolom](../predavanja/pouzdanost.qmd#okluzija)
+:::
+:::
+
+::: en
+When the tumour is occluded, the score of the predicted class drops. What is needed for this to show that the model looks at the tumour?
+
+- A control occlusion of equal size off the lesion
+- A Grad-CAM map highlighting exactly that lesion in the image
+- A larger occlusion that also covers tissue nearby
+- The same occlusion repeated on several slices
+
+::: objasnjenje
+The score can drop because of the occlusion itself: an artificial edge or lost context. Only a comparison with an occlusion of the same size outside the lesion separates these two explanations. [Slide: occlusion with a control](../predavanja/pouzdanost.qmd#okluzija)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Grad-CAM mapa lepo ističe leziju, i radiolog kaže da izgleda smisleno. Šta to pokazuje?
+
+- Da model odluku zasniva na leziji
+- Da model sigurno nema prečica
+- Da su skorovi modela dobro kalibrisani
+- Da je mapa uverljiva, ne i verna
+
+::: objasnjenje
+Uverljivost se tiče toga kako mapa izgleda stručnjaku, a vernost toga da li istaknuti deo stvarno utiče na izlaz. Mapa pokazuje vezu, a intervencija je eksperiment. [Slajd: mapa značajnosti nije dokaz](../predavanja/pouzdanost.qmd#vernost)
+:::
+:::
+
+::: en
+A Grad-CAM map nicely highlights the lesion, and a radiologist says it looks sensible. What does that show?
+
+- That the model bases its decision on the lesion
+- That the model surely has no shortcuts
+- That the model's scores are well calibrated
+- That the map is plausible, not faithful
+
+::: objasnjenje
+Plausibility is about how the map looks to an expert; faithfulness is about whether the highlighted part actually affects the output. A map shows association; an intervention is an experiment. [Slide: a saliency map is not proof](../predavanja/pouzdanost.qmd#vernost)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Koji postupak omogućava validnu trijažu novih slučajeva („ovo pogledaj ti“)?
+
+- Entropija predikcije, prag izabran na test skupu
+- Greška segmentacije, prag izabran na validaciji
+- Neslaganje članova ansambla, prag sa validacije
+- Odstupanje od referentne maske, unapred fiksiran prag
+
+::: objasnjenje
+Greška segmentacije i odstupanje od reference traže referencu, a nje pri primeni nema. Entropija je dobar signal, ali prag izabran na testu je curenje. Ostaje signal dostupan bez reference, sa pragom sa validacije. [Slajd: model ne mora uvek da odluči](../predavanja/pouzdanost.qmd#trijaza)
+:::
+:::
+
+::: en
+Which procedure allows valid triage of new cases ('you look at this one')?
+
+- Prediction entropy, threshold chosen on the test set
+- Segmentation error, threshold chosen on validation
+- Disagreement within an ensemble, threshold from validation
+- Deviation from the reference mask, a fixed threshold
+
+::: objasnjenje
+Segmentation error and deviation from the reference both need the reference, which does not exist at deployment. Entropy is a good signal, but a threshold chosen on the test set is leakage. What remains is a signal available without the reference, with a threshold from validation. [Slide: the model does not always have to decide](../predavanja/pouzdanost.qmd#trijaza)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Model je razvijen u centru gde 30% pacijenata ima bolest, a primenjuje se tamo gde je ima 5%. Snimci izgledaju isto. Koji je to pomak?
+
+- Kovarijatni
+- Pomak koncepta
+- Pomak prevalence
+- Nema pomaka, jer snimci izgledaju isto
+
+::: objasnjenje
+Menja se P(y), a izgled slike za datu klasu ostaje isti. PPV i kalibracija se menjaju, pa je potrebna rekalibracija. [Slajd: koja distribucija se promenila](../predavanja/pouzdanost.qmd#vrste-pomaka)
+:::
+:::
+
+::: en
+A model was developed in a centre where 30% of patients have the disease and is deployed where 5% do. The images look the same. Which shift is this?
+
+- Covariate
+- Concept shift
+- Prevalence shift
+- No shift, because the images look the same
+
+::: objasnjenje
+P(y) changes, while the appearance of an image for a given class stays the same. PPV and calibration change, so recalibration is needed. [Slide: which distribution has changed](../predavanja/pouzdanost.qmd#vrste-pomaka)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Na kom skupu se podešava temperatura T kod temperaturnog skaliranja?
+
+- Na validaciji
+- Na testu
+- Na treningu
+- Na eksternom testu
+
+::: objasnjenje
+Temperatura je parametar kao prag: bira se na validaciji. Ako se podesi na testu, izmerena kalibracija na testu je precenjena. [Slajd: kalibracija](../predavanja/pouzdanost.qmd#ece)
+:::
+:::
+
+::: en
+On which set is the temperature T tuned in temperature scaling?
+
+- On validation
+- On the test set
+- On training
+- On the external test set
+
+::: objasnjenje
+The temperature is a parameter like a threshold: it is chosen on validation. If it is tuned on the test set, the calibration measured on the test set is overestimated. [Slide: calibration](../predavanja/pouzdanost.qmd#ece)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Klasifikator pneumotoraksa ima AUROC 0,93. Šta tražite pre nego što mu poverujete?
+
+- Veći test skup sa više pozitivnih slučajeva
+- Tačnost istog modela na trening skupu
+- ROC krivu sa intervalom poverenja
+- Osetljivost posebno za snimke sa drenom
+
+::: objasnjenje
+Pacijenti sa pneumotoraksom često već imaju dren, koji se lako vidi. Ukupni AUROC sakriva prečicu: pitanje je koja podgrupa je najgora i koliko primera ima. [Slajd: prečice](../predavanja/pouzdanost.qmd#precice)
+:::
+:::
+
+::: en
+A pneumothorax classifier has an AUROC of 0.93. What do you ask for before believing it?
+
+- A larger test set with more positive cases
+- The same model's accuracy on training
+- A ROC curve with a confidence interval
+- Sensitivity separately for images with a drain
+
+::: objasnjenje
+Patients with pneumothorax often already have a drain, which is easy to see. Overall AUROC hides the shortcut: the question is which subgroup is worst and how many examples it has. [Slide: shortcuts](../predavanja/pouzdanost.qmd#precice)
+:::
+:::
+
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+U studiji MASAI odnos stopa intervalnih karcinoma (AI naspram standarda) bio je 0,88, uz 95% CI 0,65–1,18 i granicu neinferiornosti od 20%. Šta to pokazuje?
+
+- Statistički dokazano smanjenje intervalnih karcinoma za 12%
+- Neinferiornost uz marginu 20%, ali ne i superiornost
+- Smanjenje mortaliteta u grupi sa AI podrškom
+- Inferiornost AI u odnosu na dvostruko čitanje
+
+::: objasnjenje
+Interval sadrži 1, pa superiornost nije pokazana. Gornja granica 1,18 je ispod unapred zadate granice 1,20, pa je pokazana neinferiornost u okviru te margine. O mortalitetu studija ne govori. [Slajd: studija MASAI](../predavanja/pouzdanost.qmd#masai)
+:::
+:::
+
+::: en
+In the MASAI trial, the interval cancer rate ratio (AI versus standard) was 0.88, with a 95% CI of 0.65–1.18 and a 20% non-inferiority margin. What does this show?
+
+- A statistically proven 12% reduction in interval cancers
+- Non-inferiority within a 20% margin, but not superiority
+- Lower mortality in the group with AI support
+- Inferiority of AI compared with double reading
+
+::: objasnjenje
+The interval contains 1, so superiority was not shown. The upper limit 1.18 is below the pre-specified limit of 1.20, so non-inferiority within that margin was shown. The trial says nothing about mortality. [Slide: the MASAI trial](../predavanja/pouzdanost.qmd#masai)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="n1=20:100:20; p1=0.6|0.7; a1=0.5:0.7:0.05; n2=60:200:20; p2=0.9|0.95; a2=0.75:0.9:0.05" odgovor="(n1*Math.abs(a1-p1)+n2*Math.abs(a2-p2))/(n1+n2)" tolerancija="0.005" decimale="3"}
+::: sr
+Skorovi su podeljeni u dve grupe. Grupa 1: {n1} primera, srednja pouzdanost {p1}, tačnost {a1}. Grupa 2: {n2} primera, pouzdanost {p2}, tačnost {a2}. Koliki je ECE?
+
+::: objasnjenje
+ECE = Σ (n_b / N) · |tačnost_b − pouzdanost_b|: razlika u svakoj grupi, otežana brojem primera. Uz svaku grupu prijavite i broj primera. [Slajd: kalibracija](../predavanja/pouzdanost.qmd#ece)
+:::
+:::
+
+::: en
+The scores are split into two groups. Group 1: {n1} examples, mean confidence {p1}, accuracy {a1}. Group 2: {n2} examples, confidence {p2}, accuracy {a2}. What is the ECE?
+
+::: objasnjenje
+ECE = Σ (n_b / N) · |accuracy_b − confidence_b|: the gap in each group, weighted by the number of examples. Report the number of examples for each group too. [Slide: calibration](../predavanja/pouzdanost.qmd#ece)
+:::
+:::
+
+:::
+
+::: {.kviz tip="racun" parametri="N=200|300|400; E=20:30:1; F=30:50:1; C=8:18:1" odgovor="100*(F-C)/(N-E)" tolerancija="0.3" decimale="1" jedinica="%"}
+::: sr
+Test ima {N} slučajeva, od toga {E} velikih grešaka. Signal za trijažu označi {F} slučajeva, među kojima je {C} velikih grešaka. Koliki je udeo nepotrebnih upozorenja među ispravnim slučajevima?
+
+::: objasnjenje
+Nepotrebna upozorenja = označeni ispravni / svi ispravni = (F − C) / (N − E). Uz procenat uvek idu brojilac i imenilac, zajedno sa uhvaćenim greškama (C / E) i opterećenjem (F / N). [Slajd: kako se trijaža prijavljuje](../predavanja/pouzdanost.qmd#trijaza-prijava)
+:::
+:::
+
+::: en
+The test set has {N} cases, of which {E} are large errors. The triage signal flags {F} cases, including {C} large errors. What is the share of unnecessary alerts among correct cases?
+
+::: objasnjenje
+Unnecessary alerts = flagged correct cases / all correct cases = (F − C) / (N − E). A percentage always comes with its numerator and denominator, together with errors caught (C / E) and workload (F / N). [Slide: how triage is reported](../predavanja/pouzdanost.qmd#trijaza-prijava)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Isti detektor koristi se kao drugo mišljenje i kao trijaža koja izbacuje normalne nalaze bez čitanja. Koja greška je važnija u svakom slučaju, i zašto tačnost modela ne kaže koliko će tačan biti radiolog koji ga koristi?
+
+::: odgovor
+Kao drugo mišljenje radiolog čita sve, pa su skupe lažne uzbune (troše vreme). Kod izbacivanja normalnih nalaza propuštenu bolest niko ne ispravlja, pa je ključna osetljivost. Tačnost lekara sa modelom zavisi od pristrasnosti automatizaciji: lekar prihvata i pogrešne predloge, što se meri tek studijom sa čitačima. [Slajd: namena određuje šta je greška](../predavanja/pouzdanost.qmd#namena)
+:::
+:::
+
+::: en
+The same detector is used as a second opinion and as triage that removes normal studies without reading. Which error matters more in each case, and why does the model's accuracy not tell you how accurate the radiologist using it will be?
+
+::: odgovor
+As a second opinion the radiologist reads everything, so false alarms are costly (they waste time). When normal studies are removed, nobody corrects a missed disease, so sensitivity is key. The accuracy of the doctor with the model depends on automation bias: doctors accept wrong suggestions too, which only a reader study measures. [Slide: the intended use defines what an error is](../predavanja/pouzdanost.qmd#namena)
+:::
+:::
+
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Model segmentacije ima Dice 0,86 interno i 0,80 u drugoj bolnici. Navedite tri stvari koje proveravate pre nego što objasnite pad.
+
+::: odgovor
+Na primer: da li prag i kalibracija važe i u novom centru; koja je podgrupa najgora (uređaj, protokol, debljina preseka) i koliko primera ima; da li je razlika veća od intervala (bootstrap po pacijentima u oba centra); da li je referenca pravljena na isti način. [Slajd: zadatak: CT model u drugoj bolnici](../predavanja/pouzdanost.qmd#zadatak)
+:::
+:::
+
+::: en
+A segmentation model has a Dice of 0.86 internally and 0.80 in another hospital. Name three things you check before explaining the drop.
+
+::: odgovor
+For example: whether the threshold and calibration still hold in the new centre; which subgroup is worst (device, protocol, slice thickness) and how many examples it has; whether the difference exceeds the interval (bootstrap by patient in both centres); whether the reference was made the same way. [Slide: task: a CT model in another hospital](../predavanja/pouzdanost.qmd#zadatak)
+:::
+:::
+
+:::

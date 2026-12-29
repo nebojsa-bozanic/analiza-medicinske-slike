@@ -191,8 +191,54 @@ local function emit_section(out, sec)
   out:insert(pandoc.RawBlock("html", LAYOUT[layout][2]))
 end
 
+---------------------------------------------------------------------------
+-- Napomene predavača
+--   Objavljeni sajt: svaka napomena (::: notes) se izbacuje.
+--   Profil „predavac“ (napomene: true): čitaju se iz _napomene/<predavanje>.md,
+--   gde je „## oznaka“ oznaka slajda, i dodaju na kraj tog slajda.
+---------------------------------------------------------------------------
+local function ucitaj_napomene()
+  local ime = pandoc.path.split_extension(pandoc.path.filename(quarto.doc.input_file))
+  local f = io.open(pandoc.path.join({ quarto.project.directory or ".", "_napomene", ime .. ".md" }), "rb")
+  if not f then return {} end
+  local t = f:read("a"):gsub("\r\n", "\n"); f:close()
+  local po_id, id = {}, nil
+  for l in (t .. "\n"):gmatch("(.-)\n") do
+    local novi = l:match("^## ([%w_%-]+)%s*$")
+    if novi then id = novi; po_id[id] = (po_id[id] or "") .. "\n"
+    elseif id then po_id[id] = po_id[id] .. l .. "\n" end
+  end
+  return po_id
+end
+
+function napomene(doc)
+  if not (doc.meta.napomene and stringify(doc.meta.napomene) == "true") then
+    return doc:walk({ Div = function(d) if has_class(d, "notes") then return {} end end })
+  end
+  local po_id = ucitaj_napomene()
+  if next(po_id) == nil then return doc end
+  local function umetni(blocks)
+    local out, ceka = pandoc.List(), nil
+    local function isprazni()
+      if ceka then
+        out:insert(pandoc.Div(pandoc.read(ceka, "markdown").blocks, { class = "notes" })); ceka = nil
+      end
+    end
+    for _, b in ipairs(blocks) do
+      if b.t == "Header" and b.level <= 2 then isprazni(); ceka = po_id[b.identifier]; po_id[b.identifier] = nil end
+      out:insert(b)
+    end
+    isprazni()
+    return out
+  end
+  doc = doc:walk({ Blocks = umetni })
+  for id in pairs(po_id) do quarto.log.warning("Napomena za slajd #" .. id .. " nema svoj slajd.") end
+  return doc
+end
+
 function Pandoc(doc)
   if not quarto.doc.is_format("html") then return doc end
+  doc = napomene(doc)
   local bulma = doc.meta.bulma and stringify(doc.meta.bulma) == "true"
 
   if not bulma then

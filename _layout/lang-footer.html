@@ -19,7 +19,18 @@
     var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
-    if (window.quartoToggleColorScheme) window.quartoToggleColorScheme();
+    uskladiTemu();
+  }
+  // Quarto tema mora da prati data-theme. Kad se sajt otvori iz fascikle (file://),
+  // Quarto ne čita sačuvan izbor, pa bi bez ovoga strana bila svetla, a boje za tamnu temu.
+  function uskladiTemu() {
+    var tamna = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (window.quartoToggleColorScheme && document.body.classList.contains('quarto-dark') !== tamna) {
+      window.quartoToggleColorScheme();
+    }
   }
   setLang(localStorage.getItem('language') || 'sr');
+  uskladiTemu();
+  document.addEventListener('DOMContentLoaded', uskladiTemu);
+  window.addEventListener('load', uskladiTemu);
 </script>

@@ -1,0 +1,299 @@
+<!-- Kviz za M3. Uključuje se u moduli/m3-podaci-i-evaluacija.qmd. Uputstvo za format: _layout/kviz.js -->
+
+```{=html}
+<script src="../_layout/kviz.js" defer></script>
+```
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Skup ima 100 pacijenata, po 50 preseka. Agent nasumično podeli preseke na trening (80%) i test (20%) i dobije Dice 0,93. Šta je glavni problem?
+
+- Test skup od 20% je premali za pouzdan Dice.
+- Preseci istog pacijenta su u oba skupa.
+- Klase su verovatno nebalansirane po presecima.
+- Nema problema, podela 80/20 je uobičajena praksa.
+
+::: objasnjenje
+Susedni preseci istog pacijenta su skoro isti. Model ih „pamti“, a test meri koliko dobro prepoznaje već viđene pacijente. Deli se po nezavisnoj jedinici, ovde po pacijentu. [Slajd: nezavisna jedinica](../predavanja/evaluacija.qmd#jedinica)
+:::
+:::
+
+::: en
+A dataset has 100 patients with 50 slices each. The agent randomly splits the slices into training (80%) and test (20%) and gets a Dice of 0.93. What is the main problem?
+
+- A 20% test set is too small for a reliable Dice.
+- Slices of one patient are in both sets.
+- The classes are probably imbalanced across slices.
+- No problem, an 80/20 split is common practice.
+
+::: objasnjenje
+Neighbouring slices of the same patient are almost identical. The model "memorises" them, and the test measures how well it recognises patients it has already seen. You split by the independent unit, here the patient. [Slide: the independent unit](../predavanja/evaluacija.qmd#jedinica)
+:::
+:::
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Klasifikator endoskopskih nalaza ima tačnost 0,87. U skupu 85% slika pripada klasi „normalno“. Šta prvo tražite?
+
+- Veći test skup.
+- ROC krivu za klasu „normalno“.
+- F1 za svaku klasu i macro-F1.
+- Tačnost na trening skupu.
+
+::: objasnjenje
+Model koji za svaku sliku kaže „normalno“ ima tačnost 0,85, a ne pronalazi nijednu bolest. Macro-F1 daje svakoj klasi istu težinu, pa otkriva klasu koju model promašuje. [Slajd: macro-F1](../predavanja/evaluacija.qmd#macro-f1)
+:::
+:::
+
+::: en
+An endoscopic findings classifier has an accuracy of 0.87. In the dataset, 85% of images belong to the class "normal". What do you ask for first?
+
+- A larger test set.
+- The ROC curve for the class "normal".
+- F1 for each class and macro-F1.
+- Accuracy on the training set.
+
+::: objasnjenje
+A model that says "normal" for every image has an accuracy of 0.85 and finds no disease at all. Macro-F1 gives every class the same weight, so it exposes the class the model misses. [Slide: macro-F1](../predavanja/evaluacija.qmd#macro-f1)
+:::
+:::
+:::
+
+::: {.kviz tip="izbor" tacno="3"}
+::: sr
+Na isečku bez lezije model ispravno ne označi ništa. Koliki je Dice za taj isečak?
+
+- 0, jer nema nijednog preklopljenog piksela
+- 1, jer je model tačno predvideo prazninu
+- Nije definisan, pravilo se bira unapred
+- 0,5, kao srednja vrednost ta dva ishoda
+
+::: objasnjenje
+I brojilac i imenilac su nula. Neki alati vraćaju 1, neki 0, neki izbace isečak, a isti model zbog toga može da dobije 0,88 ili 0,60. [Slajd: prazne maske](../predavanja/evaluacija.qmd#prazne-maske)
+:::
+:::
+
+::: en
+On a patch without a lesion, the model correctly marks nothing. What is the Dice for that patch?
+
+- 0, because no pixel overlaps
+- 1, because the model correctly predicted nothing
+- Undefined; the rule is chosen in advance
+- 0.5, as the mean of the two outcomes
+
+::: objasnjenje
+Both the numerator and the denominator are zero. Some tools return 1, some 0, some drop the patch, and because of this the same model can score 0.88 or 0.60. [Slide: empty masks](../predavanja/evaluacija.qmd#prazne-maske)
+:::
+:::
+:::
+
+::: {.kviz tip="izbor" tacno="1"}
+::: sr
+Segmentacija organa je dobra, ali model je označio i jedno malo ostrvo 40 mm daleko od organa. Koja metrika će se najviše promeniti?
+
+- Hausdorfovo rastojanje (HD)
+- 95. percentil rastojanja (HD95)
+- Dice koeficijent
+- Presek kroz uniju (IoU)
+
+::: objasnjenje
+HD je najveće rastojanje, pa ga jedno ostrvo podigne na 40 mm. Dice i IoU se jedva pomere, jer je ostrvo malo. HD95 ignoriše najudaljenijih 5% tačaka. [Slajd: HD95](../predavanja/evaluacija.qmd#hd95)
+:::
+:::
+
+::: en
+The organ segmentation is good, but the model has also marked one small island 40 mm away from the organ. Which metric changes the most?
+
+- Hausdorff distance (HD)
+- 95th percentile distance (HD95)
+- Dice coefficient
+- Intersection over union (IoU)
+
+::: objasnjenje
+HD is the largest distance, so a single island raises it to 40 mm. Dice and IoU barely move, because the island is small. HD95 ignores the farthest 5% of points. [Slide: HD95](../predavanja/evaluacija.qmd#hd95)
+:::
+:::
+:::
+
+::: {.kviz tip="izbor" tacno="4"}
+::: sr
+Dva rada prijavljuju PSNR od 30 dB i 64 dB za uklanjanje šuma na CT snimcima. Šta možete da zaključite?
+
+- Drugi metod je znatno bolji od prvog.
+- Prvi metod verovatno ima grešku u kodu.
+- Razlika od 34 dB je klinički značajna.
+- Ništa, dok ne znate korišćeni opseg L.
+
+::: objasnjenje
+PSNR zavisi od opsega: ista slika daje oko 30 dB sa opsegom 80 HU i oko 64 dB sa 4096. Bez opsega se brojevi iz dva rada ne porede. [Slajd: PSNR](../predavanja/evaluacija.qmd#psnr)
+:::
+:::
+
+::: en
+Two papers report a PSNR of 30 dB and 64 dB for CT denoising. What can you conclude?
+
+- The second method is much better.
+- The first method probably has a bug.
+- A 34 dB difference is clinically relevant.
+- Nothing, until you know the range L used.
+
+::: objasnjenje
+PSNR depends on the range: the same image gives about 30 dB with a range of 80 HU and about 64 dB with 4096. Without the range, numbers from two papers cannot be compared. [Slide: PSNR](../predavanja/evaluacija.qmd#psnr)
+:::
+:::
+:::
+
+::: {.kviz tip="izbor" tacno="2"}
+::: sr
+Dva radiologa se međusobno slažu sa Dice 0,78. Model ima Dice 0,95 prema radiologu A. Šta je najbolji sledeći korak?
+
+- Zaključiti da je model bolji od oba radiologa.
+- Uporediti model i radiologa B sa istom referencom.
+- Radiologa B izbaciti iz skupa, jer se slabije slaže sa A.
+- Prijaviti prosek slaganja svih parova čitača.
+
+::: objasnjenje
+Model sme da se slaže sa referencom bolje od čitača, ali visok Dice prema jednom čitaču može značiti da je model naučio baš njegov način ucrtavanja. Poštena provera je model i drugi čitač prema istoj referenci. [Slajd: slaganje čitača](../predavanja/evaluacija.qmd#slaganje-citaca)
+:::
+:::
+
+::: en
+Two radiologists agree with each other at a Dice of 0.78. The model scores 0.95 against radiologist A. What is the best next step?
+
+- Conclude that the model beats both radiologists.
+- Compare the model and reader B with one reference.
+- Drop radiologist B from the dataset, as B agrees less with A.
+- Report the mean agreement over all reader pairs.
+
+::: objasnjenje
+A model may agree with the reference better than the readers do, but a high Dice against one reader can mean the model has learned exactly that reader's way of drawing. The fair check is the model and the second reader against the same reference. [Slide: reader agreement](../predavanja/evaluacija.qmd#slaganje-citaca)
+:::
+:::
+:::
+
+::: {.kviz tip="racun" parametri="se=80:98:1; sp=85:99:1; p=0.5:10:0.5" odgovor="100*se*p/(se*p+(100-sp)*(100-p))" tolerancija="1" decimale="1" jedinica="%"}
+::: sr
+Osetljivost testa je {se}%, specifičnost {sp}%, a prevalenca bolesti {p}%. Koliki je PPV, u procentima?
+
+::: objasnjenje
+Na 10 000 ljudi: bolesnih je 100 · p, od njih test nađe deo „osetljivost“. Zdravih je ostatak, a od njih je lažno pozitivan deo (100 − specifičnost)%. PPV je stvarno pozitivni podeljeno sa svim pozitivnim. Pri niskoj prevalenci lažno pozitivnih je više nego stvarno pozitivnih. [Slajd: PPV i Bajes](../predavanja/evaluacija.qmd#bajes-ppv)
+:::
+:::
+
+::: en
+The test's sensitivity is {se}%, its specificity {sp}%, and the disease prevalence is {p}%. What is the PPV, in percent?
+
+::: objasnjenje
+Out of 10,000 people: 100 · p are ill, and the test finds the "sensitivity" share of them. The rest are healthy, and (100 − specificity)% of them are false positives. PPV is the true positives divided by all positives. At low prevalence there are more false positives than true positives. [Slide: PPV and Bayes](../predavanja/evaluacija.qmd#bajes-ppv)
+:::
+:::
+:::
+
+::: {.kviz tip="racun" parametri="iou=0.30:0.90:0.01" odgovor="2*iou/(1+iou)" tolerancija="0.01" decimale="2"}
+::: sr
+Agent je prijavio IoU = {iou}. Koliki je Dice za istu segmentaciju?
+
+::: objasnjenje
+Dice = 2 · IoU / (1 + IoU). Dice je uvek veći od IoU (osim za 0 i 1), pa se brojevi iz radova koji koriste različite metrike ne porede direktno. [Slajd: metrike segmentacije](../predavanja/evaluacija.qmd#greska-segmentacija)
+:::
+:::
+
+::: en
+The agent reported IoU = {iou}. What is the Dice for the same segmentation?
+
+::: objasnjenje
+Dice = 2 · IoU / (1 + IoU). Dice is always larger than IoU (except at 0 and 1), so numbers from papers that use different metrics cannot be compared directly. [Slide: segmentation metrics](../predavanja/evaluacija.qmd#greska-segmentacija)
+:::
+:::
+:::
+
+::: {.kviz tip="racun" parametri="L=80|400|4096; mse=4:100:1" odgovor="10*Math.log10(L*L/mse)" tolerancija="0.5" decimale="1" jedinica="dB"}
+::: sr
+Srednja kvadratna greška restauracije je MSE = {mse} HU², a u formuli se koristi opseg L = {L} HU. Koliki je PSNR?
+
+::: objasnjenje
+PSNR = 10 · log₁₀(L² / MSE). Probajte isto MSE sa drugim opsegom (dugme „Nove vrednosti“): broj se menja za desetine dB, a slika je ista. [Slajd: PSNR](../predavanja/evaluacija.qmd#psnr)
+:::
+:::
+
+::: en
+The mean squared error of a restoration is MSE = {mse} HU², and the formula uses a range of L = {L} HU. What is the PSNR?
+
+::: objasnjenje
+PSNR = 10 · log₁₀(L² / MSE). Try the same MSE with another range (the "New values" button): the number changes by tens of dB, while the image is the same. [Slide: PSNR](../predavanja/evaluacija.qmd#psnr)
+:::
+:::
+:::
+
+::: {.kviz tip="racun" parametri="d=-5:5:0.5; s=1:6:0.5" odgovor="d+1.96*s" tolerancija="0.1" decimale="2" jedinica="ml"}
+::: sr
+Model meri zapreminu tumora. Razlike model − radiolog imaju srednju vrednost {d} ml i standardnu devijaciju {s} ml. Kolika je gornja granica slaganja na Bland–Altman grafiku?
+
+::: objasnjenje
+Granice slaganja su srednja razlika ± 1,96 · SD. Srednja razlika je sistematska greška (pristrasnost), a širina granica pokazuje koliko se pojedinačno merenje može razlikovati od radiologovog. [Slajd: Bland–Altman](../predavanja/evaluacija.qmd#bland-altman)
+:::
+:::
+
+::: en
+A model measures tumour volume. The model − radiologist differences have a mean of {d} ml and a standard deviation of {s} ml. What is the upper limit of agreement on the Bland–Altman plot?
+
+::: objasnjenje
+The limits of agreement are the mean difference ± 1.96 · SD. The mean difference is the systematic error (bias), and the width of the limits shows how far a single measurement can differ from the radiologist's. [Slide: Bland–Altman](../predavanja/evaluacija.qmd#bland-altman)
+:::
+:::
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Dice prosečen po isečcima 256 × 256 je 0,91, a po pacijentu 0,74. Kako je to moguće, i koji broj prijavljujete?
+
+::: odgovor
+Isečci bez lezije (ili sa velikom, lakom lezijom) podižu prosek po isečcima, a pacijent sa malom lezijom koju model promaši daje nizak Dice. Prijavljuje se Dice na nezavisnoj jedinici, po pacijentu, uz pravilo za prazne maske i broj pacijenata. [Slajd: jedinica računanja](../predavanja/evaluacija.qmd#jedinica-dice)
+:::
+:::
+
+::: en
+Dice averaged over 256 × 256 patches is 0.91, but per patient it is 0.74. How is that possible, and which number do you report?
+
+::: odgovor
+Patches without a lesion (or with a large, easy lesion) raise the patch average, while a patient with a small lesion that the model misses gets a low Dice. You report Dice on the independent unit, per patient, together with the rule for empty masks and the number of patients. [Slide: unit of computation](../predavanja/evaluacija.qmd#jedinica-dice)
+:::
+:::
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Detektor lezija ima FROC 0,808 sa realnim podacima i 0,801 kada se dodaju sintetički. Agent zaključi da sintetički podaci kvare model. Navedite tri stvari koje proveravate pre nego što se složite.
+
+::: odgovor
+Na primer: (1) da li je broj koraka optimizacije isti i koliko često model sada vidi realne primere; (2) da li je razlika veća od rasipanja između treninga sa različitim *seed*-om; (3) da li su obe konfiguracije ocenjene na istim pacijentima, uparenim intervalom. Dodatno: da li su ostali parametri isti i da li se pad odnosi na sve podgrupe. [Slajd: primer sa sintetičkim podacima](../predavanja/evaluacija.qmd#sinteticki-primer)
+:::
+:::
+
+::: en
+A lesion detector has a FROC of 0.808 with real data and 0.801 when synthetic data are added. The agent concludes that synthetic data hurt the model. Name three things you check before you agree.
+
+::: odgovor
+For example: (1) whether the number of optimisation steps is the same and how often the model now sees real examples; (2) whether the difference is larger than the spread between training runs with different *seeds*; (3) whether both configurations were scored on the same patients, with a paired interval. Also: whether the other parameters are the same and whether the drop applies to all subgroups. [Slide: the synthetic data example](../predavanja/evaluacija.qmd#sinteticki-primer)
+:::
+:::
+:::
+
+::: {.kviz tip="otvoreno"}
+::: sr
+Napišite jednu rečenicu kojom prijavljujete glavni rezultat segmentacije tumora, tako da je čitalac može proveriti.
+
+::: odgovor
+Na primer: „Dice po pacijentu, samo na slučajevima sa tumorom: srednja vrednost 0,60 (n = 24 pacijenta, raspon 0,21–0,83); na 31 pacijentu bez tumora 4 lažne uzbune; prag izabran na validaciji.“ Važno je: metrika, jedinica, pravilo za prazne slučajeve, broj nezavisnih jedinica, rasipanje i odakle je prag. [Slajd: prijavljivanje](../predavanja/evaluacija.qmd#prijavljivanje)
+:::
+:::
+
+::: en
+Write one sentence that reports the main result of a tumour segmentation so that the reader can check it.
+
+::: odgovor
+For example: "Dice per patient, on tumour cases only: mean 0.60 (n = 24 patients, range 0.21–0.83); on 31 patients without a tumour, 4 false alarms; threshold chosen on validation." What matters: the metric, the unit, the rule for empty cases, the number of independent units, the spread, and where the threshold came from. [Slide: reporting](../predavanja/evaluacija.qmd#prijavljivanje)
+:::
+:::
+:::

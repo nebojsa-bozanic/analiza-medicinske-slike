@@ -1,0 +1,16 @@
+<style>
+  /* SR/EN na slajdovima: isti ključ 'language' kao na sajtu */
+  html:not([data-lang="en"]) .sr, html:not([data-lang="en"]) .en { }
+  html:not([data-lang="en"]) .en, html[data-lang="en"] .sr { display: none !important; }
+  .ams-lang-btn {
+    position: fixed; top: 14px; right: 16px; z-index: 50;
+    width: 46px; height: 46px; border-radius: 23px;
+    background: #4a4a4a; border: 2px solid #595959; color: #ffffff;
+    font: bold 13px "Latin Modern Roman", Georgia, serif; cursor: pointer;
+  }
+  .ams-lang-btn:hover { border-color: #8DD3C7; }
+  @media print { .ams-lang-btn { display: none; } }
+</style>
+<script>
+  document.documentElement.setAttribute('data-lang', localStorage.getItem('language') || 'sr');
+</script>

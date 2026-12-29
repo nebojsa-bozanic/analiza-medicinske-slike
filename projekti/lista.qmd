@@ -1,0 +1,202 @@
+---
+title: "[Lista za praćenje projekta]{.sr}[Project tracking list]{.en}"
+pagetitle: "Lista za praćenje projekta · Project tracking list"
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Jedna lista za ceo projekat, ista za sve teme. Pratite je od prvog dana. Vodi je par zajedno, čuva se u vašem repozitorijumu, a **popunjenu je donosite na svaki presek stanja** i predajete je sa projektom.
+
+Stavka je završena kada možete da pokažete ono što piše u koloni „Šta pokazujete“. Da je agent rekao da je urađeno, nije dokaz.
+
+[Preuzmite listu za popunjavanje (Markdown)](lista-projekta.md){download="lista-projekta.md"} · [Pravila i ocenjivanje](pravila.qmd)
+:::
+
+::: en
+One list for the whole project, the same for all topics. Follow it from day one. The pair keeps it together, in your repository; you **bring it, filled in, to every checkpoint** and submit it with the project.
+
+An item is done when you can show what the "What you show" column says. The agent saying it is done is not proof.
+
+[Download the list to fill in (Markdown)](project-list.md){download="project-list.md"} · [Rules and grading](pravila.qmd)
+:::
+
+## [K0 · Podaci su spremni]{.sr}[K0 · The data are ready]{.en} {#k0}
+
+::: sr
+| Šta mora da važi | Šta pokazujete | Gde se uči |
+|---|---|---|
+| ☐ Zapisani su izvor, verzija i licenca skupa. | link, verzija, datum preuzimanja | [M3](../predavanja/evaluacija.qmd#licna-karta) |
+| ☐ Podaci se učitavaju, ili je zahtev poslat i dogovoren je probni skup. | pokrenut kod, ili potvrda zahteva | — |
+| ☐ Prikazana su tri primera sa referencom. | slike sa ucrtanom referencom | — |
+| ☐ Znate ko je pravio referencu i kako. | jedna do dve rečenice | [M3](../predavanja/evaluacija.qmd#licna-karta) |
+| ☐ Znate koliko se čitači slažu, ili ste zapisali da to nije poznato. | broj iz rada ili sa vaših podataka, ili napomena | [M3](../predavanja/evaluacija.qmd#referenca) |
+| ☐ Podaci su de-identifikovani, i agentu ne ide ništa što može da otkrije pacijenta. | provera zaglavlja, naziva fajlova i teksta u slici; uslovi spoljnih servisa i licenca skupa | [M1](../predavanja/nastanak-slike.qmd#privatnost) |
+| ☐ Znate jedinicu piksela, razmak piksela i po čemu se prepoznaje nezavisna jedinica. | zapis, ili napomena da ID ne postoji | [M1](../moduli/m1-osnove-snimanja.qmd), [M3](../predavanja/evaluacija.qmd#jedinica) |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+::: en
+| What must be true | What you show | Where it is taught |
+|---|---|---|
+| ☐ The source, version and licence of the dataset are written down. | link, version, download date | [M3](../predavanja/evaluacija.qmd#licna-karta) |
+| ☐ The data load, or the request has been sent and a trial dataset agreed. | running code, or the request confirmation | — |
+| ☐ Three examples are displayed with their reference. | images with the reference overlaid | — |
+| ☐ You know who made the reference, and how. | one or two sentences | [M3](../predavanja/evaluacija.qmd#licna-karta) |
+| ☐ You know how well the readers agree, or you have written down that it is unknown. | a number from a paper or from your data, or a note | [M3](../predavanja/evaluacija.qmd#referenca) |
+| ☐ The data are de-identified, and nothing that could identify a patient goes to the agent. | a check of headers, file names and text in the image; terms of external services and the dataset licence | [M1](../predavanja/nastanak-slike.qmd#privatnost) |
+| ☐ You know the pixel unit, the pixel spacing and what identifies the independent unit. | a record, or a note that there is no ID | [M1](../moduli/m1-osnove-snimanja.qmd), [M3](../predavanja/evaluacija.qmd#jedinica) |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+## [K1 · Podela i početna metoda]{.sr}[K1 · Split and baseline]{.en} {#k1}
+
+::: sr
+| Šta mora da važi | Šta pokazujete | Gde se uči |
+|---|---|---|
+| ☐ Podela je napravljena po nezavisnoj jedinici i sačuvana kao spisak ID-jeva. | fajl sa spiskom u repozitorijumu | [M3](../predavanja/evaluacija.qmd#jedinica) |
+| ☐ Trening, validacija i test nemaju nijedan zajednički ID. (U temi 06 to važi za glavnu evaluaciju; namerna kontrola se posebno označava.) | ispis provere iz koda | [M3](../predavanja/evaluacija.qmd#curenje) |
+| ☐ Prikazana je raspodela klasa ili cilja u sva tri skupa. | tabela sa brojem jedinica i slika | [M3](../predavanja/evaluacija.qmd#nebalansirane) |
+| ☐ Glavna metrika i njena pravila napisani su pre testa: jedinica računanja, prazne maske, uparivanje, opseg. | nekoliko rečenica u repozitorijumu | [M3](../predavanja/evaluacija.qmd#izbor-metrike) |
+| ☐ Jedna metrika je izračunata ručno i slaže se sa kodom. | račun na papiru i ispis koda | [M3](../predavanja/evaluacija.qmd#greska-segmentacija) |
+| ☐ Početna metoda radi, i znate koliko traje obrada. | rezultat na validaciji, vreme po slici | — |
+| ☐ Definisano je šta je „velika greška“ u vašoj temi. | jedna rečenica sa brojem | [M4](../predavanja/pouzdanost.qmd#trijaza) |
+| ☐ Potvrđeno je ko vodi B1, a ko B2. | imena | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+::: en
+| What must be true | What you show | Where it is taught |
+|---|---|---|
+| ☐ The split is made by independent unit and saved as a list of IDs. | a list file in the repository | [M3](../predavanja/evaluacija.qmd#jedinica) |
+| ☐ Training, validation and test share no IDs. (In topic 06 this applies to the main evaluation; the deliberate control is marked separately.) | the output of the check in code | [M3](../predavanja/evaluacija.qmd#curenje) |
+| ☐ The class or target distribution is shown for all three sets. | a table with the number of units and images | [M3](../predavanja/evaluacija.qmd#nebalansirane) |
+| ☐ The main metric and its rules are written before testing: unit of computation, empty masks, matching, range. | a few sentences in the repository | [M3](../predavanja/evaluacija.qmd#izbor-metrike) |
+| ☐ One metric has been computed by hand and agrees with the code. | the calculation on paper and the code output | [M3](../predavanja/evaluacija.qmd#greska-segmentacija) |
+| ☐ The baseline works, and you know how long processing takes. | validation result, time per image | — |
+| ☐ You have defined what a "large error" is in your topic. | one sentence with a number | [M4](../predavanja/pouzdanost.qmd#trijaza) |
+| ☐ It is confirmed who leads B1 and who leads B2. | names | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+## [K2 · Glavni model]{.sr}[K2 · Main model]{.en} {#k2}
+
+::: sr
+| Šta mora da važi | Šta pokazujete | Gde se uči |
+|---|---|---|
+| ☐ Normalizacija je naučena na treningu, a svi izbori su napravljeni na validaciji. | mesto u kodu | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ Glavni rezultat na validaciji prijavljen je sa n i najgorim slučajem. | broj, n i slika najgoreg slučaja | [M3](../predavanja/evaluacija.qmd#prijavljivanje) |
+| ☐ U dnevniku su prve tri provere. | dnevnik | [primer](#dnevnik) |
+| ☐ Izabran je signal za trijažu koji postoji i pri primeni, bez reference. | naziv signala i obrazloženje | [M4](../predavanja/pouzdanost.qmd#trijaza) |
+| ☐ Planirana je bar jedna provera ponašanja modela, sa kontrolom. | šta se menja, šta je kontrola | [M4](../predavanja/pouzdanost.qmd#okluzija) |
+| ☐ Napisan je plan za B1 i B2. | pitanje, poređenje i metrika za svaki blok | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+::: en
+| What must be true | What you show | Where it is taught |
+|---|---|---|
+| ☐ Normalisation was learned on training, and all choices were made on validation. | the place in the code | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ The main validation result is reported with n and the worst case. | the number, n and an image of the worst case | [M3](../predavanja/evaluacija.qmd#prijavljivanje) |
+| ☐ The log contains the first three checks. | the log | [example](#dnevnik) |
+| ☐ A triage signal has been chosen that exists at deployment, without the reference. | the signal name and the reasoning | [M4](../predavanja/pouzdanost.qmd#trijaza) |
+| ☐ At least one check of the model's behaviour is planned, with a control. | what is changed, what the control is | [M4](../predavanja/pouzdanost.qmd#okluzija) |
+| ☐ The plan for B1 and B2 is written. | question, comparison and metric for each block | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+## [K3 · Razvoj je završen]{.sr}[K3 · Development is finished]{.en} {#k3}
+
+::: sr
+| Šta mora da važi | Šta pokazujete | Gde se uči |
+|---|---|---|
+| ☐ Svi pragovi su izabrani na validaciji i više se ne menjaju. | spisak pragova | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ Sva poređenja i podgrupe zapisani su unapred. | spisak | — |
+| ☐ Kod za interval poverenja radi na validaciji: uzorkuje nezavisne jedinice, a za poređenja je uparen. | interval na validaciji | [M4: bootstrap](../predavanja/pouzdanost.qmd#jedinica-uzorak), [uparivanje](../predavanja/pouzdanost.qmd#upareno) |
+| ☐ Provera ponašanja modela sa kontrolom je urađena. | rezultat sa kontrolom i bez nje | [M4](../predavanja/pouzdanost.qmd#okluzija) |
+| ☐ Sačuvani su kod i težine, a projekat se pokreće po uputstvu. | drugi član ga je pokrenuo od početka | — |
+| ☐ Postoji nacrt slajdova. | do 10 slajdova | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+::: en
+| What must be true | What you show | Where it is taught |
+|---|---|---|
+| ☐ All thresholds were chosen on validation and no longer change. | the list of thresholds | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ All comparisons and subgroups are written down in advance. | the list | — |
+| ☐ The confidence-interval code works on validation: it resamples independent units and is paired for comparisons. | the interval on validation | [M4: bootstrap](../predavanja/pouzdanost.qmd#jedinica-uzorak), [pairing](../predavanja/pouzdanost.qmd#upareno) |
+| ☐ The check of the model's behaviour with a control is done. | the result with and without the control | [M4](../predavanja/pouzdanost.qmd#okluzija) |
+| ☐ The code and weights are saved, and the project runs from its instructions. | the other member ran it from scratch | — |
+| ☐ There are draft slides. | up to 10 slides | — |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+## [Završni test i predaja]{.sr}[Final test and submission]{.en} {#test}
+
+::: sr
+| Šta mora da važi | Šta pokazujete | Gde se uči |
+|---|---|---|
+| ☐ Test je pokrenut u jednom krugu, za sve dogovorene konfiguracije. | datum i verzija koda | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ Glavni rezultat ima 95% interval, n i jedinicu. Ako je nezavisnih akvizicija manje od pet, prikazani su pojedinačni rezultati. | jedna potpuna rečenica | [M3](../predavanja/evaluacija.qmd#prijavljivanje), [M4](../predavanja/pouzdanost.qmd#jedan-broj) |
+| ☐ Trijaža je prijavljena brojiocem i imeniocem. | uhvaćene velike greške i nepotrebna upozorenja | [M4](../predavanja/pouzdanost.qmd#trijaza-prijava) |
+| ☐ Poređenja smišljena posle testa označena su kao istraživačka. | oznaka uz rezultat | — |
+| ☐ Dnevnik ima najmanje pet provera, od toga tri na mestima visokog rizika. | dnevnik, 2–3 strane | [primer](#dnevnik) |
+| ☐ Rezultat je postavljen u odnos prema slaganju čitača, ako je poznato. | jedna rečenica | [M3](../predavanja/evaluacija.qmd#slaganje-citaca) |
+| ☐ Napisano je i šta rezultat ne dokazuje: namena modela i stepen dokaza. | slajd sa granicama zaključka | [M4](../predavanja/pouzdanost.qmd#korist) |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+::: en
+| What must be true | What you show | Where it is taught |
+|---|---|---|
+| ☐ The test was run in one round, for all agreed configurations. | date and code version | [M3](../predavanja/evaluacija.qmd#tri-skupa) |
+| ☐ The main result has a 95% interval, n and the unit. With fewer than five independent acquisitions, individual results are shown. | one complete sentence | [M3](../predavanja/evaluacija.qmd#prijavljivanje), [M4](../predavanja/pouzdanost.qmd#jedan-broj) |
+| ☐ Triage is reported with numerator and denominator. | large errors caught and unnecessary alerts | [M4](../predavanja/pouzdanost.qmd#trijaza-prijava) |
+| ☐ Comparisons devised after the test are marked as exploratory. | a label next to the result | — |
+| ☐ The log has at least five checks, three of them at high-risk points. | the log, 2–3 pages | [example](#dnevnik) |
+| ☐ The result is set against reader agreement, if known. | one sentence | [M3](../predavanja/evaluacija.qmd#slaganje-citaca) |
+| ☐ It is also stated what the result does not prove: the model's intended use and the level of evidence. | the slide on the limits of the conclusion | [M4](../predavanja/pouzdanost.qmd#korist) |
+
+: {tbl-colwidths="[54,28,18]"}
+:::
+
+## [Primer unosa u dnevnik verifikacije]{.sr}[Example of a verification log entry]{.en} {#dnevnik}
+
+::: sr
+Svaki unos ima četiri dela. Brojevi u primeru su izmišljeni.
+
+| Deo | Primer |
+|---|---|
+| **1. Tvrdnja** | Agent: „Srednji Dice na validaciji je 0,88.“ |
+| **2. Zašto proveravam** | Većina isečaka nema tumor. Ne znam kako funkcija računa prazne maske. |
+| **3. Test i rezultat** | Ručno sam proverio 10 isečaka: 7 praznih je dobilo vrednost 1. Samo na isečcima sa tumorom Dice je 0,60. Kod: `provere/prazne_maske.py` |
+| **4. Ispravka i uticaj** | Dice prijavljujemo samo na slučajevima sa tumorom, a lažne uzbune posebno. Glavni rezultat je sada 0,60, a ne 0,88. |
+
+: {tbl-colwidths="[28,72]"}
+
+Vredi i provera koja pokaže da je kod bio ispravan. Unos „proverio sam i sve radi“, bez testa i broja, ne računa se.
+:::
+
+::: en
+Every entry has four parts. The numbers in the example are made up.
+
+| Part | Example |
+|---|---|
+| **1. Claim** | Agent: "The mean validation Dice is 0.88." |
+| **2. Why I am checking** | Most patches contain no tumour. I do not know how the function handles empty masks. |
+| **3. Test and result** | I checked 10 patches by hand: the 7 empty ones were given the value 1. On patches with a tumour only, Dice is 0.60. Code: `provere/prazne_maske.py` |
+| **4. Correction and effect** | We report Dice only on cases with a tumour, and false alarms separately. The main result is now 0.60, not 0.88. |
+
+: {tbl-colwidths="[28,72]"}
+
+A check showing that the code was correct also counts. An entry saying "I checked and everything works", without a test and a number, does not.
+:::

@@ -171,3 +171,10 @@ cython_debug/
 .DS_Store
 .ipynb_checkpoints/
 **/*.quarto_ipynb
+
+# Napomene predavača: samo lokalno
+/_napomene/
+/_site-predavac/
+
+Thumbs.db
+desktop.ini

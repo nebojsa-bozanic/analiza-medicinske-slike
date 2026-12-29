@@ -1,4 +1,4 @@
-name: Objavi sajt (Quarto → GitHub Pages)
+name: Objava sajta
 
 on:
   push:
@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.6.42
       - run: quarto render
       - uses: actions/upload-pages-artifact@v3
         with:

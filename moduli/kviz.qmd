@@ -1,0 +1,39 @@
+---
+title: "[Provera znanja]{.sr}[Practice quizzes]{.en}"
+pagetitle: "Provera znanja · Practice quizzes"
+toc: false
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Za svaki modul postoji kratak kviz za samoproveru. Pitanja su tri vrste: izbor jednog odgovora, računska pitanja sa novim brojevima pri svakom pokušaju i otvorena pitanja čiji se odgovor otkriva klikom. Ništa se ne beleži i kviz možete raditi koliko puta hoćete.
+
+| Modul | Provera znanja | Pitanja | Na testu |
+|---|---|---|---|
+| [M1 · Osnove medicinskog snimanja](m1-osnove-snimanja.qmd) | [M1 · Provera znanja](kviz-m1.qmd) | 15 | test 1 |
+| [M2 · Zadaci i metode analize](m2-zadaci-i-metode.qmd) | [M2 · Provera znanja](kviz-m2.qmd) | 14 | test 1 |
+| [M3 · Podaci i evaluacija](m3-podaci-i-evaluacija.qmd) | [M3 · Provera znanja](kviz-m3.qmd) | 13 | test 2 |
+| [M4 · Pouzdana analiza](m4-pouzdana-analiza.qmd) | [M4 · Provera znanja](kviz-m4.qmd) | 13 | test 2 |
+| [M5 · Pretrenirani i generativni modeli](m5-pretrenirani-i-generativni.qmd) | [M5 · Provera znanja](kviz-m5.qmd) | 15 | test 2 |
+
+: {tbl-colwidths="[50,22,12,16]"}
+
+Kviz nije deo ocene. Pitanja istog tipa, često sa drugim brojevima, dolaze na testove.
+:::
+
+::: en
+There is a short self-check quiz for every module. The questions are of three kinds: single-choice questions, calculation questions with new numbers on every attempt, and open questions whose answer is revealed with a click. Nothing is recorded, and you can take a quiz as many times as you like.
+
+| Module | Practice quiz | Questions | On the test |
+|---|---|---|---|
+| [M1 · Fundamentals of medical imaging](m1-osnove-snimanja.qmd) | [M1 · Practice quiz](kviz-m1.qmd) | 15 | test 1 |
+| [M2 · Analysis tasks and methods](m2-zadaci-i-metode.qmd) | [M2 · Practice quiz](kviz-m2.qmd) | 14 | test 1 |
+| [M3 · Data and evaluation](m3-podaci-i-evaluacija.qmd) | [M3 · Practice quiz](kviz-m3.qmd) | 13 | test 2 |
+| [M4 · Trustworthy analysis](m4-pouzdana-analiza.qmd) | [M4 · Practice quiz](kviz-m4.qmd) | 13 | test 2 |
+| [M5 · Pretrained and generative models](m5-pretrenirani-i-generativni.qmd) | [M5 · Practice quiz](kviz-m5.qmd) | 15 | test 2 |
+
+: {tbl-colwidths="[50,22,12,16]"}
+
+The quiz is not part of the grade. Questions of the same kind, often with different numbers, appear on the tests.
+:::

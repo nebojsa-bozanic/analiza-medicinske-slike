@@ -6,6 +6,14 @@ filters:
 ---
 
 ::: sr
+[Šta tačno tražimo od slike?]{.pitanje-modula}
+:::
+
+::: en
+[What exactly are we asking of the image?]{.pitanje-modula}
+:::
+
+::: sr
 Analiza medicinske slike rešava nekoliko tipova zadataka. Za svaki je drugačiji izlaz, drugačija referenca i drugačiji način da se pogreši.
 :::
 
@@ -13,20 +21,66 @@ Analiza medicinske slike rešava nekoliko tipova zadataka. Za svaki je drugačij
 Medical image analysis solves several types of tasks. Each has a different output, a different reference and a different way to go wrong.
 :::
 
-## [Ciljevi]{.sr}[Learning outcomes]{.en} {#ciljevi}
+## [Predavanje]{.sr}[Lecture]{.en} {#predavanje}
 
 ::: sr
-Posle modula student ume da:
+**Predavanje 1/2 · Zadaci analize medicinske slike**\
+Klasifikacija, detekcija, segmentacija, rad po isečcima, restauracija, modelovanje anatomije.
 
-- za dati klinički problem prepozna tip zadatka i definiše ulaz, izlaz i referencu;
-- objasni zašto se velike slike obrađuju po isečcima i šta to znači za spojeve i rubove;
-- razlikuje krutu, afinu i deformabilnu registraciju i opiše polje pomeraja;
-- objasni šta je restauracija slike i zašto referenca u restauraciji često nije „istina“, nego proizvod drugog algoritma;
-- prepozna gde u lancu obrade (predobrada, model, postobrada) nastaju greške.
+[Otvori predavanje](../predavanja/zadaci-analize.qmd){.dugme} [Slajdovi](../predavanja/zadaci-analize-slajdovi.html){.dugme .dugme-sporedno}
 :::
 
 ::: en
-After the module, the student is able to:
+**Lecture 1/2 · Tasks in medical image analysis**\
+Classification, detection, segmentation, working in patches, restoration, modelling anatomy.
+
+[Open the lecture](../predavanja/zadaci-analize.qmd){.dugme} [Slides](../predavanja/zadaci-analize-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+::: sr
+**Predavanje 2/2 · Registracija slika i oblik**\
+Kruta, afina i deformabilna registracija, mere sličnosti, provera registracije, modeli oblika.
+
+[Otvori predavanje](../predavanja/registracija-oblik.qmd){.dugme} [Slajdovi](../predavanja/registracija-oblik-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lecture 2/2 · Image registration and shape**\
+Rigid, affine and deformable registration, similarity measures, checking a registration, shape models.
+
+[Open the lecture](../predavanja/registracija-oblik.qmd){.dugme} [Slides](../predavanja/registracija-oblik-slajdovi.html){.dugme .dugme-sporedno}
+:::
+
+## [Vežba]{.sr}[Lab]{.en} {#vezba}
+
+::: sr
+**Vežba 2 · Restauracija i registracija**\
+Agent bira metodu po jednom broju, a vi proveravate da li je rezultat zaista najbolji. Radi se uživo, na času, posle predavanja.
+
+[O vežbi](../vezbe/index.qmd#vezba-2){.dugme .dugme-sporedno}
+:::
+
+::: en
+**Lab 2 · Restoration and registration**\
+The agent picks a method by a single number, and you check whether the result really is the best. Done live, in class, after the lecture.
+
+[About the lab](../vezbe/index.qmd#vezba-2){.dugme .dugme-sporedno}
+:::
+
+## [Šta treba da znate]{.sr}[What you should know]{.en} {#ciljevi}
+
+::: sr
+Posle modula umete da:
+
+- za dati klinički problem prepoznate tip zadatka i definišete ulaz, izlaz i referencu;
+- objasnite zašto se velike slike obrađuju po isečcima i šta to znači za spojeve i rubove;
+- razlikujete krutu, afinu i deformabilnu registraciju i opišete polje pomeraja;
+- objasnite šta je restauracija slike i zašto referenca u restauraciji često nije „istina“, nego proizvod drugog algoritma;
+- prepoznate gde u lancu obrade (predobrada, model, postobrada) nastaju greške.
+:::
+
+::: en
+After the module you are able to:
 
 - recognise the task type for a given clinical problem and define the input, output and reference;
 - explain why large images are processed in patches and what this means for seams and borders;
@@ -35,47 +89,7 @@ After the module, the student is able to:
 - recognise where in the processing chain (preprocessing, model, postprocessing) errors arise.
 :::
 
-## [Teme]{.sr}[Topics]{.en} {#teme}
-
-::: sr
-1. Klasifikacija i prepoznavanje: nivo analize (presek, snimak, pacijent) i agregacija.
-2. Detekcija i lokalizacija: tačke, okviri, ključne tačke; uparivanje predikcije i reference.
-3. Segmentacija: semantička i instancna; segmentacija 2D, 3D i površinskih mreža.
-4. Rad sa velikim slikama: isečci, preklapanje, spajanje verovatnoća, rekonstrukcija maske.
-5. Registracija: kruta i afina transformacija, ključne tačke, optimizacija, multiskala; deformabilna registracija i optički tok.
-6. Restauracija: suzbijanje šuma, potiskivanje struktura (kosti), vremensko filtriranje.
-7. Modelovanje anatomije i statistika oblika.
-:::
-
-::: en
-1. Classification and recognition: level of analysis (slice, scan, patient) and aggregation.
-2. Detection and localisation: points, boxes, keypoints; matching predictions to the reference.
-3. Segmentation: semantic and instance; 2D, 3D and surface-mesh segmentation.
-4. Working with large images: patches, overlap, merging probabilities, mask reconstruction.
-5. Registration: rigid and affine transforms, keypoints, optimisation, multiscale; deformable registration and optical flow.
-6. Restoration: denoising, structure suppression (bones), temporal filtering.
-7. Anatomical modelling and shape statistics.
-:::
-
-## [Materijali]{.sr}[Materials]{.en} {#materijali}
-
-::: sr
-- Polazni slajdovi iz 2024: [AMS24-2 · Analiza medicinske slike](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) (tipovi analize, segmentacija, registracija, multiskala) i [AMS24-3 · Konvolucione mreže](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) (primer celog lanca obrade iz projekta INCISIVE).
-
-::: {.dopuna}
-**Za dopunu:** slajdovi redizajniranog modula. Dodati slajdove u kojima su opisane: deformabilna registracija (tema 5), restauracija (tema 6) i rad sa isečcima (tema 4); na njih se oslanjaju projekti 02, 03, 04, 05 i 08.
-:::
-:::
-
-::: en
-- Starting slides from 2024 (in Serbian): [AMS24-2 · Medical image analysis](../materijali/ams24/AMS24-2_AnalizaMedicinskeSlike.pptx) (types of analysis, segmentation, registration, multiscale) and [AMS24-3 · Convolutional networks](../materijali/ams24/AMS24-3_KonvolucioneNeuralneMreze.pptx) (an end-to-end processing chain from the INCISIVE project).
-
-<!-- ::: {.dopuna}
-**To be completed:** slides for the redesigned module. The old version lacks deformable registration (topic 5), restoration (topic 6) and patch-based processing (topic 4), which projects 02, 03, 04, 05 and 08 rely on.
-::: -->
-:::
-
-## [Veza sa projektima]{.sr}[Link to projects]{.en} {#projekti}
+## [Šta nosite u projekat]{.sr}[What you take into the project]{.en} {#projekti}
 
 ::: sr
 | Tema projekta | Šta iz ovog modula koristi |
@@ -99,16 +113,24 @@ After the module, the student is able to:
 | 09 · 3D teeth | surface-mesh segmentation, instances and identity |
 :::
 
-<!-- ## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja}
-
 ::: sr
-1. Model segmentacije radi na isečcima 512 × 512. Šta tačno treba proveriti pre treninga da biste znali da je rekonstrukcija maske ispravna?
-2. Koja je razlika između polja pomeraja „iz A u B“ i „iz B u A“, i kako biste to proverili na poznatoj translaciji?
-3. Ako je referentna slika u restauraciji izlaz drugog algoritma, šta model koji je savršeno imitira može, a šta ne može da tvrdi?
+U listi za praćenje ovo vam treba za početnu metodu na [K1](../projekti/lista.qmd#k1) i plan za B1/B2 na [K2](../projekti/lista.qmd#k2).
 :::
 
 ::: en
-1. A segmentation model works on 512 × 512 patches. What exactly should you check before training to know that mask reconstruction is correct?
-2. What is the difference between an "A to B" and a "B to A" displacement field, and how would you check it on a known translation?
-3. If the reference image in restoration is the output of another algorithm, what can and cannot a model that imitates it perfectly claim?
-::: -->
+In the tracking list you need this for the baseline at [K1](../projekti/lista.qmd#k1) and the B1/B2 plan at [K2](../projekti/lista.qmd#k2).
+:::
+
+## [Provera znanja]{.sr}[Practice quiz]{.en} {#pitanja}
+
+::: sr
+::: kviz-poziv
+[Otvori proveru znanja](kviz-m2.qmd){.dugme} 14 pitanja, oko 15 minuta. Ništa se ne beleži, a pitanja ovog tipa dolaze i na test 1.
+:::
+:::
+
+::: en
+::: kviz-poziv
+[Open the practice quiz](kviz-m2.qmd){.dugme} 14 questions, about 15 minutes. Nothing is recorded, and questions of this kind also appear on test 1.
+:::
+:::

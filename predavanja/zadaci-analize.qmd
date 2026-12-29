@@ -1,0 +1,904 @@
+---
+title: "[Zadaci analize medicinske slike]{.sr}[Medical image analysis tasks]{.en}"
+subtitle: "[Analiza medicinske slike · M2 · predavanje 1]{.sr}[Medical Image Analysis · M2 · lecture 1]{.en}"
+pagetitle: "Zadaci analize medicinske slike · Medical image analysis tasks"
+lang: sr-Latn
+resources:
+  - zadaci-analize/*.jpg
+  - zadaci-analize/anim/*.mp4
+  - zadaci-analize/anim/*.jpg
+  - zadaci-analize/slike/*.png
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: zadaci-analize-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M2 · Zadaci i metode analize](../moduli/m2-zadaci-i-metode.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](zadaci-analize-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Animacije su napravljene u [Manim](https://www.manim.community/)-u; izvorni kod je u `predavanja/evaluacija/manim/zadaci.py`. Sledeće predavanje: [Registracija slika i oblik](registracija-oblik.qmd).
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M2 · Analysis tasks and methods](../moduli/m2-zadaci-i-metode.qmd). **This lecture is also available as slides:** [open slides](zadaci-analize-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). The animations were made with [Manim](https://www.manim.community/); the source code is in `predavanja/evaluacija/manim/zadaci.py`. Next lecture: [Image registration and shape](registracija-oblik.qmd).
+:::
+:::
+:::
+
+## [Danas ćemo proći]{.sr}[Today's outline]{.en} {#pregled}
+
+::: sr
+1. Šta je analiza medicinske slike i šta su njeni rezultati
+2. Detekcija, klasifikacija, lokalizacija i karakterizacija
+3. Segmentacija
+4. Modeliranje anatomije
+5. Procena vrednosti i estimacija signala
+6. Izazovi: varijabilnost, modaliteti, prostorne razlike, veličina
+7. Multiveličinska analiza
+8. Primeri problema i teme projekata
+:::
+
+::: en
+1. What medical image analysis is and what its results are
+2. Detection, classification, localisation and characterisation
+3. Segmentation
+4. Modelling anatomy
+5. Estimating values and estimating signals
+6. Challenges: variability, modalities, spatial differences, scale
+7. Multiscale analysis
+8. Example problems and project topics
+:::
+
+# [Analiza medicinske slike]{.sr}[Medical image analysis]{.en} {#analiza background-color="#4a4a4a"}
+
+## [Šta je analiza medicinske slike]{.sr}[What medical image analysis is]{.en} {#sta-je .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Računarska obrada medicinskih snimaka radi donošenja odluke ili utvrđivanja činjenice.
+- Svi algoritmi koji se mogu primeniti na snimke da bismo došli do uvida koji nas zanima.
+- Primer: da li pacijent ima tumor na plućima, i ako ima, koliki je?
+  - „Da, na dve lokacije.“
+  - Za veličinu treba dodatna analiza koja će ih pažljivo uokviriti.
+:::
+::: en
+- Computer processing of medical images in order to make a decision or establish a fact.
+- All algorithms that can be applied to images to reach the insight we are interested in.
+- Example: does the patient have a lung tumour, and if so, how large is it?
+  - "Yes, at two locations."
+  - The size requires further analysis that delineates them carefully.
+:::
+:::
+::: {.column width="50%"}
+![[CT pluća, aksijalni presek]{.sr}[Lung CT, axial slice]{.en}](zadaci-analize/pluca-ct-pitanje.jpg)
+:::
+::::
+
+## [Krajnji ciljevi]{.sr}[End goals]{.en} {#ciljevi .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Doći do dijagnostičke odluke ili je potvrditi.
+- Izmeriti napredak bolesti ili efekat terapije.
+- Obično preko nekog merljivog **zamenskog podatka**:
+  - postojanje karakterističnih struktura u signalu
+  - veličina ili zapremina tkiva ili organa
+  - oblik anatomske strukture
+  - promena teksture ili pojave
+:::
+::: en
+- Reach or confirm a diagnostic decision.
+- Measure disease progression or the effect of therapy.
+- Usually through some measurable **surrogate**:
+  - the presence of characteristic structures in the signal
+  - the size or volume of a tissue or organ
+  - the shape of an anatomical structure
+  - a change in texture or appearance
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/ciljevi-mozak.jpg)
+:::
+::::
+
+## [Rezultati analize]{.sr}[Results of the analysis]{.en} {#rezultati .smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- Retko su precizni i definitivni.
+- I kad nešto izmerimo precizno, treba nam ideja šta je normalno, a šta nije.
+- Zato su rezultati uglavnom **probabilistički**.
+- Primer: zapremina repatog jedra (*nucleus caudatus*) na MR-u ukazuje na zaostajanje u razvoju dece.
+:::
+::: en
+- They are rarely precise or definitive.
+- Even when we measure something precisely, we need an idea of what is normal and what is not.
+- That is why results are mostly **probabilistic**.
+- Example: the volume of the caudate nucleus on MRI indicates developmental delay in children.
+:::
+
+::: {.za-analizu}
+::: sr
+Izmerena vrednost bez referentne populacije (medijana, raspon za uzrast) ne govori ništa o pacijentu. Uz svaku meru prijavite i nesigurnost (M3, M4).
+:::
+::: en
+A measured value without a reference population (median, range for the age) says nothing about the patient. Report the uncertainty with every measurement (M3, M4).
+:::
+:::
+:::
+::: {.column width="55%"}
+![](zadaci-analize/kaudatum-zapremina.jpg)
+:::
+::::
+
+## [Primene analize medicinske slike]{.sr}[Applications of medical image analysis]{.en} {#primene .zbijeno}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Obično se grupišu po tipu željenog rezultata:
+  - otkrivanje (detekcija)
+  - prepoznavanje (klasifikacija) oblika i pojava
+  - segmentacija
+  - modeliranje i opisivanje (karakterizacija) pojava na anatomiji
+- Uz njih postoji nekoliko opštih algoritama koji ih omogućavaju: **registracija** snimaka i **izvlačenje obeležja**.
+:::
+::: en
+- They are usually grouped by the type of the desired result:
+  - finding (detection)
+  - recognising (classifying) shapes and phenomena
+  - segmentation
+  - modelling and describing (characterising) phenomena on the anatomy
+- Alongside them there are several general algorithms that make them possible: image **registration** and **feature extraction**.
+:::
+:::
+::: {.column width="45%"}
+![](zadaci-analize/primena-jetra.jpg)
+:::
+::::
+
+## [Isti snimak, različiti izlazi]{.sr}[Same image, different outputs]{.en} {#izlazi .novo}
+
+::: sr
+![](zadaci-analize/slike/izlazi-zadataka-sr.png)
+:::
+
+::: en
+![](zadaci-analize/slike/izlazi-zadataka-en.png)
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Tip zadatka određuje oblik izlaza, a oblik izlaza određuje metriku i jedinicu na kojoj se ona računa. To je prva odluka u svakom projektu: pre nego što agent napiše model, treba znati šta model vraća, kako izgleda referenca i kako se njih dvoje porede. Metrike po zadacima su detaljno u [M3](../moduli/m3-podaci-i-evaluacija.qmd). Fantom je Shepp–Loganov; oznake na njemu su ilustracija.
+:::
+::: en
+The type of task determines the form of the output, and the form of the output determines the metric and the unit it is computed on. This is the first decision in every project: before an agent writes the model, you need to know what the model returns, what the reference looks like and how the two are compared. Metrics per task are covered in detail in [M3](../moduli/m3-podaci-i-evaluacija.qmd). The phantom is Shepp–Logan; the annotations on it are illustrative.
+:::
+:::
+
+# [Detekcija i klasifikacija]{.sr}[Detection and classification]{.en} {#detekcija background-color="#4a4a4a"}
+
+## [Otkrivanje (detekcija)]{.sr}[Finding (detection)]{.en} {#otkrivanje .zbijeno}
+
+::: sr
+- Može se formulisati i kao prepoznavanje karakterističnih struktura, ili čak kao klasifikacija celog snimka.
+- Željeni rezultat je obično binarni odgovor na pitanje „Da li…?“: da li pacijent ima tuberkulozu, ili neku drugu bolest?
+:::
+
+::: en
+- It can also be formulated as recognising characteristic structures, or even as classifying the whole image.
+- The desired result is usually a binary answer to a "Does…?" question: does the patient have tuberculosis, or some other disease?
+:::
+
+![[Normalan snimak (levo) i tuberkuloza (desno): strukture u plućima kojih nema u zdravom snimku]{.sr}[Normal image (left) and tuberculosis (right): structures in the lungs that are absent from a healthy image]{.en}](zadaci-analize/tuberkuloza.jpg){width=46%}
+
+## [Prepoznavanje u medicinskim slikama]{.sr}[Recognition in medical images]{.en} {#prepoznavanje .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Obično radi otkrivanja bolesti, npr. raka ili upale pluća.
+- Istorijski u dve faze: detekcija struktura, pa klasifikacija nađenih struktura (trenirana); pristup je determinističan i nefleksibilan.
+- Savremeni AI sistemi rade sve odjednom: „ne razmišljamo zašto i kako, samo ubacimo podatke“.
+- Rezultat je često verovatnoća, koju pragom pretvaramo u binarni rezultat.
+- Ključ za dobar izbor algoritma je znati koje informacije definišu pojavu; duboke mreže su uspešne jer to ne moramo da znamo unapred.
+:::
+::: en
+- Usually in order to detect disease, e.g. cancer or pneumonia.
+- Historically in two stages: detecting structures, then classifying the found structures (trained); the approach is deterministic and inflexible.
+- Modern AI systems do everything at once: "we do not think about why and how, we just feed in the data".
+- The result is often a probability, which a threshold turns into a binary result.
+- The key to a good choice of algorithm is knowing which information defines the phenomenon; deep networks succeed because we do not have to know that in advance.
+:::
+
+::: {.za-analizu}
+::: sr
+Baš zato što mreži ne kažemo šta da gleda, ona može da nauči bilo šta što razlikuje klase u skupu: uređaj, marker, položaj pacijenta. To se proverava intervencijama i na spoljnim podacima (M4).
+:::
+::: en
+Precisely because we do not tell the network what to look at, it can learn anything that separates the classes in the dataset: the device, a marker, the patient's position. This is checked with interventions and on external data (M4).
+:::
+:::
+:::
+::: {.column width="45%"}
+![](zadaci-analize/rtg-lezija.jpg){width=85%}
+:::
+::::
+
+## [Rezultati prepoznavanja]{.sr}[Results of recognition]{.en} {#rezultati-prepoznavanja .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Kakav god da je rezultat klasifikacije, posebno ako je nalaz bolest, binarni odgovor često nije dovoljan da lekar stekne poverenje.
+- Poželjno je obrazložiti kako se došlo do zaključka.
+- Zato savremeni sistemi prikazuju **mape lokalnih aktivacija**.
+:::
+::: en
+- Whatever the classification result, especially when the finding is a disease, a binary answer is often not enough for the physician to trust it.
+- It is desirable to explain how the conclusion was reached.
+- That is why modern systems show **maps of local activations**.
+:::
+
+::: {.za-analizu}
+::: sr
+Mapa aktivacija pokazuje gde je model „gledao“, a ne zašto je odlučio. Lepa mapa nije dokaz ispravnog razloga; proverava se zaklanjanjem dela slike i poređenjem sa kontrolnom oblašću (M4, vežba 4).
+:::
+::: en
+An activation map shows where the model "looked", not why it decided. A nice map is not proof of the right reason; it is checked by occluding part of the image and comparing with a control region (M4, lab 4).
+:::
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/aktivacija.jpg)
+:::
+::::
+
+## [Lokalizacija]{.sr}[Localisation]{.en} {#lokalizacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Prirodno proširenje otkrivanja: ako pacijent ima prelom, gde je?
+- Obično se ostvaruje otkrivanjem struktura u različitim regionima snimka:
+  - model vraća označene regione sa traženom pojavom, ili
+  - svaki region se klasifikuje na prisustvo pojave.
+- Regioni mogu da se preklapaju ili da budu razdvojeni.
+:::
+::: en
+- A natural extension of finding: if the patient has a fracture, where is it?
+- Usually achieved by detecting structures in different regions of the image:
+  - the model returns marked regions containing the phenomenon, or
+  - every region is classified for the presence of the phenomenon.
+- Regions can overlap or be disjoint.
+:::
+
+::: {.za-analizu}
+::: sr
+Za ocenu lokalizacije treba unapred dogovoriti kada se detekcija „poklapa“ sa referencom (rastojanje ili preklapanje) i da li jedna referenca sme da ima više pogodaka. Od toga zavisi FROC kriva (M3, tema 05).
+:::
+::: en
+To evaluate localisation you must agree in advance when a detection "matches" the reference (a distance or an overlap) and whether one reference may have several hits. The FROC curve depends on this (M3, topic 05).
+:::
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/lokalizacija-prelom.jpg)
+:::
+::::
+
+## [Karakterizacija i složene kategorije]{.sr}[Characterisation and complex categories]{.en} {#karakterizacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Kategorizacija u veći broj klasa: odluka više nije binarna.
+- Kategorije mogu biti isključive (jedna od N) ili opisne (više od N).
+- Razlike između klasa mogu biti vrlo male.
+- Nisu sve greške jednako važne: zameniti ulcerozni kolitis stepena 2 i 2–3 manje je važno nego propustiti kolitis uopšte.
+- Od toga zavisi kako se procenjuje uspešnost algoritma.
+:::
+::: en
+- Categorisation into a larger number of classes: the decision is no longer binary.
+- Categories can be exclusive (one of N) or descriptive (more than N).
+- Differences between classes can be very small.
+- Not all errors are equally important: confusing ulcerative colitis grade 2 and 2–3 matters less than missing colitis altogether.
+- How an algorithm's performance is assessed depends on this.
+:::
+
+::: {.za-analizu}
+::: sr
+Kod stepenovanih klasa tačnost i macro-F1 kažnjavaju susedne i udaljene greške isto. Pogledajte matricu zabune i razmislite o težinskoj meri (tema 07).
+:::
+::: en
+For graded classes, accuracy and macro-F1 penalise neighbouring and distant errors equally. Look at the confusion matrix and consider a weighted measure (topic 07).
+:::
+:::
+:::
+::: {.column width="50%"}
+![[Gastroskopski snimci sa različitim patologijama]{.sr}[Gastroscopy images with different pathologies]{.en}](zadaci-analize/endoskopija-patologije.jpg)
+
+![[Matrica zabune: zamene između stepena iste patologije]{.sr}[Confusion matrix: confusions between grades of the same pathology]{.en}](zadaci-analize/kolitis-matrica.jpg){width=52%}
+:::
+::::
+
+# [Segmentacija]{.sr}[Segmentation]{.en} {#segmentacija background-color="#4a4a4a"}
+
+## [Segmentacija medicinskih snimaka]{.sr}[Segmenting medical images]{.en} {#segmentacija-def}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Razdvajanje anatomije na smislene delove.
+- Cilj je pojednostaviti podatke za ljudsku ili računsku analizu i locirati granice anatomskih struktura.
+- Formalno: dodela piksela kategorijama u kojima pikseli dele vidljive ili strukturne odlike.
+- Kategorija može biti i samo „pripada / ne pripada“ organu.
+:::
+::: en
+- Dividing the anatomy into meaningful parts.
+- The goal is to simplify the data for human or computer analysis and to locate the boundaries of anatomical structures.
+- Formally: assigning pixels to categories in which the pixels share visible or structural properties.
+- A category can also be just "belongs / does not belong" to an organ.
+:::
+:::
+::: {.column width="45%"}
+![[Segmentacija masti na MR snimcima]{.sr}[Fat segmentation on MR images]{.en}](zadaci-analize/segmentacija-mr-telo.jpg){width=80%}
+:::
+::::
+
+## [Primeri i oblik rezultata]{.sr}[Examples and the form of the result]{.en} {#segmentacija-rezultat .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](zadaci-analize/segmentacija-primeri.jpg)
+
+![](zadaci-analize/segmentacija-rezultati.jpg){width=58%}
+:::
+::: {.column width="50%"}
+::: sr
+- Rezultat može biti u više oblika: konture, segmenti, tačke…
+- U 2 ili više dimenzija: kontura u 2D, površina u 3D.
+- Svi oblici nose istu informaciju: gde se struktura nalazi u koordinatnom sistemu početne slike. Iz segmenta se lako dobija granica.
+- Primene: zapremina i razdvojenost tkiva (siva masa kod demencije), 3D prikazi organa, oblik kostiju, ucrtavanje tumora za radioterapiju, krvni sudovi kod moždanog udara, komore srca.
+:::
+::: en
+- The result can take several forms: contours, segments, points…
+- In 2 or more dimensions: a contour in 2D, a surface in 3D.
+- All forms carry the same information: where the structure is in the coordinate system of the original image. A boundary is easily obtained from a segment.
+- Applications: tissue volume and separation (grey matter in dementia), 3D renderings of organs, bone shape, tumour delineation for radiotherapy, vessels in stroke, heart chambers.
+:::
+
+![[Segmentacija polipa na gastroskopskom snimku]{.sr}[Polyp segmentation on a gastroscopy image]{.en}](zadaci-analize/segmentacija-polip.jpg){width=70%}
+:::
+::::
+
+## [Praktični aspekti segmentacije]{.sr}[Practical aspects of segmentation]{.en} {#segmentacija-praksa .smaller}
+
+::: sr
+- Ne postoje konačna rešenja: metode zavise od konkretnog problema.
+- **A priori informacije** iz konteksta igraju vitalnu ulogu: kad tražimo butnu kost, tražimo duguljast, a ne kružan oblik; izbegavamo nelogičnosti (isti intenzitet u dva različita segmenta).
+- Klasične metode: zasnovane na klasifikaciji (pragovanje, klasterovanje), na regionima (rast regiona, grafovi, *level sets*) i na modelima (aktivni modeli oblika).
+- Danas su prvi izbor neuralne mreže sa arhitekturom enkoder–dekoder.
+:::
+
+::: en
+- There are no final solutions: methods depend on the specific problem.
+- **Prior information** from the context plays a vital role: when we look for the femur, we look for an elongated, not a round shape; we avoid inconsistencies (the same intensity in two different segments).
+- Classical methods: classification-based (thresholding, clustering), region-based (region growing, graphs, level sets) and model-based (active shape models).
+- Today the first choice is neural networks with an encoder–decoder architecture.
+:::
+
+::: {.za-analizu}
+::: sr
+Za većinu zadataka segmentacije dobar polazni model je **nnU-Net**, koji sam bira predobradu i konfiguraciju iz podataka; pre nego što tvrdite da je vaša metoda bolja, uporedite se sa njim. Proverite i šta se dešava na slikama bez strukture (prazne maske) i kako se Dice računa: po slici, po volumenu ili na celom skupu (M3, teme 02 i 09).
+:::
+::: en
+For most segmentation tasks a good starting model is **nnU-Net**, which chooses the preprocessing and configuration from the data itself; before claiming your method is better, compare against it. Also check what happens on images without the structure (empty masks) and how Dice is computed: per image, per volume or over the whole set (M3, topics 02 and 09).
+:::
+:::
+
+# [Modeliranje anatomije]{.sr}[Modelling anatomy]{.en} {#modeliranje background-color="#4a4a4a"}
+
+## [Modelovanje medicinskih snimaka]{.sr}[Modelling medical images]{.en} {#modelovanje .smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- U stvari modelovanje anatomije ili bolesti.
+- Cilj je opisati složene anatomske strukture sa što manje parametara.
+- Iz njih se pravi smislena statistika karakteristika koje nas zanimaju.
+- Modeli se uče iz podataka: velikih skupova reprezentativnih snimaka koji pokazuju upravo ono što želimo da modeliramo.
+:::
+::: en
+- In fact modelling anatomy or disease.
+- The goal is to describe complex anatomical structures with as few parameters as possible.
+- From them we build meaningful statistics of the characteristics we are interested in.
+- Models are learned from data: large sets of representative images showing exactly what we want to model.
+:::
+:::
+::: {.column width="55%"}
+![[Prva tri moda varijacije linearnog modela lica]{.sr}[The first three modes of variation of a linear face model]{.en}](zadaci-analize/lica-modovi.jpg)
+
+![[Model unutrašnjih struktura mozga]{.sr}[A model of internal brain structures]{.en}](zadaci-analize/mozak-strukture.jpg){width=36%}
+:::
+::::
+
+## [Medicinski snimci u grupama]{.sr}[Medical images in groups]{.en} {#grupe .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](zadaci-analize/kolena-grupa.jpg)
+
+![](zadaci-analize/mozak-grupa.jpg){width=45%}
+:::
+::: {.column width="50%"}
+::: sr
+- Svi snimci su očigledno različiti…
+- … ali je jasno i da su rezultat zajedničkog modela: genetski model anatomije sa jedinstvenom strukturom i praktično beskonačno mnogo pojedinačnih primeraka.
+- Jedan od glavnih ciljeva analize je razvoj ovih modela kroz:
+  - prostornu i strukturnu korespondenciju
+  - opisivanje
+  - parametrizaciju
+  - kategorizaciju
+:::
+::: en
+- All the images are obviously different…
+- … but it is also clear that they come from a common model: a genetic model of anatomy with a single structure and practically infinitely many individual instances.
+- One of the main goals of analysis is to develop these models through:
+  - spatial and structural correspondence
+  - description
+  - parametrisation
+  - categorisation
+:::
+:::
+::::
+
+## [Opisivanje pojava modelom]{.sr}[Describing phenomena with a model]{.en} {#opisivanje .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Model se gradi automatski iz skupa reprezentativnih snimaka.
+- Omogućava da veliku količinu podataka (npr. milion piksela) opišemo sa mnogo manje brojeva (npr. 252 parametra modela).
+- Niskodimenzionalni opisi olakšavaju kategorizaciju: raspodele parametara zdravih i bolesnih se često razlikuju (npr. oblik pršljenova kod osteoporoze).
+- Opis obično traži da prvo nađemo strukturu, pa na nju primenimo model.
+:::
+::: en
+- The model is built automatically from a set of representative images.
+- It lets us describe a large amount of data (e.g. a million pixels) with far fewer numbers (e.g. 252 model parameters).
+- Low-dimensional descriptions make categorisation easier: the parameter distributions of healthy and diseased often differ (e.g. vertebral shape in osteoporosis).
+- Description usually requires first finding the structure, then applying the model to it.
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/opisivanje-modelom.jpg){width=85%}
+
+![](zadaci-analize/kicma-prsljenovi.jpg){width=50%}
+:::
+::::
+
+# [Procena vrednosti i estimacija signala]{.sr}[Estimating values and signals]{.en} {#procena background-color="#4a4a4a"}
+
+## [Procena proizvoljnih vrednosti: BMD]{.sr}[Estimating arbitrary values: BMD]{.en} {#bmd .smaller}
+
+:::: {.columns}
+::: {.column width="52%"}
+::: sr
+- Duboke mreže omogućavaju procene i kada nije jasno kako nešto proceniti, a znamo da su informacije (verovatno) u snimku.
+- **BMD** (gustina minerala u kosti) meri se dvoenergetskim snimkom (DEXA), u g/cm², na kuku ili pršljenovima; izražava se kao T-skor (broj standardnih odstupanja od proseka zdravih odraslih).
+- Ideja: umesto DEXA, običan rendgenski snimak; odredi se region (vrat butne kosti, pršljen), CNN treniran na parovima snimak–BMD proceni vrednost, a T-skor se računa klasično.
+:::
+::: en
+- Deep networks allow estimates even when it is unclear how to estimate something, but we know the information is (probably) in the image.
+- **BMD** (bone mineral density) is measured with a dual-energy scan (DEXA), in g/cm², at the hip or the vertebrae; it is expressed as a T-score (the number of standard deviations from the mean of healthy adults).
+- Idea: instead of DEXA, an ordinary radiograph; the region is selected (femoral neck, vertebra), a CNN trained on image–BMD pairs estimates the value, and the T-score is computed as usual.
+:::
+
+::: {.za-analizu}
+::: sr
+Ovo je regresija: ocenjuje se MAE u g/cm², Bland–Altman grafikonom (sistematska greška i granice slaganja) i tačnošću kategorije (osteoporoza da/ne) u odnosu na DEXA, ne korelacijom (M3).
+:::
+::: en
+This is regression: it is evaluated with the MAE in g/cm², a Bland–Altman plot (systematic error and limits of agreement) and category accuracy (osteoporosis yes/no) against DEXA, not with correlation (M3).
+:::
+:::
+:::
+::: {.column width="48%"}
+![](zadaci-analize/bmd-kuk.jpg)
+
+![](zadaci-analize/bmd-cnn.jpg){width=42%}
+:::
+::::
+
+## [Estimacija signala: suzbijanje šuma]{.sr}[Signal estimation: denoising]{.en} {#estimacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Modeli mogu da nauče kako izgleda ispravan signal i da ga razdvoje od ostatka.
+- Dva pristupa: naučiti čist signal iz iskvarenog, ili naučiti samu korupciju (šum) i oduzeti je (**rezidualno učenje**).
+- Trening parovi mogu se praviti sintetički: na čist snimak dodamo šum.
+- Praktični problem: kako izgleda signal bez šuma, kada šum nije moguće izbeći pri snimanju? I koliko različitih struktura šuma treba naučiti?
+:::
+::: en
+- Models can learn what a correct signal looks like and separate it from the rest.
+- Two approaches: learn the clean signal from the corrupted one, or learn the corruption itself (noise) and subtract it (**residual learning**).
+- Training pairs can be made synthetically: add noise to a clean image.
+- The practical problem: what does a noise-free signal look like when noise cannot be avoided during acquisition? And how many different noise structures have to be learned?
+:::
+:::
+::: {.column width="50%"}
+![[Original, snimak sa suzbijenim šumom i razlika]{.sr}[Original, denoised image and difference]{.en}](zadaci-analize/suzbijanje-suma.jpg)
+
+![](zadaci-analize/rezidualno-ucenje.jpg)
+:::
+::::
+
+## [Kako se proverava restauracija]{.sr}[How restoration is checked]{.en} {#restauracija .novo .smaller}
+
+::: sr
+![](zadaci-analize/slike/restauracija-psnr-sr.png){width=76%}
+:::
+
+::: en
+![](zadaci-analize/slike/restauracija-psnr-en.png){width=76%}
+:::
+
+::: {.za-analizu}
+::: sr
+PSNR i SSIM mere sličnost sa referencom u proseku, a dijagnostički važne strukture su male. Uz PSNR/SSIM prikažite sliku razlike, profil intenziteta preko male strukture i kontrast lezije pre i posle. Sintetički šum mora biti realističan (Poisson na sirovim podacima, M1-2), inače se meri pogrešan problem (teme 03, 04, 08).
+:::
+::: en
+PSNR and SSIM measure average similarity to the reference, while diagnostically important structures are small. Alongside PSNR/SSIM show the difference image, an intensity profile across a small structure and the lesion contrast before and after. Synthetic noise must be realistic (Poisson on raw data, M1-2), otherwise the wrong problem is being measured (topics 03, 04, 08).
+:::
+:::
+
+## [Razdvajanje signala: suzbijanje rebara]{.sr}[Signal separation: rib suppression]{.en} {#rebra .smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- Model može da razdvoji rendgenski snimak pluća na „čista“ pluća i signal rebara.
+- Rebra ponekad maskiraju fine lezije ispod sebe; na snimku bez rebara strukture pluća su vidljivije.
+- Problem su trening podaci: kako doći do snimaka bez rebara?
+- Ili osmisliti posebnu funkciju gubitka, npr. jačinu gradijenata na lokacijama rebara.
+:::
+::: en
+- A model can separate a chest radiograph into "clean" lungs and a rib signal.
+- Ribs sometimes mask fine lesions beneath them; on an image without ribs the lung structures are more visible.
+- The problem is training data: how to get images without ribs?
+- Or design a special loss function, e.g. gradient strength at rib locations.
+:::
+
+::: {.za-analizu}
+::: sr
+Ciljne slike bez kostiju obično dolaze iz dvoenergetske radiografije i i same su obrađene i registrovane. Model ne sme da ukloni leziju zajedno sa rebrom: proverite to na slici razlike, kao kod suzbijanja šuma (tema 08).
+:::
+::: en
+Bone-free target images usually come from dual-energy radiography and are themselves processed and registered. The model must not remove a lesion together with a rib: check this on the difference image, as with denoising (topic 08).
+:::
+:::
+:::
+::: {.column width="55%"}
+![](zadaci-analize/suzbijanje-rebara.jpg)
+:::
+::::
+
+# [Od klasičnog pristupa do jednog modela]{.sr}[From the classical approach to a single model]{.en} {#pristupi background-color="#4a4a4a"}
+
+## [Klasičan pristup i duboko učenje]{.sr}[The classical approach and deep learning]{.en} {#klasicno .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+![[Klasičan pristup: obuka parametrizovanog modela, transformacija u drugi domen, hipoteza, merenje razlike, minimizacija]{.sr}[Classical approach: training a parametrised model, transformation to another domain, hypothesis, measuring the difference, minimisation]{.en}](zadaci-analize/klasicni-pristup.jpg)
+:::
+::: {.column width="50%"}
+![[Danas je sve u jednom modelu: vizuelni model pojave, mali broj parametara i probabilistički model normalnog]{.sr}[Today everything is in one model: a visual appearance model, few parameters and a probabilistic model of what is normal]{.en}](zadaci-analize/duboka-mreza.jpg)
+:::
+::::
+
+::: {.za-analizu}
+::: sr
+Agent napiše ceo „jedan model“ za nekoliko minuta. Koraci klasičnog pristupa i dalje postoje, samo su skriveni: šta je ulaz i kako je normalizovan, šta je model naučio, kako se meri razlika i šta znači izlazna verovatnoća. To su odluke koje na odbrani branite vi.
+:::
+::: en
+An agent writes the whole "single model" in a few minutes. The steps of the classical approach still exist, they are just hidden: what the input is and how it is normalised, what the model learned, how the difference is measured and what the output probability means. These are the decisions you defend at the defence.
+:::
+:::
+
+# [Izazovi]{.sr}[Challenges]{.en} {#izazovi background-color="#4a4a4a"}
+
+## [Varijabilnost i različiti modaliteti]{.sr}[Variability and different modalities]{.en} {#varijabilnost .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Varijabilnost ulaznih podataka je velika: starost, veličina i pol pacijenta, bolest, uređaj…
+- Ona povećava količinu potrebnih podataka, a smanjuje tačnost i opštost algoritma.
+- Ista pojava izgleda sasvim drugačije na različitim modalitetima, pa su i algoritmi posebni; ideal su generički algoritmi.
+:::
+::: en
+- The variability of input data is large: age, size and sex of the patient, disease, device…
+- It increases the amount of data needed and reduces the accuracy and generality of the algorithm.
+- The same phenomenon looks completely different on different modalities, so algorithms are specific too; generic algorithms are the ideal.
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/varijabilnost.jpg)
+:::
+::::
+
+## [Prostorne varijacije i registracija]{.sr}[Spatial variation and registration]{.en} {#prostorne .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](zadaci-analize/sake-korespondencija.jpg)
+
+![](zadaci-analize/mozak-korespondencija.jpg){width=55%}
+:::
+::: {.column width="50%"}
+::: sr
+- Da bismo učili model anatomije iz više primeraka, moramo znati gde se ta anatomija nalazi u svakom od njih.
+- **Registracija**: prostorna i strukturna korespondencija između objekata istog tipa u dve ili više slika.
+- Nađene korespondencije koristimo da deformišemo slike da liče jedna na drugu i time smanjimo varijabilnost. Dokle ići? Kruta registracija sigurno ne gubi informaciju.
+- Detaljno u [sledećem predavanju](registracija-oblik.qmd).
+:::
+::: en
+- To learn a model of anatomy from several instances we must know where that anatomy is in each of them.
+- **Registration**: spatial and structural correspondence between objects of the same type in two or more images.
+- We use the correspondences found to deform images to resemble each other and so reduce variability. How far should we go? Rigid registration certainly loses no information.
+- In detail in the [next lecture](registracija-oblik.qmd).
+:::
+:::
+::::
+
+## [Problem veličine]{.sr}[The problem of scale]{.en} {#velicina .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Strukture se javljaju u širokom opsegu veličina: veličina pacijenta, geometrija snimanja…
+- Svođenje slike na jednu veličinu može da izgubi strukturu.
+- Primer: izbor proteze kuka (*templating*): lekar isprobava nekoliko veličina šablona.
+- Pretraga korelacijom: struktura druge veličine daje slab odziv na pravoj lokaciji.
+- Rešenje sa N šablona traži N pretraga cele slike; bolje je napraviti sliku u više veličina i tražiti jednim šablonom.
+:::
+::: en
+- Structures occur in a wide range of sizes: patient size, imaging geometry…
+- Reducing the image to a single size can lose the structure.
+- Example: choosing a hip prosthesis (templating): the physician tries several template sizes.
+- Correlation search: a structure of a different size gives a weak response at the right location.
+- A solution with N templates requires N searches of the whole image; it is better to make the image in several sizes and search with one template.
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/pretraga-vise-velicina.jpg)
+:::
+::::
+
+# [Multiveličinska analiza]{.sr}[Multiscale analysis]{.en} {#multivelicinska background-color="#4a4a4a"}
+
+## [Veličina piksela i veličina slike]{.sr}[Pixel size and image size]{.en} {#velicina-piksela .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Svaki piksel predstavlja komad prikazanog prostora, sa svojim dimenzijama u ravni snimanja.
+- Primer: 256 × 256 piksela preko 50 × 50 cm: piksel je 500/256 ≈ 1,95 mm.
+- Veći piksel znači manju sliku, i obrnuto: 128 × 128 piksela preko istog prostora daje piksel od 3,9 mm.
+- Piksel pokazuje prosečnu vrednost signala na svom prostoru: smanjivanje slike je **niskopropusno filtriranje**, pa **decimacija** (odbacivanje svakog drugog reda i kolone).
+:::
+::: en
+- Every pixel represents a piece of the depicted space, with its own dimensions in the imaging plane.
+- Example: 256 × 256 pixels over 50 × 50 cm: a pixel is 500/256 ≈ 1.95 mm.
+- A larger pixel means a smaller image, and vice versa: 128 × 128 pixels over the same space gives a 3.9 mm pixel.
+- A pixel shows the average signal over its area: shrinking the image is **low-pass filtering**, followed by **decimation** (dropping every other row and column).
+:::
+:::
+::: {.column width="50%"}
+![](zadaci-analize/velicina-piksela.jpg)
+
+![](zadaci-analize/decimacija.jpg){width=80%}
+:::
+::::
+
+## [Gausova i Laplasova piramida]{.sr}[Gaussian and Laplacian pyramids]{.en} {#piramida .novo}
+
+::: sr
+![](zadaci-analize/slike/piramida-sr.png){width=76%}
+:::
+
+::: en
+![](zadaci-analize/slike/piramida-en.png){width=76%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Ponavljanjem filtriranja i decimacije dobija se **Gausova piramida**, a veličina postaje promenljiva kao i položaj (prostor–veličina, *scale-space*). Razlika između nivoa i uvećanog sledećeg nivoa je **Laplasova piramida**: ona čuva tačno one detalje (ivice, teksturu, šum) koji se na svakom koraku gube. Gausova piramida se koristi za brzu pretragu i za registraciju od grubog ka finom (M2-2); ista ideja je ugrađena u enkoder–dekoder mreže, čiji enkoder postepeno smanjuje rezoluciju.
+:::
+::: en
+Repeating filtering and decimation gives a **Gaussian pyramid**, and scale becomes a variable just like position (scale-space). The difference between a level and the upsampled next level is the **Laplacian pyramid**: it keeps exactly the details (edges, texture, noise) that are lost at each step. The Gaussian pyramid is used for fast search and for coarse-to-fine registration (M2-2); the same idea is built into encoder–decoder networks, whose encoder progressively reduces resolution.
+:::
+:::
+
+## [Šta se gubi i kako izabrati veličinu]{.sr}[What is lost and how to choose the scale]{.en} {#izbor-velicine}
+
+::: sr
+```{=html}
+<video class="ams-media" src="zadaci-analize/anim/piramida-sr.mp4" poster="zadaci-analize/anim/piramida-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="zadaci-analize/anim/piramida-en.mp4" poster="zadaci-analize/anim/piramida-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+## [Priprema velikih snimaka za analizu]{.sr}[Preparing large images for analysis]{.en} {#veliki-snimci .smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+::: sr
+- Ako analiza zavisi od finih detalja, smanjenje rezolucije nije opcija: npr. lokalizacija preloma na snimcima od ~2000 × 2000 piksela.
+- Mreža se trenira na lokalnim regionima fiksne veličine, a slika se deli na regione koji se analiziraju nezavisno.
+- Regioni se obično preklapaju, ali mogu biti i razdvojeni.
+:::
+::: en
+- If the analysis depends on fine details, reducing the resolution is not an option: e.g. localising fractures on images of ~2000 × 2000 pixels.
+- The network is trained on local regions of fixed size, and the image is divided into regions that are analysed independently.
+- Regions usually overlap, but can also be disjoint.
+:::
+
+::: {.za-analizu}
+::: sr
+Model koji vidi samo isečak ne vidi kontekst (stranu tela, susedne strukture), a rezultati isečaka moraju da se spoje: preklapanje, usrednjavanje na ivicama, uklanjanje dvostrukih detekcija. Za svaki isečak zapamtite iz koje slike i pacijenta potiče (teme 02 i 05).
+:::
+::: en
+A model that sees only a patch does not see the context (body side, neighbouring structures), and patch results must be merged: overlap, averaging at the borders, removing duplicate detections. For every patch remember which image and patient it came from (topics 02 and 05).
+:::
+:::
+:::
+::: {.column width="42%"}
+![](zadaci-analize/regioni-saka.jpg){width=75%}
+:::
+::::
+
+# [Primeri problema]{.sr}[Example problems]{.en} {#primeri background-color="#4a4a4a"}
+
+## [Tri primera problema]{.sr}[Three example problems]{.en} {#tri-primera .smaller}
+
+:::: {.columns}
+::: {.column width="34%"}
+::: sr
+**1. Tehnička ispravnost snimka pluća.** PA/AP snimak mora da prikaže cela pluća; inače se ponavlja. Kako to proveriti automatski?
+:::
+::: en
+**1. Technical adequacy of a chest image.** A PA/AP image must show the whole lungs; otherwise it is repeated. How can this be checked automatically?
+:::
+
+![](zadaci-analize/tehnicka-ispravnost.jpg)
+:::
+::: {.column width="33%"}
+::: sr
+**2. Rak pluća na CT-u.** Da li pacijent ima tumor, i ako ima, koliki je? Koje metode treba kombinovati?
+:::
+::: en
+**2. Lung cancer on CT.** Does the patient have a tumour, and if so, how large is it? Which methods should be combined?
+:::
+
+![](zadaci-analize/ct-pluca-noduli.jpg)
+:::
+::: {.column width="33%"}
+::: sr
+**3. Spajanje snimaka duge anatomije.** Kada je anatomija veća od detektora, snima se iz više delova koje treba spojiti u jedan snimak.
+:::
+::: en
+**3. Stitching images of long anatomy.** When the anatomy is larger than the detector, it is imaged in several parts that have to be stitched into one image.
+:::
+
+![](zadaci-analize/spajanje-snimaka.jpg){width=75%}
+:::
+::::
+
+::: {.za-analizu}
+::: sr
+Primer 1 je u suštini detekcija granica polja i struktura (tema 10), primer 2 je detekcija pa segmentacija pa merenje, a primer 3 je registracija (M2-2, tema 04).
+:::
+::: en
+Example 1 is essentially detecting field boundaries and structures (topic 10), example 2 is detection, then segmentation, then measurement, and example 3 is registration (M2-2, topic 04).
+:::
+:::
+
+## [Zadaci u temama projekata]{.sr}[Tasks in the project topics]{.en} {#teme .novo .smaller .scrollable}
+
+::: sr
+| Tema | Zadatak | Izlaz | Glavna metrika (M3) |
+|---|---|---|---|
+| 01 · SPR iz DECT-a | procena vrednosti po vokselu | mapa SPR | greška u % i mm dometa |
+| 02 · Histopatologija | segmentacija | maska tumora | Dice po preparatu |
+| 03 · Šum na RTG | restauracija | slika bez šuma | PSNR/SSIM + kontrast malih struktura |
+| 04 · Fluoroskopija | registracija + restauracija | polje pomeraja, filtrirana sekvenca | EPE, konzistentnost |
+| 05 · Mikrokalcifikacije | detekcija (lokalizacija) | tačke sa skorom | FROC, FP po slici |
+| 06 · Tumori mozga | klasifikacija | jedna od tri klase | macro-F1 |
+| 07 · Endoskopija | klasifikacija | klasa nalaza | macro-F1, odziv po klasi |
+| 08 · Senke rebara | razdvajanje signala | slika bez kostiju | PSNR/SSIM + slika razlike |
+| 09 · Zubi na 3D skenu | segmentacija + identifikacija | oznaka FDI po tački mreže | Dice/IoU po zubu |
+| 10 · Kolimacija | detekcija geometrije + klasifikacija otkaza | ivice polja, otkaz da/ne | greška u mm, osetljivost |
+:::
+
+::: en
+| Topic | Task | Output | Main metric (M3) |
+|---|---|---|---|
+| 01 · SPR from DECT | per-voxel value estimation | SPR map | error in % and mm of range |
+| 02 · Histopathology | segmentation | tumour mask | Dice per slide |
+| 03 · X-ray noise | restoration | denoised image | PSNR/SSIM + contrast of small structures |
+| 04 · Fluoroscopy | registration + restoration | displacement field, filtered sequence | EPE, consistency |
+| 05 · Microcalcifications | detection (localisation) | points with scores | FROC, FP per image |
+| 06 · Brain tumours | classification | one of three classes | macro-F1 |
+| 07 · Endoscopy | classification | finding class | macro-F1, per-class recall |
+| 08 · Rib shadows | signal separation | bone-free image | PSNR/SSIM + difference image |
+| 09 · Teeth on a 3D scan | segmentation + identification | an FDI label per mesh point | Dice/IoU per tooth |
+| 10 · Collimation | geometry detection + failure classification | field edges, failure yes/no | error in mm, sensitivity |
+:::
+
+## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja .novo}
+
+::: sr
+1. Isti skup snimaka pluća može se koristiti za klasifikaciju, detekciju i segmentaciju. Šta se menja u referenci, izlazu i metrici?
+2. Zašto mapa aktivacija nije dokaz da model odlučuje iz pravog razloga?
+3. Kako je moguće da restauracija poveća PSNR, a ukloni leziju?
+4. Šta čuva Laplasova piramida, i zašto je zbir njenih nivoa jednak originalu?
+5. Snimak ima 2000 × 2000 piksela, a mreža prima 512 × 512. Koje su dve mogućnosti i šta svaka gubi?
+:::
+
+::: en
+1. The same set of chest images can be used for classification, detection and segmentation. What changes in the reference, the output and the metric?
+2. Why is an activation map not proof that the model decides for the right reason?
+3. How can restoration increase PSNR and yet remove a lesion?
+4. What does the Laplacian pyramid keep, and why is the sum of its levels equal to the original?
+5. An image has 2000 × 2000 pixels and the network accepts 512 × 512. What are the two options and what does each lose?
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .novo .smaller}
+
+::: sr
+1. G. Litjens i sar. [A survey on deep learning in medical image analysis](https://doi.org/10.1016/j.media.2017.07.005). *Medical Image Analysis*, 2017. Pregled zadataka i metoda.
+2. S. K. Zhou, D. Rueckert, G. Fichtinger (ur.). *Handbook of Medical Image Computing and Computer Assisted Intervention*. Academic Press, 2019.
+3. F. Isensee i sar. [nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation](https://doi.org/10.1038/s41592-020-01008-z). *Nature Methods*, 2021.
+4. K. Zhang i sar. [Beyond a Gaussian denoiser: residual learning of deep CNN for image denoising](https://doi.org/10.1109/TIP.2017.2662206). *IEEE TIP*, 2017. Rezidualno učenje.
+5. P. J. Burt, E. H. Adelson. [The Laplacian pyramid as a compact image code](https://doi.org/10.1109/TCOM.1983.1095851). *IEEE Trans. Communications*, 1983.
+6. L. Maier-Hein i sar. [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z). *Nature Methods*, 2024. Izbor metrike po zadatku.
+7. Polazni slajdovi: AMS26-2 · Analiza medicinske slike (V. Petrović, N. Božanić).
+:::
+
+::: en
+1. G. Litjens et al. [A survey on deep learning in medical image analysis](https://doi.org/10.1016/j.media.2017.07.005). *Medical Image Analysis*, 2017. An overview of tasks and methods.
+2. S. K. Zhou, D. Rueckert, G. Fichtinger (eds.). *Handbook of Medical Image Computing and Computer Assisted Intervention*. Academic Press, 2019.
+3. F. Isensee et al. [nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation](https://doi.org/10.1038/s41592-020-01008-z). *Nature Methods*, 2021.
+4. K. Zhang et al. [Beyond a Gaussian denoiser: residual learning of deep CNN for image denoising](https://doi.org/10.1109/TIP.2017.2662206). *IEEE TIP*, 2017. Residual learning.
+5. P. J. Burt, E. H. Adelson. [The Laplacian pyramid as a compact image code](https://doi.org/10.1109/TCOM.1983.1095851). *IEEE Trans. Communications*, 1983.
+6. L. Maier-Hein et al. [Metrics reloaded](https://doi.org/10.1038/s41592-023-02151-z). *Nature Methods*, 2024. Choosing a metric per task.
+7. Original slides: AMS26-2 · Medical image analysis (V. Petrović, N. Božanić).
+:::

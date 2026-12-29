@@ -1,0 +1,833 @@
+---
+title: "[Registracija slika i oblik]{.sr}[Image registration and shape]{.en}"
+subtitle: "[Analiza medicinske slike · M2 · predavanje 2]{.sr}[Medical Image Analysis · M2 · lecture 2]{.en}"
+pagetitle: "Registracija slika i oblik · Image registration and shape"
+lang: sr-Latn
+resources:
+  - registracija-oblik/*.jpg
+  - registracija-oblik/anim/*.mp4
+  - registracija-oblik/anim/*.jpg
+  - registracija-oblik/slike/*.png
+filters:
+  - ../_layout/ams.lua
+format:
+  html:
+    toc: true
+  revealjs:
+    output-file: registracija-oblik-slajdovi.html
+    theme: [default, ../_layout/ams-slides.scss]
+    css: ../_layout/latin-modern.css
+    include-in-header: ../_layout/lang-slides-head.html
+    include-after-body: ../_layout/lang-slides-foot.html
+    width: 1280
+    height: 720
+    margin: 0.06
+    slide-number: true
+    transition: fade
+    transition-speed: fast
+    center: false
+    footer: "Analiza medicinske slike · Medical Image Analysis · 2026–27"
+---
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+::: {.callout-note appearance="simple"}
+**Modul:** [M2 · Zadaci i metode analize](../moduli/m2-zadaci-i-metode.qmd). **Ovo predavanje postoji i kao slajdovi:** [otvori slajdove](registracija-oblik-slajdovi.html) (taster **F** za ceo ekran, dugme **SR/EN** gore desno menja jezik). Animacije su napravljene u [Manim](https://www.manim.community/)-u; izvorni kod je u `predavanja/evaluacija/manim/registracija.py`. Prethodno predavanje: [Zadaci analize medicinske slike](zadaci-analize.qmd).
+:::
+:::
+
+::: en
+::: {.callout-note appearance="simple"}
+**Module:** [M2 · Analysis tasks and methods](../moduli/m2-zadaci-i-metode.qmd). **This lecture is also available as slides:** [open slides](registracija-oblik-slajdovi.html) (press **F** for full screen; the **SR/EN** button in the top right switches language). The animations were made with [Manim](https://www.manim.community/); the source code is in `predavanja/evaluacija/manim/registracija.py`. Previous lecture: [Medical image analysis tasks](zadaci-analize.qmd).
+:::
+:::
+:::
+
+## [Danas ćemo proći]{.sr}[Today's outline]{.en} {#pregled}
+
+::: sr
+1. Šta je registracija i vrste registracije
+2. Kruta registracija: transformacije i primena na sliku
+3. Kako doći do parametara: ključne tačke i optimizacija
+4. Mere sličnosti i optimizacija od grubog ka finom
+5. Deformabilna registracija: polja, Demons, regularizacija, duboko učenje
+6. Kako se proverava registracija
+7. Grupna registracija i statistički modeli oblika
+:::
+
+::: en
+1. What registration is and kinds of registration
+2. Rigid registration: transformations and applying them to an image
+3. How to get the parameters: keypoints and optimisation
+4. Similarity measures and coarse-to-fine optimisation
+5. Deformable registration: fields, Demons, regularisation, deep learning
+6. How registration is checked
+7. Groupwise registration and statistical shape models
+:::
+
+# [Registracija slika]{.sr}[Image registration]{.en} {#registracija background-color="#4a4a4a"}
+
+## [Prostorne varijacije i korespondencija]{.sr}[Spatial variation and correspondence]{.en} {#korespondencija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](registracija-oblik/sake-varijacije.jpg)
+:::
+::: {.column width="50%"}
+::: sr
+- **Registracija**: utvrđivanje prostorne i strukturne korespondencije između objekata istog tipa u dve ili više slika.
+- Tražimo strukturno iste lokacije na različitim snimcima iste anatomije: tačke na referentnoj slici i odgovarajuće tačke na drugoj slici (druge lokacije, iste strukture).
+- Time se odvajamo od koordinata slike i prelazimo na zajednički koordinatni sistem anatomije.
+- Da bismo učili model anatomije iz više primeraka, moramo znati gde se ona nalazi u svakom od njih.
+:::
+::: en
+- **Registration**: establishing spatial and structural correspondence between objects of the same type in two or more images.
+- We look for structurally identical locations in different images of the same anatomy: points on the reference image and the corresponding points on another image (different locations, the same structures).
+- This frees us from image coordinates and moves us to a common coordinate system of the anatomy.
+- To learn a model of anatomy from several instances we must know where it is in each of them.
+:::
+:::
+::::
+
+## [Registracija smanjuje varijacije]{.sr}[Registration reduces variation]{.en} {#smanjenje .smaller}
+
+:::: {.columns}
+::: {.column width="45%"}
+::: sr
+- Nađene korespondencije koristimo da mapiramo slike tako da liče jedna na drugu, i time smanjimo varijabilnost.
+- Dokle ići u smanjenju različitosti? Kruta registracija sigurno ne gubi informaciju; deformabilna može da „izbriše“ upravo razliku koja nas zanima.
+- Registracija je moguća između slika strukturno identičnog prizora: praktično svi snimci iste anatomije, na istom modalitetu.
+:::
+::: en
+- We use the correspondences found to map images so that they resemble each other, and so reduce variability.
+- How far should we go in reducing differences? Rigid registration certainly loses no information; deformable registration can "erase" exactly the difference we care about.
+- Registration is possible between images of a structurally identical scene: practically all images of the same anatomy, on the same modality.
+:::
+
+::: {.za-analizu}
+::: sr
+Ako registracijom poravnate pacijente na šablon, pa merite razliku od šablona, bolest koju je registracija „ispravila“ više ne vidite. Pre analize odlučite šta registracija sme da promeni.
+:::
+::: en
+If you align patients to a template by registration and then measure the difference from the template, a disease that the registration "corrected" is no longer visible. Before the analysis, decide what registration is allowed to change.
+:::
+:::
+:::
+::: {.column width="55%"}
+![[Dva pacijenta i drugi pacijent registrovan na prvog]{.sr}[Two patients and the second patient registered to the first]{.en}](registracija-oblik/smanjenje-varijacija.jpg){width=58%}
+:::
+::::
+
+## [Vrste registracije]{.sr}[Kinds of registration]{.en} {#vrste .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- **Po modelu transformacije**: kruta (bez lokalne deformacije) ili deformabilna.
+- **Po broju slika**: parna (dve slike) ili grupna (korespondencija u celoj grupi odjednom).
+- **Po objektu**: intrasubjektna (ista osoba, npr. u različitim vremenima) ili intersubjektna (ista anatomija, različite osobe).
+- **Po modalitetu**: monomodalna (isti uređaj) ili multimodalna (različiti uređaji).
+:::
+::: en
+- **By transformation model**: rigid (no local deformation) or deformable.
+- **By number of images**: pairwise (two images) or groupwise (correspondence across the whole group at once).
+- **By subject**: intra-subject (the same person, e.g. at different times) or inter-subject (the same anatomy, different people).
+- **By modality**: monomodal (the same device) or multimodal (different devices).
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/kruta-deformabilna.jpg){width=62%}
+
+![](registracija-oblik/multimodalno.jpg){width=55%}
+:::
+::::
+
+## [Formulacija problema]{.sr}[Formulating the problem]{.en} {#formulacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Koja prostorna transformacija $t$ daje lokacije u slici $A$ koje odgovaraju tačkama na referentnoj slici $R$?
+- Kako da nađemo $t$ koristeći informacije iz slike?
+- U opštem obliku:
+:::
+::: en
+- Which spatial transformation $t$ gives the locations in image $A$ that correspond to the points on the reference image $R$?
+- How do we find $t$ using information from the image?
+- In general form:
+:::
+
+$$\hat{t} \;=\; \arg\min_{t}\; D\big(R,\; A \circ t\big) \;+\; \lambda\, \mathcal{R}(t)$$
+
+::: sr
+$D$ je mera razlike između slika, a $\mathcal{R}$ regularizacija koja kažnjava neprirodne transformacije.
+:::
+::: en
+$D$ is a measure of the difference between the images and $\mathcal{R}$ a regularisation term that penalises unnatural transformations.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/formulacija.jpg)
+:::
+::::
+
+# [Kruta registracija]{.sr}[Rigid registration]{.en} {#kruta background-color="#4a4a4a"}
+
+## [Kruta registracija i transformacije]{.sr}[Rigid registration and transformations]{.en} {#kruta-def .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Korespondencija bez lokalne deformacije: jedna linearna transformacija $t$ vezuje sve lokacije dveju slika, kao da objekat gledamo iz druge perspektive.
+- Sastoji se od nezavisnih delova: translacija, rotacija, uvećanje, smicanje; koristi se samo ono što je relevantno za problem.
+- Perspektiva medicinske slike je ograničena geometrijom snimanja.
+:::
+::: en
+- Correspondence without local deformation: a single linear transformation $t$ links all locations of the two images, as if we were viewing the object from another perspective.
+- It consists of independent parts: translation, rotation, scaling, shear; only what is relevant to the problem is used.
+- The perspective of a medical image is constrained by the imaging geometry.
+:::
+
+$$t(\mathbf{p}) = \begin{pmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix} + \begin{pmatrix}t_x\\t_y\end{pmatrix}$$
+:::
+::: {.column width="45%"}
+![[Snimak kolena pod opterećenjem i bez njega]{.sr}[Knee images with and without weight bearing]{.en}](registracija-oblik/kruta-koleno.jpg)
+
+![](registracija-oblik/rotacija.jpg){width=80%}
+:::
+::::
+
+## [Porodica linearnih transformacija]{.sr}[The family of linear transformations]{.en} {#transformacije .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+| Transformacija | Šta dozvoljava | Parametara (2D) | (3D) |
+|---|---|---|---|
+| translacija | pomeraj | 2 | 3 |
+| kruta (euklidska) | + rotacija | 3 | 6 |
+| *similarity* | + jednako uvećanje | 4 | 7 |
+| afina | + različito uvećanje po osama, smicanje | 6 | 12 |
+| homografija | puna perspektiva četvorougla | 8 | 15 |
+
+- Rotacija oko proizvoljne tačke (npr. centra slike): pomeriti tačku u koordinatni početak, rotirati, vratiti.
+- Pozitivan ugao rotira suprotno od kazaljke na satu.
+- *Similarity* je dovoljna za najveći broj medicinskih primena.
+:::
+::: en
+| Transformation | What it allows | Parameters (2D) | (3D) |
+|---|---|---|---|
+| translation | shift | 2 | 3 |
+| rigid (Euclidean) | + rotation | 3 | 6 |
+| similarity | + uniform scaling | 4 | 7 |
+| affine | + different scaling per axis, shear | 6 | 12 |
+| homography | full perspective of a quadrilateral | 8 | 15 |
+
+- Rotation about an arbitrary point (e.g. the image centre): move the point to the origin, rotate, move back.
+- A positive angle rotates counter-clockwise.
+- Similarity is sufficient for most medical applications.
+:::
+:::
+::: {.column width="45%"}
+![](registracija-oblik/translacija.jpg){width=90%}
+
+![](registracija-oblik/afina.jpg){width=90%}
+:::
+::::
+
+## [Primena transformacije na sliku]{.sr}[Applying a transformation to an image]{.en} {#primena .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Počinjemo od prazne slike u koju želimo da transformišemo našu sliku.
+- Za svaki piksel $\mathbf{p}$ prazne slike, $t(\mathbf{p})$ daje lokaciju u originalu sa koje uzimamo vrednost (**inverzno mapiranje**).
+- $t(\mathbf{p})$ je obično između celih piksela, pa original **interpoliramo** (bilinearno, bikubično).
+:::
+::: en
+- We start from an empty image into which we want to transform our image.
+- For every pixel $\mathbf{p}$ of the empty image, $t(\mathbf{p})$ gives the location in the original from which we take the value (**inverse mapping**).
+- $t(\mathbf{p})$ usually falls between whole pixels, so the original is **interpolated** (bilinear, bicubic).
+:::
+
+::: {.za-analizu}
+::: sr
+Maska se transformiše istim $t$, ali najbližim susedom (M1-2). U kodu proverite i smer: biblioteke se razlikuju po tome da li polje mapira referencu u pokretnu sliku ili obrnuto.
+:::
+::: en
+A mask is transformed with the same $t$, but with nearest-neighbour interpolation (M1-2). In code, also check the direction: libraries differ in whether a field maps the reference into the moving image or the other way round.
+:::
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/uzorkovanje.jpg)
+
+![](registracija-oblik/interpolacija.jpg){width=70%}
+:::
+::::
+
+# [Kako doći do parametara]{.sr}[How to get the parameters]{.en} {#parametri background-color="#4a4a4a"}
+
+## [Tri pristupa]{.sr}[Three approaches]{.en} {#pristupi .smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+::: sr
+- Lekar može ručno da unese korespondencije: zlatni standard, ali dugo traje i razlikuje se od osobe do osobe. Ti podaci služe za obuku i proveru automatskih metoda.
+- Automatska registracija se svodi na traženje optimalnih parametara:
+  - **uparivanje ključnih struktura** i analitičko rešavanje za parametre
+  - **direktna optimizacija** koja minimizuje razliku između slika
+  - **duboke mreže** koje parametre (ili polje) procenjuju direktno iz slika
+:::
+::: en
+- A physician can enter correspondences manually: the gold standard, but slow and different from person to person. These data serve to train and check automatic methods.
+- Automatic registration comes down to finding optimal parameters:
+  - **matching key structures** and solving for the parameters analytically
+  - **direct optimisation** that minimises the difference between the images
+  - **deep networks** that estimate the parameters (or the field) directly from the images
+:::
+:::
+::: {.column width="42%"}
+![](registracija-oblik/automatska.jpg)
+:::
+::::
+
+## [Registracija ključnim tačkama]{.sr}[Registration with keypoints]{.en} {#kljucne-tacke .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Nađemo mnogo ključnih tačaka u obe slike i opišemo lokalnu strukturu oko svake.
+- Poredimo opise i nalazimo parove; iz grupa parova rešavamo transformaciju direktno.
+- Svaki par tačaka daje dve jednačine, pa grupa mora imati bar $k/2$ parova za $k$ parametara: translacija 1, *similarity* 2, afina 3, homografija 4.
+- Teško zbog kombinatorike uparivanja; uspeh zavisi od **ponovljivosti** (iste tačke se nalaze svuda) i **specifičnosti** (opis se poklapa samo sa pravim parom).
+- **SIFT** (Lowe 2004): tačke kao lokalni ekstremi piramide, opis histogramom orijentacija gradijenata; mnogo parova, od kojih je statistički dovoljno njih ispravno.
+:::
+::: en
+- We find many keypoints in both images and describe the local structure around each.
+- We compare descriptions and find pairs; from groups of pairs we solve for the transformation directly.
+- Each pair of points gives two equations, so a group needs at least $k/2$ pairs for $k$ parameters: translation 1, similarity 2, affine 3, homography 4.
+- Hard because of the combinatorics of matching; success depends on **repeatability** (the same points are found everywhere) and **specificity** (a description matches only its true pair).
+- **SIFT** (Lowe 2004): points as local extrema of a pyramid, described with a histogram of gradient orientations; many pairs, enough of which are statistically correct.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/kljucne-tacke.jpg){width=75%}
+
+![](registracija-oblik/sift-parovi.jpg)
+:::
+::::
+
+## [Registracija optimizacijom]{.sr}[Registration by optimisation]{.en} {#optimizacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](registracija-oblik/optimizacija-sema.jpg){width=85%}
+
+![](registracija-oblik/optimizacija-razlika.jpg){width=62%}
+:::
+::: {.column width="50%"}
+::: sr
+- Postavimo hipotezu $t$, transformišemo $A$, izmerimo razliku sa $R$, popravimo $t$; postepeno dolazimo do rešenja.
+- Izbor algoritma optimizacije zavisi od prirode signala, oblika objektivne funkcije, broja parametara (2 ili 145), cene računanja i dostupnosti gradijenta.
+- Izbor objektivne funkcije zavisi od toga da li su slike istog modaliteta, od mogućnosti lokalnih minimuma i od veličine signala.
+:::
+::: en
+- We set a hypothesis $t$, transform $A$, measure the difference with $R$, correct $t$; gradually we arrive at the solution.
+- The choice of optimisation algorithm depends on the nature of the signal, the shape of the objective function, the number of parameters (2 or 145), the cost of computation and the availability of a gradient.
+- The choice of objective function depends on whether the images are of the same modality, on the possibility of local minima and on the size of the signal.
+:::
+:::
+::::
+
+## [Mere sličnosti]{.sr}[Similarity measures]{.en} {#mere .novo .smaller}
+
+::: sr
+![](registracija-oblik/slike/mere-slicnosti-sr.png){width=76%}
+:::
+
+::: en
+![](registracija-oblik/slike/mere-slicnosti-en.png){width=76%}
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+| Mera | Pretpostavka | Kada |
+|---|---|---|
+| SSD (zbir kvadrata razlika) | isti intenziteti za isto tkivo | isti modalitet i protokol |
+| NCC (normalizovana korelacija) | linearna veza intenziteta | isti modalitet, različit kontrast ili osvetljenost |
+| MI (uzajamna informacija) | bilo kakva statistička zavisnost | različiti modaliteti (CT–MR, CT–PET) |
+:::
+
+::: en
+| Measure | Assumption | When |
+|---|---|---|
+| SSD (sum of squared differences) | the same intensity for the same tissue | same modality and protocol |
+| NCC (normalised correlation) | a linear relationship between intensities | same modality, different contrast or brightness |
+| MI (mutual information) | any statistical dependence | different modalities (CT–MR, CT–PET) |
+:::
+:::
+
+## [Pejzaž cene i optimizacija od grubog ka finom]{.sr}[Cost landscape and coarse-to-fine optimisation]{.en} {#pejzaz .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="registracija-oblik/anim/pejzaz-cene-sr.mp4" poster="registracija-oblik/anim/pejzaz-cene-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="registracija-oblik/anim/pejzaz-cene-en.mp4" poster="registracija-oblik/anim/pejzaz-cene-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Cena (ovde SSD između slika gradijenata CT preseka) u zavisnosti od pomeraja ima lokalne minimume na punoj rezoluciji: spuštanje sa pogrešne strane zaglavi se u njima. Na grubim nivoima piramide pejzaž je gladak i ima jedan minimum. Rešenje sa grubog nivoa postaje početak za finiji nivo, pa se do tačnog pomeraja stiže korak po korak.
+:::
+::: en
+The cost (here SSD between gradient images of a CT slice) as a function of the shift has local minima at full resolution: descending from the wrong side gets stuck in them. At the coarse levels of the pyramid the landscape is smooth and has a single minimum. The solution from a coarse level becomes the starting point for the finer level, so the true shift is reached step by step.
+:::
+:::
+
+## [Multiveličinska registracija]{.sr}[Multiscale registration]{.en} {#multivelicinska .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Posebno važna u krutoj registraciji: cena se računa na celoj slici, pa parametre nije moguće optimizovati lokalno.
+- Na grubljim nivoima slike su mnogo manje, pa je optimizacija brza.
+- Parametri se lako prenose na sledeći nivo: translacija se množi korakom piramide.
+- Postupak: Gausova piramida obe slike, optimizacija na najgrubljem nivou, pa na svakom finijem nivou u uskim granicama oko prethodnog rešenja.
+:::
+::: en
+- Especially important in rigid registration: the cost is computed over the whole image, so parameters cannot be optimised locally.
+- At coarser levels the images are much smaller, so optimisation is fast.
+- Parameters are easily carried to the next level: translation is multiplied by the pyramid step.
+- Procedure: a Gaussian pyramid of both images, optimisation at the coarsest level, then at each finer level within narrow bounds around the previous solution.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/piramida-registracija.jpg)
+
+![](registracija-oblik/piramida-nivoi.jpg)
+:::
+::::
+
+## [Primer: dvoenergetska radiografija]{.sr}[Example: dual-energy radiography]{.en} {#de-primer .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="33%"}
+![[Dva snimka na dve energije]{.sr}[Two images at two energies]{.en}](registracija-oblik/de-rtg-1.jpg)
+:::
+::: {.column width="33%"}
+![[Razlika bez registracije]{.sr}[Difference without registration]{.en}](registracija-oblik/de-bez-registracije.jpg)
+:::
+::: {.column width="33%"}
+![[Posle registracije]{.sr}[After registration]{.en}](registracija-oblik/de-registrovano.jpg)
+:::
+::::
+
+::: sr
+Z-normalizovane slike, simpleks optimizacija translacije u 2D. Kruta registracija je često prvi korak pre deformabilne, a ponekad je i sasvim dovoljna.
+:::
+
+::: en
+Z-normalised images, simplex optimisation of a 2D translation. Rigid registration is often the first step before deformable registration, and sometimes it is entirely sufficient.
+:::
+
+::: {.za-analizu}
+::: sr
+Svaka analiza koja kombinuje dva snimka (dve energije, dva vremena, dva modaliteta) pretpostavlja da su poravnati. Ostatak pomeraja izgleda kao signal: ivice kostiju u slici razlike. Proverite poravnanje pre nego što tumačite razliku (teme 01, 04, 08).
+:::
+::: en
+Every analysis that combines two images (two energies, two time points, two modalities) assumes they are aligned. Residual misalignment looks like signal: bone edges in the difference image. Check the alignment before interpreting the difference (topics 01, 04, 08).
+:::
+:::
+
+# [Deformabilna registracija]{.sr}[Deformable registration]{.en} {#deformabilna background-color="#4a4a4a"}
+
+## [Deformabilna registracija]{.sr}[Deformable registration]{.en} {#deformabilna-def .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Mapiranje između lokacija koje nije moguće linearnom transformacijom, već traži krivljenje prostora.
+- Lokacije u slici $A$ povezane su sa strukturno identičnim lokacijama u $R$ nelinearnom funkcijom: **poljem deformacije** $w$.
+- Deformacija prostora dozvoljava da preklopimo složene oblike i nađemo korespondencije među njima.
+:::
+::: en
+- A mapping between locations that is not possible with a linear transformation and requires bending space.
+- Locations in image $A$ are linked to structurally identical locations in $R$ by a non-linear function: the **deformation field** $w$.
+- Deforming space allows us to overlay complex shapes and find correspondences between them.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/polje-w.jpg){width=85%}
+
+![[3D deformabilna registracija MR snimaka glave dva pacijenta]{.sr}[3D deformable registration of head MR images of two patients]{.en}](registracija-oblik/mr-dva-pacijenta.jpg){width=27%}
+:::
+::::
+
+## [Polje deformacije]{.sr}[The deformation field]{.en} {#polje .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Opisuje relativni pomeraj svake lokacije između registrovanih slika.
+- **Gusto (vektorsko) polje**: vektor za svaki piksel, $n \times M \times N$ parametara; određuje se deo po deo, uz regularizaciju da vektori budu lokalno usaglašeni.
+- **Splajnovi** (*thin plate*): glatka interpolacija kroz kontrolne tačke; parametara = broj tačaka × $n$; teško se invertuju.
+- **Lokalno linearna polja** (kvadratna, triangulisana): linearna transformacija unutar svakog regiona; manje parametara, lako se invertuju i inicijalizuju pravilnom mrežom, ali su deformacije grublje.
+:::
+::: en
+- It describes the relative displacement of every location between the registered images.
+- **Dense (vector) field**: a vector for every pixel, $n \times M \times N$ parameters; determined piece by piece, with regularisation so that vectors are locally consistent.
+- **Splines** (thin plate): smooth interpolation through control points; parameters = number of points × $n$; hard to invert.
+- **Locally linear fields** (quadrilateral, triangulated): a linear transformation within each region; fewer parameters, easy to invert and initialise with a regular grid, but coarser deformations.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/vektorsko-polje.jpg){width=62%}
+
+![](registracija-oblik/triangulacija.jpg){width=58%}
+:::
+::::
+
+## [Difeomorfizam i Jakobijan]{.sr}[Diffeomorphism and the Jacobian]{.en} {#jakobijan .novo .smaller .zbijeno}
+
+::: sr
+![](registracija-oblik/slike/jakobijan-sr.png){width=68%}
+:::
+
+::: en
+![](registracija-oblik/slike/jakobijan-en.png){width=68%}
+:::
+
+::: sr
+- **Difeomorfizam** (sa originalnih slajdova): polje se može invertovati; prostor se ne preklapa preko sebe, trouglovi se ne izvrću, četvorouglovi ostaju konveksni.
+- To se meri **determinantom Jakobijana** polja u svakoj tački: $\det J > 0$ svuda znači da nema preklapanja; $\det J < 1$ sabijanje, $\det J > 1$ širenje.
+:::
+
+::: en
+- **Diffeomorphism** (from the original slides): the field can be inverted; space does not fold over itself, triangles do not flip, quadrilaterals stay convex.
+- It is measured by the **Jacobian determinant** of the field at every point: $\det J > 0$ everywhere means no folding; $\det J < 1$ compression, $\det J > 1$ expansion.
+:::
+
+## [Demons algoritam]{.sr}[The Demons algorithm]{.en} {#demons .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Standardni algoritam koji iterativno određuje gusto polje deformacije, po uzoru na Maksvelove „demone“ difuzije.
+- Pretpostavlja istu statistiku intenziteta obe slike (postiže se normalizacijom).
+- U svakoj iteraciji računa pomeraj svake lokacije koji smanjuje razliku, koristeći lokalni gradijent; pomeraji se sabiraju kroz iteracije.
+- Polje se posle svake iteracije glača Gausovim filtrom (regularizacija).
+- Konvergira kao gradijentno spuštanje na kvadratnoj funkciji.
+:::
+::: en
+- A standard algorithm that iteratively determines a dense deformation field, modelled on Maxwell's diffusion "demons".
+- It assumes the same intensity statistics for both images (achieved by normalisation).
+- In every iteration it computes the displacement of each location that reduces the difference, using the local gradient; displacements are accumulated over iterations.
+- After each iteration the field is smoothed with a Gaussian filter (regularisation).
+- It converges like gradient descent on a quadratic function.
+:::
+:::
+::: {.column width="45%"}
+![](registracija-oblik/demons-rezultat.jpg)
+:::
+::::
+
+## [Regularizacija]{.sr}[Regularisation]{.en} {#regularizacija .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Slobodna deformacija vođena samo razlikom slika pravi proizvoljne deformacije tamo gde nema struktura.
+- Regularizacija je dodatni član cene koji kažnjava suvišne deformacije: $E = D + \lambda\,\varepsilon$.
+- Izbor $\lambda$ je izuzetno važan: preveliko ne dopušta deformacije, premalo dopušta haotično polje.
+- Klasične mere: lokalna elastičnost (pomeraj u odnosu na susede), energija savijanja, zakrivljenost, statistički model oblika.
+:::
+::: en
+- Free deformation driven only by the image difference produces arbitrary deformations where there are no structures.
+- Regularisation is an extra cost term that penalises unnecessary deformations: $E = D + \lambda\,\varepsilon$.
+- Choosing $\lambda$ is extremely important: too large allows no deformation, too small allows a chaotic field.
+- Classical measures: local elasticity (displacement relative to neighbours), bending energy, curvature, a statistical shape model.
+:::
+:::
+::: {.column width="50%"}
+![[Premala, odgovarajuća i prevelika regularizacija]{.sr}[Too little, appropriate and too much regularisation]{.en}](registracija-oblik/regularizacija-lambda.jpg)
+
+![](registracija-oblik/preterane-deformacije.jpg){width=70%}
+:::
+::::
+
+## [Optimizacija polja deformacije]{.sr}[Optimising the deformation field]{.en} {#optimizacija-polja .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Polja imaju mnogo parametara, pa je poželjna postepena optimizacija.
+- Prvo se traži kruta transformacija koja uklanja globalne razlike (translacija, pa sve do afine), pa se tek onda polje lokalno deformiše.
+- Od grubog ka finom: početno polje na najgrubljem nivou piramide, optimizacija, pa projekcija na sledeći finiji nivo.
+:::
+::: en
+- Fields have many parameters, so gradual optimisation is preferable.
+- First a rigid transformation that removes global differences is sought (translation, up to affine), and only then is the field deformed locally.
+- Coarse to fine: an initial field at the coarsest pyramid level, optimisation, then projection to the next finer level.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/perspektivna-pa-lokalna.jpg)
+
+![](registracija-oblik/piramida-polje.jpg)
+:::
+::::
+
+## [Registracija dubokim učenjem]{.sr}[Registration with deep learning]{.en} {#duboko .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Mreža određuje polje deformacije direktno iz para slika; oblik polja (gusto, splajn…) mora biti unapred određen.
+- **Nadgledana obuka**: uči iz unapred određenih polja; dobra je samo koliko i ta polja, a njih je teško dobiti.
+- **Nenadgledana obuka**: polje se uči usput, smanjenjem razlike između reference i deformisane slike, uz regularizaciju u funkciji gubitka (npr. VoxelMorph).
+:::
+::: en
+- The network determines the deformation field directly from a pair of images; the form of the field (dense, spline…) must be fixed in advance.
+- **Supervised training**: learns from precomputed fields; it is only as good as those fields, which are hard to obtain.
+- **Unsupervised training**: the field is learned along the way by reducing the difference between the reference and the deformed image, with regularisation in the loss function (e.g. VoxelMorph).
+:::
+
+::: {.za-analizu}
+::: sr
+Mala razlika slika posle registracije nije dokaz dobre registracije: dovoljno slobodno polje može da „premesti“ intenzitete tako da slike liče, a da korespondencija bude pogrešna. Zato se registracija proverava nezavisnim orijentirima i oznakama, ne mernom koja je korišćena za optimizaciju.
+:::
+::: en
+A small image difference after registration is not proof of good registration: a sufficiently free field can "move" intensities so that the images look alike while the correspondence is wrong. That is why registration is checked with independent landmarks and labels, not with the measure used for optimisation.
+:::
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/dl-nenadgledano.jpg)
+
+![](registracija-oblik/voxelmorph.jpg){width=80%}
+:::
+::::
+
+## [Kako se proverava registracija]{.sr}[How registration is checked]{.en} {#provera .novo .smaller}
+
+::: sr
+| Mera | Šta meri | Napomena |
+|---|---|---|
+| **TRE** (greška ciljnih tačaka) | rastojanje u mm između preslikanih i stvarnih orijentira | orijentiri ne smeju biti korišćeni u optimizaciji |
+| **Dice / HD95 preslikanih oznaka** | da li se strukture preklapaju posle registracije | dobro za organe, slabo za unutrašnju korespondenciju |
+| **$\det J$** | da li polje preklapa prostor | prijavite udeo voksela sa $\det J \le 0$ |
+| **inverzna konzistentnost** | $w_{A\to R} \circ w_{R\to A} \approx$ identitet | greška u mm |
+| **EPE** (greška krajnje tačke) | razlika procenjenog i stvarnog vektora pomeraja | samo kada je stvarno polje poznato (sintetički pomeraj) |
+
+- Prijavite i rezultat **pre** registracije (samo kruta ili bez ikakve), kao polazno poređenje.
+- Kod sintetičkih deformacija, proverite da li model radi i na stvarnom pokretu (tema 04).
+:::
+
+::: en
+| Measure | What it measures | Note |
+|---|---|---|
+| **TRE** (target registration error) | distance in mm between mapped and true landmarks | the landmarks must not have been used in the optimisation |
+| **Dice / HD95 of mapped labels** | whether structures overlap after registration | good for organs, weak for internal correspondence |
+| **$\det J$** | whether the field folds space | report the fraction of voxels with $\det J \le 0$ |
+| **inverse consistency** | $w_{A\to R} \circ w_{R\to A} \approx$ identity | error in mm |
+| **EPE** (end-point error) | difference between the estimated and the true displacement vector | only when the true field is known (synthetic displacement) |
+
+- Also report the result **before** registration (rigid only, or none at all) as a baseline.
+- With synthetic deformations, check whether the model also works on real motion (topic 04).
+:::
+
+## [Segmentacija i registracija zajedno]{.sr}[Segmentation and registration together]{.en} {#seg-reg .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+![](registracija-oblik/segmentacija-registracija.jpg)
+:::
+::: {.column width="50%"}
+![[Registracija CT snimaka pluća: originalni, kruto i deformabilno registrovani preseci]{.sr}[Registration of lung CT images: original, rigidly and deformably registered slices]{.en}](registracija-oblik/registracija-pluca.jpg){width=80%}
+:::
+::::
+
+::: sr
+Segmentacija može da vodi registraciju (preklapanje oznaka u funkciji gubitka), a registracija da prenese oznake sa atlasa na novi snimak.
+:::
+
+::: en
+Segmentation can guide registration (label overlap in the loss function), and registration can transfer labels from an atlas to a new image.
+:::
+
+# [Grupna registracija i oblik]{.sr}[Groupwise registration and shape]{.en} {#grupna-oblik background-color="#4a4a4a"}
+
+## [Grupna registracija]{.sr}[Groupwise registration]{.en} {#grupna .smaller .zbijeno}
+
+:::: {.columns}
+::: {.column width="50%"}
+::: sr
+- Konzistentna korespondencija između većeg broja snimaka: strukturno iste tačke u mnogo primeraka iste anatomije.
+- Omogućava statističku analizu oblika.
+- Kroz parne veze (polje između svakog para) ili kroz **referencu** (polja svih slika ka referenci, koja moraju biti invertibilna).
+- **Evoluciona grupna registracija**: referenca je srednja slika grupe i menja se posle svakog koraka optimizacije.
+:::
+::: en
+- Consistent correspondence across a larger number of images: structurally identical points in many instances of the same anatomy.
+- It enables statistical shape analysis.
+- Through pairwise links (a field between every pair) or through a **reference** (fields from all images to the reference, which must be invertible).
+- **Evolutionary groupwise registration**: the reference is the mean image of the group and changes after every optimisation step.
+:::
+:::
+::: {.column width="50%"}
+![](registracija-oblik/grupna-referenca.jpg){width=80%}
+
+![[Grupna registracija 270 3D MR snimaka: srednja slika]{.sr}[Groupwise registration of 270 3D MR images: the mean image]{.en}](registracija-oblik/srednja-slika.jpg){width=80%}
+:::
+::::
+
+## [Šta je oblik]{.sr}[What is shape]{.en} {#oblik .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Oblik je osnovna odlika anatomije; promene u anatomiji često otkrivamo upravo kao promenu oblika.
+- **Kendall**: oblik je geometrijska informacija koja ostaje kada uklonimo položaj, uvećanje i rotaciju.
+- Uopštenije: geometrijska informacija nepromenljiva za izabranu klasu transformacija (kruta, *similarity*, afina).
+- Opis **obeležjima** (*landmarks*): niz strukturno ekvivalentnih tačaka (uglovi, raskrsnice, biološke tačke i tačke između njih duž ivice). Premalo tačaka loše opisuje oblik, previše daje složen model.
+:::
+::: en
+- Shape is a basic property of anatomy; changes in anatomy are often detected precisely as changes of shape.
+- **Kendall**: shape is the geometric information that remains when position, scale and rotation are removed.
+- More generally: geometric information invariant under a chosen class of transformations (rigid, similarity, affine).
+- Description by **landmarks**: a sequence of structurally equivalent points (corners, junctions, biological points and points between them along the edge). Too few points describe the shape poorly, too many give a complex model.
+:::
+:::
+::: {.column width="45%"}
+![](registracija-oblik/oblik-transformacije.jpg)
+
+![](registracija-oblik/obelezja.jpg){width=80%}
+:::
+::::
+
+## [Oblik u medicinskim slikama]{.sr}[Shape in medical images]{.en} {#oblik-medicina .smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+::: sr
+- Postoji strukturna korespondencija između primeraka oblika iste anatomije, ali oni nisu vezani perspektivom: ista anatomija kod različitih ljudi ima različit oblik.
+- Ipak, taj oblik je delo jedinstvenog modela koji definiše dozvoljen, normalan oblik; patologija često daje oblik koji prati drugi model.
+- Modeliramo sam oblik i njegovu prirodnu različitost iz trening skupa, da bismo mogli da:
+  - opišemo svaki novi primerak parametrima
+  - odredimo da li pripada modeliranom skupu
+  - stvaramo nove, verodostojne primerke
+:::
+::: en
+- There is structural correspondence between instances of the same anatomy, but they are not related by perspective: the same anatomy in different people has a different shape.
+- Still, that shape is the product of a single model that defines the allowed, normal shape; pathology often produces a shape that follows another model.
+- We model the shape itself and its natural variation from a training set, so that we can:
+  - describe every new instance with parameters
+  - decide whether it belongs to the modelled set
+  - generate new, plausible instances
+:::
+:::
+::: {.column width="45%"}
+![](registracija-oblik/obelezja-lica.jpg)
+:::
+::::
+
+## [Statistički model oblika]{.sr}[Statistical shape model]{.en} {#ssm .novo}
+
+::: sr
+```{=html}
+<video class="ams-media" src="registracija-oblik/anim/modovi-oblika-sr.mp4" poster="registracija-oblik/anim/modovi-oblika-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: en
+```{=html}
+<video class="ams-media" src="registracija-oblik/anim/modovi-oblika-en.mp4" poster="registracija-oblik/anim/modovi-oblika-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+```
+:::
+
+::: {.content-hidden when-format="revealjs"}
+::: sr
+Postupak: (1) svaki oblik se opiše sa $k$ obeležja, $\mathbf{x} = (x_1, \dots, x_k, y_1, \dots, y_k)$; (2) oblici se poravnaju generalizovanom Prokrustovom analizom (uklanjaju se položaj, rotacija i uvećanje); (3) PCA nad poravnatim oblicima daje srednji oblik $\bar{\mathbf{x}}$, sopstvene vektore $\boldsymbol{\Phi}$ i varijanse $\lambda_i$. Svaki oblik iz populacije je tada približno $\bar{\mathbf{x}} + \boldsymbol{\Phi}\mathbf{b}$, a ograničenje $|b_i| \le 3\sqrt{\lambda_i}$ čuva samo „dozvoljene“ oblike. To je osnova aktivnih modela oblika (Cootes i sar., 1995). Oblici u animaciji su sintetički, sa dva prava moda varijacije.
+:::
+::: en
+Procedure: (1) every shape is described with $k$ landmarks, $\mathbf{x} = (x_1, \dots, x_k, y_1, \dots, y_k)$; (2) shapes are aligned with generalised Procrustes analysis (position, rotation and scale are removed); (3) PCA over the aligned shapes gives the mean shape $\bar{\mathbf{x}}$, the eigenvectors $\boldsymbol{\Phi}$ and the variances $\lambda_i$. Every shape in the population is then approximately $\bar{\mathbf{x}} + \boldsymbol{\Phi}\mathbf{b}$, and the constraint $|b_i| \le 3\sqrt{\lambda_i}$ keeps only "allowed" shapes. This is the basis of active shape models (Cootes et al., 1995). The shapes in the animation are synthetic, with two true modes of variation.
+:::
+:::
+
+## [Statistički modeli oblika u praksi]{.sr}[Statistical shape models in practice]{.en} {#ssm-praksa .smaller}
+
+:::: {.columns}
+::: {.column width="50%"}
+![[Modovi varijacije oblika pluća (−3σ, srednji, +3σ)]{.sr}[Modes of variation of lung shape (−3σ, mean, +3σ)]{.en}](registracija-oblik/ssm-pluca.jpg){width=70%}
+:::
+::: {.column width="50%"}
+::: sr
+- Model opisuje dozvoljene varijacije oblika anatomije malim brojem parametara, što olakšava klasifikaciju.
+- Koristi se kao regularizacija u registraciji i segmentaciji: rezultat se „vraća“ u prostor dozvoljenih oblika.
+:::
+::: en
+- The model describes the allowed variations of anatomical shape with a small number of parameters, which makes classification easier.
+- It is used as regularisation in registration and segmentation: the result is "pulled back" into the space of allowed shapes.
+:::
+
+::: {.za-analizu}
+::: sr
+Model oblika naučen na zdravim primercima smatraće patološki oblik „nedozvoljenim“: to je korisno za otkrivanje odstupanja, ali kao regularizacija može da sakrije baš patologiju. Kod zuba, obeležja i FDI oznake zavise od strane vilice; preslikavanje u ogledalu menja i oznake (tema 09).
+:::
+::: en
+A shape model learned on healthy instances will consider a pathological shape "not allowed": this is useful for detecting deviations, but as regularisation it can hide exactly the pathology. For teeth, landmarks and FDI labels depend on the side of the jaw; mirroring changes the labels too (topic 09).
+:::
+:::
+:::
+::::
+
+## [Pitanja za proveru]{.sr}[Self-check questions]{.en} {#pitanja .novo}
+
+::: sr
+1. Koliko parametara ima afina transformacija u 2D i u 3D, i koliko parova tačaka je potrebno da se ona reši?
+2. Zašto se slika transformiše inverznim mapiranjem, a ne „guranjem“ piksela unapred?
+3. Kada SSD daje pogrešan odgovor, a uzajamna informacija tačan?
+4. Zašto optimizacija od grubog ka finom izbegava lokalne minimume?
+5. Šta znači $\det J < 0$ u nekoj tački polja deformacije?
+6. Posle registracije razlika između slika je skoro nula. Zašto to nije dovoljan dokaz da je registracija dobra, i šta biste izmerili umesto toga?
+:::
+
+::: en
+1. How many parameters does an affine transformation have in 2D and in 3D, and how many point pairs are needed to solve it?
+2. Why is an image transformed by inverse mapping rather than by "pushing" pixels forward?
+3. When does SSD give the wrong answer and mutual information the right one?
+4. Why does coarse-to-fine optimisation avoid local minima?
+5. What does $\det J < 0$ mean at a point of a deformation field?
+6. After registration the difference between the images is almost zero. Why is that not sufficient proof that the registration is good, and what would you measure instead?
+:::
+
+## [Literatura]{.sr}[Reading]{.en} {#literatura .novo .smaller}
+
+::: sr
+1. B. Zitová, J. Flusser. [Image registration methods: a survey](https://doi.org/10.1016/S0262-8856(03)00137-9). *Image and Vision Computing*, 2003.
+2. A. Sotiras, C. Davatzikos, N. Paragios. [Deformable medical image registration: a survey](https://doi.org/10.1109/TMI.2013.2265603). *IEEE TMI*, 2013.
+3. J.-P. Thirion. [Image matching as a diffusion process: an analogy with Maxwell's demons](https://doi.org/10.1016/S1361-8415(98)80022-4). *Medical Image Analysis*, 1998.
+4. D. G. Lowe. [Distinctive image features from scale-invariant keypoints](https://doi.org/10.1023/B:VISI.0000029664.99615.94). *IJCV*, 2004.
+5. G. Balakrishnan i sar. [VoxelMorph: a learning framework for deformable medical image registration](https://doi.org/10.1109/TMI.2019.2897538). *IEEE TMI*, 2019.
+6. T. F. Cootes i sar. [Active shape models: their training and application](https://doi.org/10.1006/cviu.1995.1004). *Computer Vision and Image Understanding*, 1995.
+7. Alati: [SimpleITK](https://simpleitk.org/), [elastix](https://github.com/SuperElastix/elastix), [ANTs](https://github.com/ANTsX/ANTs).
+8. Polazni slajdovi: AMS25-3 · Registracija slika i AMS26-4 · Deformabilna registracija i oblik (V. Petrović, N. Božanić).
+:::
+
+::: en
+1. B. Zitová, J. Flusser. [Image registration methods: a survey](https://doi.org/10.1016/S0262-8856(03)00137-9). *Image and Vision Computing*, 2003.
+2. A. Sotiras, C. Davatzikos, N. Paragios. [Deformable medical image registration: a survey](https://doi.org/10.1109/TMI.2013.2265603). *IEEE TMI*, 2013.
+3. J.-P. Thirion. [Image matching as a diffusion process: an analogy with Maxwell's demons](https://doi.org/10.1016/S1361-8415(98)80022-4). *Medical Image Analysis*, 1998.
+4. D. G. Lowe. [Distinctive image features from scale-invariant keypoints](https://doi.org/10.1023/B:VISI.0000029664.99615.94). *IJCV*, 2004.
+5. G. Balakrishnan et al. [VoxelMorph: a learning framework for deformable medical image registration](https://doi.org/10.1109/TMI.2019.2897538). *IEEE TMI*, 2019.
+6. T. F. Cootes et al. [Active shape models: their training and application](https://doi.org/10.1006/cviu.1995.1004). *Computer Vision and Image Understanding*, 1995.
+7. Tools: [SimpleITK](https://simpleitk.org/), [elastix](https://github.com/SuperElastix/elastix), [ANTs](https://github.com/ANTsX/ANTs).
+8. Original slides: AMS25-3 · Image registration and AMS26-4 · Deformable registration and shape (V. Petrović, N. Božanić).
+:::

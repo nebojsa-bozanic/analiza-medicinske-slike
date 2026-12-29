@@ -1,0 +1,27 @@
+---
+title: "[M5 · Provera znanja]{.sr}[M5 · Practice quiz]{.en}"
+pagetitle: "M5 · Provera znanja · Practice quiz"
+toc: false
+filters:
+  - ../_layout/ams.lua
+---
+
+::: sr
+Samoprovera za modul [M5 · Pretrenirani i generativni modeli](m5-pretrenirani-i-generativni.qmd): 15 pitanja, jedno po jedno. Posle svakog odgovora vidite objašnjenje i link na slajd, a na kraju rezultat. Ništa se ne beleži. Pitanja ovog tipa dolaze i na test 2.
+:::
+
+::: en
+A self-check for the module [M5 · Pretrained and generative models](m5-pretrenirani-i-generativni.qmd): 15 questions, one at a time. After each answer you see an explanation and a link to the slide, and at the end your result. Nothing is recorded. Questions of this kind also appear on test 2.
+:::
+
+::: kviz-niz
+{{< include _kviz/m5.qmd >}}
+:::
+
+::: sr
+[← Nazad na modul M5](m5-pretrenirani-i-generativni.qmd) · [Sve provere znanja](kviz.qmd)
+:::
+
+::: en
+[← Back to module M5](m5-pretrenirani-i-generativni.qmd) · [All practice quizzes](kviz.qmd)
+:::

@@ -1,0 +1,74 @@
+/* ==========================================================================
+   PALETA SAJTA: jedno mesto za boje početne strane i podstrana.
+   (Nastavni materijali, slajdovi i animacije imaju svoju paletu:
+    _layout/ams-slides.scss, klase .c-* u podstrane.css i stil.py za Manim.)
+
+   Boje teme podstrana koje Bootstrap mora da zna pri prevođenju
+   (pozadina, linkovi, traka) su još i u:
+     _layout/light.scss  (svetla tema podstrana)
+     _layout/dark.scss   (tamna tema podstrana)
+   Kad ovde promeniš sivu ili pistać, prepiši iste vrednosti i tamo.
+   ========================================================================== */
+
+:root {
+  /* osnovni tonovi */
+  --siva: #363636;            /* pozadina tamne teme */
+  --siva-traka: #2e2e2e;      /* navigaciona traka u tamnoj temi */
+  --siva-svetlija: #404040;   /* tabele, hover u tamnoj temi */
+  --siva-red: #3c3c3c;        /* naizmenični red tabele */
+  --siva-ivica: #505050;      /* ivice i linije */
+
+  /* ostale boje: Set3, blago pomerene */
+  --zuta: #F4EDA6;
+  --plava: #8AB0CF;
+  --narandzasta: #EEAA66;
+  --crvena: #EE8A7D;
+  --roze: #EDC3D8;
+  --ljubicasta: #B48BBE;
+  --tirkizna: #86C9BD;
+
+  /* svetla tema */
+  --bg-color: #ffffff;
+  --text-color: #363636;
+  --navbar-bg: #ffffff;
+  --hero-bg: #fafafa;
+  --section-bg: #ffffff;
+  --table-bg: #ffffff;
+  --table-row-bg: #fafafa;
+  --table-border: #dbdbdb;
+  --link-color: #3273dc;
+  --title-color: #363636;
+  --shadow: 0 2px 3px rgba(10, 10, 10, 0.1);
+  --test-bg: #FBF6D2;         /* red za test u rasporedu (svetla žuta) */
+  --session-bg: #DDE9F3;      /* red za konsultacije/sesiju (svetla plava) */
+  --button-bg: #363636;
+  --button-text: #ffffff;
+  --button-hover-bg: #2d2d2d;
+  --navbar-hover-bg: transparent;
+  --navbar-hover-text: #3273dc;
+  --dopuna-ivica: var(--narandzasta);
+  --dopuna-bg: #FCF3E8;
+}
+
+[data-theme="dark"] {
+  --bg-color: var(--siva);
+  --text-color: #f0f0f0;
+  --navbar-bg: var(--siva-traka);
+  --hero-bg: var(--siva);
+  --section-bg: var(--siva);
+  --table-bg: var(--siva-svetlija);
+  --table-row-bg: var(--siva-red);
+  --table-border: var(--siva-ivica);
+  --link-color: #8DD3C7;
+  --title-color: #ffffff;
+  --shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+  --test-bg: #5E583A;
+  --session-bg: #3A4E5E;
+  --button-bg: #f5f5f5;
+  --button-text: var(--siva);
+  --button-hover-bg: #ffffff;
+  --navbar-hover-bg: transparent;
+  --navbar-hover-text: #8DD3C7;
+  --dopuna-ivica: var(--narandzasta);
+  --dopuna-bg: #473F33;
+}

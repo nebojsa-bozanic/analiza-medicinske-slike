@@ -1,0 +1,30 @@
+<!--
+Kod boja predmeta: MathJax makroi. U predavanje se ubacuje Quarto
+shortcode-om „include“ sa putanjom ../_layout/boje.qmd (vidi vrh evaluacija.qmd).
+Boje dolaze iz CSS-a (klase .c-*): na slajdovima su Set3 boje sa sive pozadine,
+a na stranama sajta tamnije varijante u svetloj i Set3 u tamnoj temi.
+-->
+
+::: {.hidden}
+$$
+\newcommand{\cTeal}[1]{\class{c-teal}{#1}}
+\newcommand{\cZuta}[1]{\class{c-zuta}{#1}}
+\newcommand{\cCrv}[1]{\class{c-crvena}{#1}}
+\newcommand{\cPlava}[1]{\class{c-plava}{#1}}
+\newcommand{\cNar}[1]{\class{c-narandzasta}{#1}}
+\newcommand{\cZel}[1]{\class{c-zelena}{#1}}
+\newcommand{\cRoze}[1]{\class{c-roze}{#1}}
+\newcommand{\cLjub}[1]{\class{c-ljubicasta}{#1}}
+\newcommand{\slika}{\cRoze{\boldsymbol{x}}}
+\newcommand{\refy}{\cPlava{\boldsymbol{y}}}
+\newcommand{\pred}{\cLjub{\tilde{y}}}
+\newcommand{\skor}{\cTeal{\hat{p}}}
+\newcommand{\prag}{\cNar{t}}
+\newcommand{\TP}{\cZel{\mathrm{TP}}}
+\newcommand{\FP}{\cNar{\mathrm{FP}}}
+\newcommand{\FN}{\cRoze{\mathrm{FN}}}
+\newcommand{\TN}{\cZuta{\mathrm{TN}}}
+\newcommand{\TPR}{\cZel{\mathrm{TPR}}}
+\newcommand{\FPR}{\cCrv{\mathrm{FPR}}}
+$$
+:::
