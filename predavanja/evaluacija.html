@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="sr-Latn" xml:lang="sr-Latn">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="quarto-1.11.9" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+
+
+<title>Podaci i evaluacija · Data and evaluation – Analiza medicinske slike</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<!-- htmldependencies:E3FAD763 -->
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nema rezultata",
+    "search-matching-documents-text": "slična dokumenta",
+    "search-copy-link-title": "Kopiraj link za pretraživanje",
+    "search-hide-matches-text": "Sakrij dodatne rezultate",
+    "search-more-match-text": "još rezultat u ovom dokumentu",
+    "search-more-matches-text": "još rezultata u ovom dokumentu",
+    "search-clear-button-title": "Obriši",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Odustani",
+    "search-submit-button-title": "Predaj",
+    "search-label": "Pretraži"
+  }
+}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+  html:not([data-lang="en"]) .en, html[data-lang="en"] .sr { display: none !important; }
+</style>
+<script>
+  // Jezik i tema se čitaju pre iscrtavanja (isti ključevi kao na početnoj: 'language' i 'theme').
+  (function () {
+    var theme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-lang', localStorage.getItem('language') || 'sr');
+    document.documentElement.setAttribute('data-theme', theme);
+    // Quarto čita svoj ključ posle ovoga, pa odmah učitava pravu temu (bez treptanja)
+    localStorage.setItem('quarto-color-scheme', theme === 'dark' ? 'alternate' : 'default');
+  })();
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../_layout/paleta.css" />
+<link rel="stylesheet" href="../_layout/podstrane.css" />
+<link rel="stylesheet" href="../_layout/toggles.css" />
+</head>
+
+<body>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Veb-sajt">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="/index.html">
+    <span class="navbar-title">Analiza medicinske slike</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"
+  aria-controls="navbarCollapse" aria-expanded="false" aria-label="Prekidač navigacije"
+  onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="/syllabus.html"> 
+<span class="menu-text">[Plan nastave]{.sr}[Syllabus]{.en}</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-moduli.srmodules.en" role="link" data-bs-toggle="dropdown" aria-expanded="false" >
+ <span class="menu-text">[Moduli]{.sr}[Modules]{.en}</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-moduli.srmodules.en">    
+        <li>
+    <a class="dropdown-item" href="/moduli/index.html">
+ <span class="dropdown-text">[Mapa predmeta]{.sr}[Course map]{.en}</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="/moduli/m1-osnove-snimanja.html">
+ <span class="dropdown-text">[M1 · Osnove medicinskog snimanja]{.sr}[M1 · Fundamentals of medical imaging]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/moduli/m2-zadaci-i-metode.html">
+ <span class="dropdown-text">[M2 · Zadaci i metode analize]{.sr}[M2 · Analysis tasks and methods]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/moduli/m3-podaci-i-evaluacija.html">
+ <span class="dropdown-text">[M3 · Podaci i evaluacija]{.sr}[M3 · Data and evaluation]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/moduli/m4-pouzdana-analiza.html">
+ <span class="dropdown-text">[M4 · Pouzdana analiza]{.sr}[M4 · Trustworthy analysis]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/moduli/m5-pretrenirani-i-generativni.html">
+ <span class="dropdown-text">[M5 · Pretrenirani i generativni modeli]{.sr}[M5 · Pretrained and generative models]{.en}</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="/moduli/kviz.html"> 
+<span class="menu-text">[Provera znanja]{.sr}[Practice quiz]{.en}</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projekti.srprojects.en" role="link" data-bs-toggle="dropdown" aria-expanded="false" >
+ <span class="menu-text">[Projekti]{.sr}[Projects]{.en}</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projekti.srprojects.en">    
+        <li>
+    <a class="dropdown-item" href="/projekti/index.html">
+ <span class="dropdown-text">[Pregled tema]{.sr}[Topic overview]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/projekti/lista.html">
+ <span class="dropdown-text">[Lista za praćenje]{.sr}[Tracking list]{.en}</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="/projekti/pravila.html">
+ <span class="dropdown-text">[Pravila i ocenjivanje]{.sr}[Rules and grading]{.en}</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Prekidač za tamnu temu" aria-label="Prekidač za tamnu temu"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Pretraži"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <div id="quarto-toc-target"></div>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<script id = "quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+<!-- Ista dugmad kao na početnoj (tema i jezik) -->
+<button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode">
+  <i class="fas fa-moon"></i>
+  <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+<button class="language-toggle" onclick="toggleLanguage()" aria-label="Toggle language">
+  <span class="lang-text">EN</span>
+</button>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="sr">Podaci i evaluacija</span><span class="en">Data and evaluation</span></h1>
+<p class="subtitle lead"><span class="sr">Analiza medicinske slike · M3</span><span class="en">Medical Image Analysis · M3</span></p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Na ovoj strani</h2>
+   
+  <ul>
+  <li><a href="#pregled" id="toc-pregled"><span class="sr">Danas ćemo proći</span><span class="en">Today’s outline</span></a></li>
+  <li><a href="#kod-boja" id="toc-kod-boja"><span class="sr">Kod boja</span><span class="en">Colour code</span></a></li>
+  <li><a href="#tok" id="toc-tok"><span class="sr">Šta merimo</span><span class="en">What we measure</span></a></li>
+  <li><a href="#podaci" id="toc-podaci"><span class="sr">1 · Podaci</span><span class="en">1 · Data</span></a>
+  <ul>
+  <li><a href="#licna-karta" id="toc-licna-karta"><span class="sr">Pre podele: lična karta skupa</span><span class="en">Before splitting: the dataset’s ID card</span></a></li>
+  <li><a href="#bias" id="toc-bias"><span class="sr">Koliko verno podaci prikazuju realnost?</span><span class="en">How faithfully do the data represent reality?</span></a></li>
+  <li><a href="#referenca" id="toc-referenca"><span class="sr">Referenca nije istina</span><span class="en">The reference is not the truth</span></a></li>
+  <li><a href="#slaganje-citaca" id="toc-slaganje-citaca"><span class="sr">Slaganje čitača kao kontekst za rezultat</span><span class="en">Reader agreement as context for the result</span></a></li>
+  <li><a href="#jedinica" id="toc-jedinica"><span class="sr">Šta je nezavisna jedinica</span><span class="en">What is the independent unit</span></a></li>
+  <li><a href="#curenje" id="toc-curenje"><span class="sr">Curenje podataka</span><span class="en">Data leakage</span></a>
+  <ul>
+  <li><a href="#provera-podele" id="toc-provera-podele"><span class="sr">Primer i provera u kodu</span><span class="en">Example and a check in code</span></a></li>
+  </ul></li>
+  <li><a href="#tri-skupa" id="toc-tri-skupa"><span class="sr">Tri skupa, tri uloge</span><span class="en">Three sets, three roles</span></a></li>
+  <li><a href="#podela" id="toc-podela"><span class="sr">Kako podaci utiču na model?</span><span class="en">How do data affect the model?</span></a></li>
+  <li><a href="#pitanje-podela" id="toc-pitanje-podela"><span class="sr">Pitanje za vas</span><span class="en">A question for you</span></a></li>
+  </ul></li>
+  <li><a href="#dizajn-eksperimenta" id="toc-dizajn-eksperimenta"><span class="sr">2 · Dizajn eksperimenta</span><span class="en">2 · Experimental design</span></a>
+  <ul>
+  <li><a href="#sta-poredite" id="toc-sta-poredite"><span class="sr">Šta tačno poredite</span><span class="en">What exactly are you comparing</span></a></li>
+  <li><a href="#sinteticki-primer" id="toc-sinteticki-primer"><span class="sr">Primer: da li sintetički podaci kvare model?</span><span class="en">Example: do synthetic data hurt the model?</span></a></li>
+  </ul></li>
+  <li><a href="#klasifikacija" id="toc-klasifikacija"><span class="sr">3 · Klasifikacija</span><span class="en">2 · Classification</span></a>
+  <ul>
+  <li><a href="#klasifikacija-tipovi" id="toc-klasifikacija-tipovi"><span class="sr">Klasifikacija</span><span class="en">Classification</span></a></li>
+  <li><a href="#matrica-zabune" id="toc-matrica-zabune"><span class="sr">Matrica zabune</span><span class="en">Confusion matrix</span></a></li>
+  <li><a href="#metrike" id="toc-metrike"><span class="sr">Tačnost, preciznost, odziv</span><span class="en">Accuracy, precision, recall</span></a></li>
+  <li><a href="#nebalansirane" id="toc-nebalansirane"><span class="sr">Nebalansirane klase</span><span class="en">Imbalanced classes</span></a></li>
+  <li><a href="#macro-f1" id="toc-macro-f1"><span class="sr">Više klasa: F1 i macro-F1</span><span class="en">Several classes: F1 and macro-F1</span></a></li>
+  <li><a href="#roc" id="toc-roc"><span class="sr">Prag odluke i ROC kriva</span><span class="en">Decision threshold and the ROC curve</span></a></li>
+  <li><a href="#pr" id="toc-pr"><span class="sr">PR kriva</span><span class="en">The PR curve</span></a></li>
+  </ul></li>
+  <li><a href="#prediktivnost" id="toc-prediktivnost"><span class="sr">4 · Pozitivan nalaz i prevalenca</span><span class="en">3 · Positive results and prevalence</span></a>
+  <ul>
+  <li><a href="#skrining" id="toc-skrining"><span class="sr">Scenario: mamografski skrining</span><span class="en">Scenario: mammography screening</span></a></li>
+  <li><a href="#skrining-resenje" id="toc-skrining-resenje"><span class="sr">Rešenje</span><span class="en">Solution</span></a></li>
+  <li><a href="#bajes-ppv" id="toc-bajes-ppv"><span class="sr">Bajesovo pravilo: isti test, druga populacija</span><span class="en">Bayes’ rule: same test, different population</span></a></li>
+  </ul></li>
+  <li><a href="#segmentacija-metrike" id="toc-segmentacija-metrike"><span class="sr">5 · Segmentacija</span><span class="en">4 · Segmentation</span></a>
+  <ul>
+  <li><a href="#greska-segmentacija" id="toc-greska-segmentacija"><span class="sr">Segmentacija: Dice i IoU</span><span class="en">Segmentation: Dice and IoU</span></a></li>
+  <li><a href="#prazne-maske" id="toc-prazne-maske"><span class="sr">Prazne maske: pravilo se bira unapred</span><span class="en">Empty masks: choose the rule in advance</span></a></li>
+  <li><a href="#jedinica-dice" id="toc-jedinica-dice"><span class="sr">Na čemu se računa Dice?</span><span class="en">What is Dice computed on?</span></a></li>
+  <li><a href="#hd95" id="toc-hd95"><span class="sr">Rastojanje ivica: HD i HD95</span><span class="en">Boundary distance: HD and HD95</span></a></li>
+  </ul></li>
+  <li><a href="#detekcija" id="toc-detekcija"><span class="sr">6 · Detekcija</span><span class="en">5 · Detection</span></a>
+  <ul>
+  <li><a href="#uparivanje" id="toc-uparivanje"><span class="sr">Kada je detekcija pogodak?</span><span class="en">When is a detection a hit?</span></a></li>
+  <li><a href="#froc" id="toc-froc"><span class="sr">FROC kriva</span><span class="en">The FROC curve</span></a></li>
+  </ul></li>
+  <li><a href="#restauracija" id="toc-restauracija"><span class="sr">7 · Restauracija i merenje</span><span class="en">6 · Restoration and measurement</span></a>
+  <ul>
+  <li><a href="#psnr" id="toc-psnr"><span class="sr">PSNR i SSIM</span><span class="en">PSNR and SSIM</span></a></li>
+  <li><a href="#psnr-lezija" id="toc-psnr-lezija"><span class="sr">Isti PSNR, a lezije nema</span><span class="en">Same PSNR, but the lesion is gone</span></a></li>
+  <li><a href="#merenje" id="toc-merenje"><span class="sr">Merenje: MAE i potpisana greška</span><span class="en">Measurement: MAE and signed error</span></a></li>
+  <li><a href="#bland-altman" id="toc-bland-altman"><span class="sr">Bland–Altman grafikon</span><span class="en">The Bland–Altman plot</span></a></li>
+  </ul></li>
+  <li><a href="#zakljucak" id="toc-zakljucak"><span class="sr">8 · Od metrike do zaključka</span><span class="en">7 · From metric to conclusion</span></a>
+  <ul>
+  <li><a href="#izbor-metrike" id="toc-izbor-metrike"><span class="sr">Koja metrika za koji zadatak</span><span class="en">Which metric for which task</span></a></li>
+  <li><a href="#prijavljivanje" id="toc-prijavljivanje"><span class="sr">Kako se prijavljuje rezultat</span><span class="en">How to report a result</span></a></li>
+  <li><a href="#zadatak" id="toc-zadatak"><span class="sr">Zadatak: da li biste ovo potpisali?</span><span class="en">Task: would you sign this?</span></a></li>
+  <li><a href="#sazetak" id="toc-sazetak"><span class="sr">Pet stvari za pamćenje</span><span class="en">Five things to remember</span></a></li>
+  <li><a href="#literatura" id="toc-literatura"><span class="sr">Literatura</span><span class="en">Reading</span></a></li>
+  </ul></li>
+  <li><a href="#vise" id="toc-vise"><span class="sr">Za one koji žele više</span><span class="en">For those who want more</span></a>
+  <ul>
+  <li><a href="#box" id="toc-box">„All models are wrong, but some are useful.“ — G. Box</a></li>
+  <li><a href="#regresija" id="toc-regresija"><span class="sr">Regresija</span><span class="en">Regression</span></a></li>
+  <li><a href="#tipovi-modela" id="toc-tipovi-modela"><span class="sr">Diskriminativni i generativni modeli</span><span class="en">Discriminative and generative models</span></a></li>
+  <li><a href="#generativni-primer" id="toc-generativni-primer"><span class="sr">Primer generativnog modela</span><span class="en">An example of a generative model</span></a></li>
+  <li><a href="#fid" id="toc-fid"><span class="sr">Generativni modeli: FID</span><span class="en">Generative models: FID</span></a></li>
+  <li><a href="#mere-slicnosti" id="toc-mere-slicnosti"><span class="sr">Mere sličnosti</span><span class="en">Similarity measures</span></a></li>
+  <li><a href="#formule-rastojanja" id="toc-formule-rastojanja"><span class="sr">Formule rastojanja</span><span class="en">Distance formulas</span></a></li>
+  <li><a href="#dobar-klasifikator" id="toc-dobar-klasifikator"><span class="sr">Šta je „dobar klasifikator“?</span><span class="en">What is a “good classifier”?</span></a></li>
+  <li><a href="#stevan" id="toc-stevan"><span class="sr">Bibliotekar ili poljoprivrednik?</span><span class="en">Librarian or farmer?</span></a></li>
+  <li><a href="#stevan-racunica" id="toc-stevan-racunica"><span class="sr">Pretpostavke i računica</span><span class="en">Assumptions and calculation</span></a></li>
+  <li><a href="#naivni-bajes" id="toc-naivni-bajes"><span class="sr">Naivni Bajes</span><span class="en">Naive Bayes</span></a></li>
+  <li><a href="#izbor" id="toc-izbor"><span class="sr">Kako izabrati klasifikator?</span><span class="en">How to choose a classifier?</span></a></li>
+  </ul></li>
+  </ul>
+</nav>
+<div class="sr">
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class='callout-icon'></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Modul:</strong> <a href="../moduli/m3-podaci-i-evaluacija.qmd">M3 · Podaci i evaluacija</a>. <strong>Ovo predavanje postoji i kao slajdovi:</strong> <a href="evaluacija-slajdovi.html">otvori slajdove</a> (taster <strong>F</strong> za ceo ekran, dugme <strong>SR/EN</strong> gore desno menja jezik). Animacije su napravljene u <a href="https://www.manim.community/">Manim</a>-u; izvorni kod animacija i slika je u <code>predavanja/evaluacija/manim/</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="en">
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class='callout-icon'></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Module:</strong> <a href="../moduli/m3-podaci-i-evaluacija.qmd">M3 · Data and evaluation</a>. <strong>This lecture is also available as slides:</strong> <a href="evaluacija-slajdovi.html">open slides</a> (press <strong>F</strong> for full screen; the <strong>SR/EN</strong> button in the top right switches language). The animations were made with <a href="https://www.manim.community/">Manim</a>; the source code of the animations and figures is in <code>predavanja/evaluacija/manim/</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<section id="pregled" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Danas ćemo proći</span><span class="en">Today’s outline</span></h2>
+<!--
+Kod boja predmeta: MathJax makroi. U predavanje se ubacuje Quarto
+shortcode-om „include“ sa putanjom ../_layout/boje.qmd (vidi vrh evaluacija.qmd).
+Boje dolaze iz CSS-a (klase .c-*): na slajdovima su Set3 boje sa sive pozadine,
+a na stranama sajta tamnije varijante u svetloj i Set3 u tamnoj temi.
+-->
+<div class="hidden">
+<p><span class="math display">\[
+\newcommand{\cTeal}[1]{\class{c-teal}{#1}}
+\newcommand{\cZuta}[1]{\class{c-zuta}{#1}}
+\newcommand{\cCrv}[1]{\class{c-crvena}{#1}}
+\newcommand{\cPlava}[1]{\class{c-plava}{#1}}
+\newcommand{\cNar}[1]{\class{c-narandzasta}{#1}}
+\newcommand{\cZel}[1]{\class{c-zelena}{#1}}
+\newcommand{\cRoze}[1]{\class{c-roze}{#1}}
+\newcommand{\cLjub}[1]{\class{c-ljubicasta}{#1}}
+\newcommand{\slika}{\cRoze{\boldsymbol{x}}}
+\newcommand{\refy}{\cPlava{\boldsymbol{y}}}
+\newcommand{\pred}{\cLjub{\tilde{y}}}
+\newcommand{\skor}{\cTeal{\hat{p}}}
+\newcommand{\prag}{\cNar{t}}
+\newcommand{\TP}{\cZel{\mathrm{TP}}}
+\newcommand{\FP}{\cNar{\mathrm{FP}}}
+\newcommand{\FN}{\cRoze{\mathrm{FN}}}
+\newcommand{\TN}{\cZuta{\mathrm{TN}}}
+\newcommand{\TPR}{\cZel{\mathrm{TPR}}}
+\newcommand{\FPR}{\cCrv{\mathrm{FPR}}}
+\]</span></p>
+</div>
+<div class="sr">
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Prvi deo (5. nedelja)</strong></p>
+<ol type="1">
+<li><strong>Podaci:</strong> odakle su, ko je pravio referencu, šta je nezavisna jedinica i kako se dele</li>
+<li><strong>Dizajn eksperimenta:</strong> šta tačno poredite i odakle dolazi rasipanje</li>
+<li><strong>Klasifikacija:</strong> matrica zabune, macro-F1, prag, ROC i PR</li>
+<li><strong>Pozitivan nalaz:</strong> zašto pozitivan test nije dijagnoza</li>
+</ol>
+</div><div class="column" style="width:50%;">
+<p><strong>Drugi deo (6. nedelja)</strong></p>
+<ol start="5" type="1">
+<li><strong>Segmentacija:</strong> Dice, prazne maske, jedinica računanja, HD95</li>
+<li><strong>Detekcija:</strong> uparivanje i FROC</li>
+<li><strong>Restauracija i merenje:</strong> PSNR, SSIM, Bland–Altman</li>
+<li><strong>Od metrike do zaključka:</strong> koja metrika za koji zadatak i kako se prijavljuje</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="en">
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Part one (week 5)</strong></p>
+<ol type="1">
+<li><strong>Data:</strong> where they come from, who made the reference, what the independent unit is, and how to split</li>
+<li><strong>Experimental design:</strong> what exactly you compare and where the spread comes from</li>
+<li><strong>Classification:</strong> confusion matrix, macro-F1, threshold, ROC and PR</li>
+<li><strong>A positive result:</strong> why a positive test is not a diagnosis</li>
+</ol>
+</div><div class="column" style="width:50%;">
+<p><strong>Part two (week 6)</strong></p>
+<ol start="5" type="1">
+<li><strong>Segmentation:</strong> Dice, empty masks, the unit of computation, HD95</li>
+<li><strong>Detection:</strong> matching and FROC</li>
+<li><strong>Restoration and measurement:</strong> PSNR, SSIM, Bland–Altman</li>
+<li><strong>From metric to conclusion:</strong> which metric for which task, and how to report it</li>
+</ol>
+</div>
+</div>
+</div>
+<p><span class="sr"><span class="pitanje">Za svaku metriku pitamo isto: na čemu se računa, i šta može da sakrije?</span></span><span class="en"><span class="pitanje">For every metric we ask the same thing: what is it computed on, and what can it hide?</span></span></p>
+</section>
+<section id="kod-boja" class="level2">
+<h2><span class="sr">Kod boja</span><span class="en">Colour code</span></h2>
+<p><span class="sr">Ista veličina ima istu boju u formulama, slikama i animacijama.</span><span class="en">The same quantity has the same colour in formulas, figures and animations.</span></p>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>simbol</th>
+<th>značenje</th>
+<th>simbol</th>
+<th>značenje</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\slika\)</span></td>
+<td>slika (ulaz)</td>
+<td><span class="math inline">\(\prag\)</span></td>
+<td>prag odluke</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\refy\)</span></td>
+<td>referenca (oznaka stručnjaka)</td>
+<td><span class="math inline">\(\skor\)</span></td>
+<td>skor modela</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\pred\)</span></td>
+<td>predikcija modela</td>
+<td><span class="math inline">\(\TPR\)</span>, <span class="math inline">\(\FPR\)</span></td>
+<td>stope istinski i lažno pozitivnih</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\TP\)</span>, <span class="math inline">\(\TN\)</span></td>
+<td>ispravne odluke</td>
+<td><span class="math inline">\(\FP\)</span>, <span class="math inline">\(\FN\)</span></td>
+<td>greške modela</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>symbol</th>
+<th>meaning</th>
+<th>symbol</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\slika\)</span></td>
+<td>image (input)</td>
+<td><span class="math inline">\(\prag\)</span></td>
+<td>decision threshold</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\refy\)</span></td>
+<td>reference (expert label)</td>
+<td><span class="math inline">\(\skor\)</span></td>
+<td>model score</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\pred\)</span></td>
+<td>model prediction</td>
+<td><span class="math inline">\(\TPR\)</span>, <span class="math inline">\(\FPR\)</span></td>
+<td>true and false positive rates</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\TP\)</span>, <span class="math inline">\(\TN\)</span></td>
+<td>correct decisions</td>
+<td><span class="math inline">\(\FP\)</span>, <span class="math inline">\(\FN\)</span></td>
+<td>model errors</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="tok" class="level2">
+<h2><span class="sr">Šta merimo</span><span class="en">What we measure</span></h2>
+<div class="sr">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/tok-evaluacije-sr.png" class="img-fluid" /></p>
+<figcaption>Model od slike pravi skor, prag ga pretvara u predikciju, a metrika poredi predikciju sa referencom.</figcaption>
+</figure>
+</div>
+</div>
+<div class="en">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/tok-evaluacije-en.png" class="img-fluid" /></p>
+<figcaption>The model turns the image into a score, the threshold turns the score into a prediction, and the metric compares the prediction with the reference.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="podaci" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">1 · Podaci</span><span class="en">1 · Data</span></h1>
+<section id="licna-karta" class="level2">
+<h2><span class="sr">Pre podele: lična karta skupa</span><span class="en">Before splitting: the dataset’s ID card</span></h2>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Pitanje</th>
+<th>Zašto je važno</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Odakle su slike?</strong> Centar, uređaj, period</td>
+<td>model može da nauči uređaj umesto bolesti</td>
+</tr>
+<tr class="even">
+<td><strong>Ko je pravio referencu, i kako?</strong></td>
+<td>oznake iz izveštaja nisu isto što i oznake dva radiologa; <a href="#referenca">više</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Postoji li ID pacijenta?</strong></td>
+<td>bez njega ne možete da dokažete da nema curenja</td>
+</tr>
+<tr class="even">
+<td><strong>Ima li duplikata ili spojenih izvora?</strong></td>
+<td>ista slika u dva skupa, ili svaka klasa iz drugog izvora</td>
+</tr>
+<tr class="odd">
+<td><strong>Koja verzija i koja licenca?</strong></td>
+<td>rezultat mora da može da se ponovi</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Where do the images come from?</strong> Site, device, period</td>
+<td>the model can learn the device instead of the disease</td>
+</tr>
+<tr class="even">
+<td><strong>Who made the reference, and how?</strong></td>
+<td>labels from reports are not the same as labels from two radiologists; <a href="#referenca">more</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Is there a patient ID?</strong></td>
+<td>without it you cannot prove there is no leakage</td>
+</tr>
+<tr class="even">
+<td><strong>Are there duplicates or merged sources?</strong></td>
+<td>the same image in two datasets, or each class from a different source</td>
+</tr>
+<tr class="odd">
+<td><strong>Which version and which licence?</strong></td>
+<td>the result must be reproducible</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Odgovore pišete na <strong>K0</strong>. Ako odgovora nema, i to je nalaz koji se prijavljuje.</span><span class="en">You write the answers at <strong>K0</strong>. If there is no answer, that too is a finding to report.</span></p>
+</section>
+<section id="bias" class="level2">
+<h2><span class="sr">Koliko verno podaci prikazuju realnost?</span><span class="en">How faithfully do the data represent reality?</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/pristrasnost-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/pristrasnost-en.png" class="img-fluid" /></span></p>
+<p><span class="sr">Postoji <strong>pristrasnost</strong> (<em>bias</em>) u podacima koja se može preneti na model: model ne zna ništa o delu populacije koji nije video.</span><span class="en">Data can carry <strong>bias</strong> that is passed on to the model: the model knows nothing about the part of the population it has not seen.</span></p>
+</section>
+<section id="referenca" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Referenca nije istina</span><span class="en">The reference is not the truth</span></h2>
+<p><span class="sr">Referencu je napravio čovek, pa i ona ima grešku, kao svako merenje.</span><span class="en">The reference was made by a person, so it has an error too, like any measurement.</span></p>
+<ul>
+<li><span class="sr"><strong>Segmentacija:</strong> dva radiologa ne ucrtaju istu granicu. U izazovu BraTS Dice između čitača za delove tumora bio je <strong>0,74–0,85</strong> (Menze i sar., 2015).</span><span class="en"><strong>Segmentation:</strong> two radiologists do not draw the same boundary. In the BraTS challenge, Dice between readers for tumour sub-regions was <strong>0.74–0.85</strong> (Menze et al., 2015).</span></li>
+<li><span class="sr"><strong>Klasifikacija:</strong> isti snimak, dva čitača, dve klase. Slaganje se meri, na primer, Koenovim κ.</span><span class="en"><strong>Classification:</strong> the same image, two readers, two classes. Agreement is measured, for example, with Cohen’s κ.</span></li>
+<li><span class="sr"><strong>Merenje:</strong> isto merenje dva puta daje dva broja (Bland–Altman, deo 7).</span><span class="en"><strong>Measurement:</strong> measuring the same thing twice gives two numbers (Bland–Altman, part 7).</span></li>
+</ul>
+<p><span class="sr"><span class="pitanje">Ako skup ima dva čitača, izračunajte njihovo slaganje istom metrikom kojom ocenjujete model.</span></span><span class="en"><span class="pitanje">If the dataset has two readers, compute their agreement with the same metric you use to score the model.</span></span></p>
+<p><span class="sr">Na <strong>K0</strong> u ličnu kartu skupa upisujete: koliko je čitača, da li je svaki slučaj ucrtalo više njih, kako je rešeno neslaganje (konsenzus, glasanje, stariji radiolog) i da li je slaganje objavljeno.</span><span class="en">At <strong>K0</strong> you add to the dataset’s ID card: how many readers there were, whether each case was drawn by more than one, how disagreement was resolved (consensus, voting, a senior radiologist) and whether agreement was published.</span></p>
+</section>
+<section id="slaganje-citaca" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Slaganje čitača kao kontekst za rezultat</span><span class="en">Reader agreement as context for the result</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/referenca-sr.png" class="img-fluid" style="max-height:320px" /></span><span class="en"><img src="evaluacija/slike/referenca-en.png" class="img-fluid" style="max-height:320px" /></span></p>
+<ul>
+<li><span class="sr">Siva traka nije interval poverenja. Da li je model 2 bolji od modela 1 kaže tek upareni interval razlike (M4).</span><span class="en">The grey band is not a confidence interval. Only a paired interval of the difference (M4) says whether model 2 beats model 1.</span></li>
+<li><span class="sr">Model sme da se slaže sa referencom bolje od čitača, jer prosečuje njihove slučajne greške. Proverite da nije naučio stil jednog čitača.</span><span class="en">A model may agree with the reference better than the readers do, by averaging out their random errors. Check it has not learned one reader’s style.</span></li>
+<li><span class="sr">Pošteno: model i drugi čitač prema <strong>istoj</strong> referenci, na <strong>istim</strong> slučajevima.</span><span class="en">Fair: model and second reader vs the <strong>same</strong> reference, on the <strong>same</strong> cases.</span></li>
+</ul>
+<p><span class="sr">Podaci na slici su sintetički (40 pacijenata); zadat je i zajednički deo greške, jer je slučaj koji je težak za čitače težak i za modele. Siva traka je raspon od 10. do 90. percentila Dice-a između dva čitača po pacijentu: opisuje koliko se čitači razlikuju, a ne koliko je nesigurna procena proseka. Slaganje čitača nije matematička gornja granica: ako čitači prave nezavisne slučajne greške oko granice, model može biti bliži stvarnoj granici od svakog od njih.</span><span class="en">The data in the figure are synthetic (40 patients); a shared error term is included, because a case that is hard for the readers is also hard for the models. The grey band is the 10th to 90th percentile range of the per-patient Dice between the two readers: it describes how much the readers differ, not how uncertain the estimate of the mean is. Reader agreement is not a mathematical ceiling: if the readers make independent random errors around the boundary, a model can be closer to the true boundary than either of them.</span></p>
+</section>
+<section id="jedinica" class="level2">
+<h2><span class="sr">Šta je nezavisna jedinica</span><span class="en">What is the independent unit</span></h2>
+<p><span class="sr">Jedinica je ono što bi u stvarnoj primeni bilo <strong>novo</strong>.</span><span class="en">The unit is whatever would be <strong>new</strong> in real-world use.</span></p>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tema</th>
+<th>Nezavisna jedinica</th>
+<th>Šta je „unutar“ jedinice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>06 · Tumor mozga</td>
+<td>pacijent</td>
+<td>više preseka istog tumora</td>
+</tr>
+<tr class="even">
+<td>02 · Histopatologija</td>
+<td>pacijent (ili preparat)</td>
+<td>hiljade isečaka</td>
+</tr>
+<tr class="odd">
+<td>05 · Mamografija</td>
+<td>pacijentkinja</td>
+<td>CC i MLO projekcije, dva kruga skrininga</td>
+</tr>
+<tr class="even">
+<td>07 · Endoskopija</td>
+<td>procedura</td>
+<td>uzastopni kadrovi</td>
+</tr>
+<tr class="odd">
+<td>01 · DECT fantom</td>
+<td>akvizicija</td>
+<td>preseci istog snimanja</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Independent unit</th>
+<th>What is “inside” the unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>06 · Brain tumour</td>
+<td>patient</td>
+<td>several slices of the same tumour</td>
+</tr>
+<tr class="even">
+<td>02 · Histopathology</td>
+<td>patient (or specimen)</td>
+<td>thousands of patches</td>
+</tr>
+<tr class="odd">
+<td>05 · Mammography</td>
+<td>patient</td>
+<td>CC and MLO views, two screening rounds</td>
+</tr>
+<tr class="even">
+<td>07 · Endoscopy</td>
+<td>procedure</td>
+<td>consecutive frames</td>
+</tr>
+<tr class="odd">
+<td>01 · DECT phantom</td>
+<td>acquisition</td>
+<td>slices of the same scan</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr"><strong>Pravilo:</strong> sve što je izvedeno iz iste jedinice (preseci, isečci, augmentacije, šumovite verzije) ide u <strong>istu</strong> podelu.</span><span class="en"><strong>Rule:</strong> everything derived from the same unit (slices, patches, augmentations, noisy versions) goes into the <strong>same</strong> split.</span></p>
+</section>
+<section id="curenje" class="level2">
+<h2><span class="sr">Curenje podataka</span><span class="en">Data leakage</span></h2>
+<div class="sr">
+<video class="ams-media" src="evaluacija/anim/curenje-podataka-sr.mp4" poster="evaluacija/anim/curenje-podataka-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<div class="en">
+<video class="ams-media" src="evaluacija/anim/curenje-podataka-en.mp4" poster="evaluacija/anim/curenje-podataka-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<p><span class="sr">Jedan pacijent daje više preseka. Ako se dele preseci, preseci istog pacijenta završe i u treningu i u testu, pa model na testu „prepoznaje“ pacijenta. Rezultat je tada precenjen u odnosu na rad na novom pacijentu. Zato se deli po <strong>nezavisnoj jedinici</strong>: pacijentu, proceduri ili preparatu.</span><span class="en">One patient contributes several slices. If slices are split, slices of the same patient end up in both training and test, so the model “recognises” the patient at test time. The result is then overestimated compared with performance on a new patient. That is why we split by the <strong>independent unit</strong>: patient, procedure or specimen.</span></p>
+<section id="provera-podele" class="level3">
+<h3><span class="sr">Primer i provera u kodu</span><span class="en">Example and a check in code</span></h3>
+<p><span class="sr">Figshare skup tumora mozga: 233 pacijenta, 3064 preseka.</span><span class="en">Figshare brain tumour dataset: 233 patients, 3064 slices.</span></p>
+<ul>
+<li><span class="sr">Nasumična podela preseka: skoro svaki test pacijent ima i preseke u treningu.</span><span class="en">Random slice split: almost every test patient also has slices in training.</span></li>
+<li><span class="sr">Model vidi tumor tog pacijenta tokom učenja, pa test meri <strong>prepoznavanje već viđenog</strong>, a ne rad na novom pacijentu.</span><span class="en">The model sees that patient’s tumour during training, so the test measures <strong>recognition of something already seen</strong>, not performance on a new patient.</span></li>
+<li><span class="sr">Rezultat izgleda bolje, a pitanje na koje odgovara je pogrešno.</span><span class="en">The result looks better, but it answers the wrong question.</span></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>train_ids <span class="op">=</span> <span class="bu">set</span>(df_train.patient_id)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>test_ids  <span class="op">=</span> <span class="bu">set</span>(df_test.patient_id)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> train_ids.isdisjoint(test_ids), train_ids <span class="op">&amp;</span> test_ids</span></code></pre></div>
+<p><span class="sr">Ovu proveru pišete i pokrećete <strong>sami</strong>, ne samo agent. Ide u dnevnik verifikacije.</span><span class="en">You write and run this check <strong>yourselves</strong>, not just the agent. It goes into the verification log.</span></p>
+</section>
+</section>
+<section id="tri-skupa" class="level2">
+<h2><span class="sr">Tri skupa, tri uloge</span><span class="en">Three sets, three roles</span></h2>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Skup</th>
+<th>Šta se na njemu radi</th>
+<th>Šta je zabranjeno</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Trening</td>
+<td>učenje težina; računanje normalizacije</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Validacija</td>
+<td>izbor hiperparametara, praga, konfiguracije, epohe</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td><strong>jedan</strong> završni krug, posle K3</td>
+<td>bilo kakav izbor</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Set</th>
+<th>What is done on it</th>
+<th>What is forbidden</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td>learning weights; computing normalization</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>choosing hyperparameters, threshold, configuration, epoch</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td><strong>one</strong> final round, after K3</td>
+<td>any kind of choice</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><span class="sr">Normalizacija (srednja vrednost, std, PCA, normalizacija boje) računa se <strong>samo na treningu</strong>.</span><span class="en">Normalization (mean, std, PCA, colour normalization) is computed <strong>on training only</strong>.</span></li>
+<li><span class="sr">Prag za trijažu ili radnu tačku bira se na <strong>validaciji</strong>.</span><span class="en">The triage threshold or operating point is chosen on <strong>validation</strong>.</span></li>
+<li><span class="sr">Poređenje napravljeno posle pogleda na test označava se kao <strong>istraživačko</strong>.</span><span class="en">A comparison made after looking at the test set is labelled <strong>exploratory</strong>.</span></li>
+</ul>
+</section>
+<section id="podela" class="level2">
+<h2><span class="sr">Kako podaci utiču na model?</span><span class="en">How do data affect the model?</span></h2>
+<div class="sr">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/podela-trening-test-sr.png" class="img-fluid" /></p>
+<figcaption>Pune tačke su trening, prazne test.</figcaption>
+</figure>
+</div>
+</div>
+<div class="en">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/podela-trening-test-en.png" class="img-fluid" /></p>
+<figcaption>Filled dots are training, hollow dots are test.</figcaption>
+</figure>
+</div>
+</div>
+<p><span class="sr"><span class="pitanje">Koja podela je najbolja i zašto?</span></span><span class="en"><span class="pitanje">Which split is best, and why?</span></span></p>
+<p><span class="sr">Raspodela trening i test skupa treba da bude slična raspodeli cele baze. U podeli B model nikad nije video desnu stranu prostora, a u podeli C gotovo da nije video zdrave. Rezultat na testu tada ne govori mnogo o tome kako će model raditi na novim pacijentima.</span><span class="en">The distribution of the training and test sets should resemble that of the whole dataset. In split B the model never saw the right side of the space, and in split C it barely saw any healthy cases. The test result then says little about how the model will work on new patients.</span></p>
+</section>
+<section id="pitanje-podela" class="level2">
+<h2><span class="sr">Pitanje za vas</span><span class="en">A question for you</span></h2>
+<p><span class="sr">Tim u temi 02 računa normalizaciju boje na svim slikama pre podele, „jer je to samo predobrada“.</span><span class="en">A team on topic 02 computes colour normalization on all images before splitting, “because it is just preprocessing”.</span></p>
+<ol type="1">
+<li><span class="sr">Da li je to curenje?</span><span class="en">Is that leakage?</span></li>
+<li><span class="sr">Koliko bi to moglo da promeni rezultat?</span><span class="en">How much could it change the result?</span></li>
+<li><span class="sr">Kako biste to dokumentovali u dnevniku?</span><span class="en">How would you document it in the log?</span></li>
+</ol>
+</section>
+</section>
+<section id="dizajn-eksperimenta" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">2 · Dizajn eksperimenta</span><span class="en">2 · Experimental design</span></h1>
+<p><span class="sr">Kako znamo šta je dovelo do poboljšanja?</span><span class="en">How do we know what caused the improvement?</span></p>
+<section id="sta-poredite" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Šta tačno poredite</span><span class="en">What exactly are you comparing</span></h2>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Poređenje</th>
+<th>Šta mora da bude isto</th>
+<th>Šta sme da tvrdi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>dva kompletna sistema</strong></td>
+<td>test skup i jedinica računanja</td>
+<td>koji je sistem bolji, ali ne i zašto</td>
+</tr>
+<tr class="even">
+<td><strong>dve arhitekture</strong></td>
+<td>podaci, podela, broj koraka, augmentacija, izbor praga</td>
+<td>uticaj arhitekture</td>
+</tr>
+<tr class="odd">
+<td><strong>ablacija:</strong> isti sistem bez jedne komponente</td>
+<td>sve ostalo</td>
+<td>doprinos te komponente</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>What must stay the same</th>
+<th>What it may claim</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>two complete systems</strong></td>
+<td>test set and unit of computation</td>
+<td>which system is better, but not why</td>
+</tr>
+<tr class="even">
+<td><strong>two architectures</strong></td>
+<td>data, split, number of steps, augmentation, threshold choice</td>
+<td>the effect of the architecture</td>
+</tr>
+<tr class="odd">
+<td><strong>ablation:</strong> the same system without one component</td>
+<td>everything else</td>
+<td>the contribution of that component</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Tri izvora rasipanja, koja treba razlikovati:</span><span class="en">Three sources of spread to tell apart:</span></p>
+<ul>
+<li><span class="sr"><strong>izbor trening podataka:</strong> druga podela daje drugi model;</span><span class="en"><strong>choice of training data:</strong> another split gives another model;</span></li>
+<li><span class="sr"><strong>inicijalizacija i trening:</strong> isti podaci, drugi <em>seed</em>, drugi rezultat;</span><span class="en"><strong>initialisation and training:</strong> the same data, another <em>seed</em>, another result;</span></li>
+<li><span class="sr"><strong>procena na test skupu:</strong> konačan broj pacijenata (<em>bootstrap</em>, M4).</span><span class="en"><strong>estimation on the test set:</strong> a finite number of patients (<em>bootstrap</em>, M4).</span></li>
+</ul>
+</section>
+<section id="sinteticki-primer" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Primer: da li sintetički podaci kvare model?</span><span class="en">Example: do synthetic data hurt the model?</span></h2>
+<p><span class="sr">Izmišljen primer, detekcija lezija na mamogramima. FROC sa realnim podacima je 0,808, a sa dodatim sintetičkim 0,801. Agent zaključi: „sintetički podaci pogoršavaju model“. Pre nego što se složite, proverite:</span><span class="en">A made-up example, lesion detection on mammograms. FROC is 0.808 with real data and 0.801 with synthetic data added. The agent concludes: “synthetic data make the model worse”. Before you agree, check:</span></p>
+<ul>
+<li><span class="sr">da li je broj koraka optimizacije isti, i koliko često model sada vidi realne primere;</span><span class="en">whether the number of optimisation steps is the same, and how often the model now sees real examples;</span></li>
+<li><span class="sr">da li su svi ostali parametri isti;</span><span class="en">whether all other parameters are the same;</span></li>
+<li><span class="sr">da li je razlika stabilna kroz više treninga sa različitim <em>seed</em>-om;</span><span class="en">whether the difference is stable across several training runs with different <em>seeds</em>;</span></li>
+<li><span class="sr">da li su obe konfiguracije ocenjene na istim pacijentima, uparenim intervalom;</span><span class="en">whether both configurations were scored on the same patients, with a paired interval;</span></li>
+<li><span class="sr">da li se pad odnosi na sve podgrupe ili samo na jednu.</span><span class="en">whether the drop applies to all subgroups or only one.</span></li>
+</ul>
+<p><span class="sr"><span class="pitanje">Ako drugi <em>seed</em> pomera FROC za ±0,01, šta znači razlika od 0,007?</span></span><span class="en"><span class="pitanje">If another <em>seed</em> moves FROC by ±0.01, what does a difference of 0.007 mean?</span></span></p>
+</section>
+</section>
+<section id="klasifikacija" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">3 · Klasifikacija</span><span class="en">2 · Classification</span></h1>
+<section id="klasifikacija-tipovi" class="level2">
+<h2><span class="sr">Klasifikacija</span><span class="en">Classification</span></h2>
+<div class="columns">
+<div class="column" style="width:25%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/rtg-bez-nalaza.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr">Bez nalaza</span><span class="en">No finding</span></figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:25%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/rtg-binarna.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr"><strong>Binarna:</strong> nalaz da/ne</span><span class="en"><strong>Binary:</strong> finding yes/no</span></figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:25%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/rtg-viseklasna.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr"><strong>Višeklasna:</strong> jedna od više klasa</span><span class="en"><strong>Multi-class:</strong> one of several classes</span></figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:25%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/rtg-viseznacna.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr"><strong>Višeznačna:</strong> više oznaka istovremeno</span><span class="en"><strong>Multi-label:</strong> several labels at once</span></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="sr">Kod binarne klasifikacije model odlučuje između dve klase (na primer „nalaz“ i „bez nalaza“). Kod višeklasne bira tačno jednu od više klasa. Kod višeznačne (<em>multi-label</em>) jedan snimak može istovremeno imati više oznaka, na primer i izliv i uvećano srce.</span><span class="en">In binary classification the model decides between two classes (for example “finding” and “no finding”). In multi-class classification it picks exactly one of several classes. In multi-label classification one image can carry several labels at once, for example both an effusion and an enlarged heart.</span></p>
+</section>
+<section id="matrica-zabune" class="level2">
+<h2><span class="sr">Matrica zabune</span><span class="en">Confusion matrix</span></h2>
+<div class="columns">
+<div class="column" style="width:38%;">
+<table class="matrica caption-top" data-quarto-postprocess="true">
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"><span class="sr">stvarno bolestan</span><span class="en">actually diseased</span></th>
+<th data-quarto-table-cell-role="th"><span class="sr">stvarno zdrav</span><span class="en">actually healthy</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th"><span class="sr">model: bolestan</span><span class="en">model: diseased</span></td>
+<td class="tp"><span class="c-zelena">TP</span><br />
+<span class="small"><span class="sr">istinski pozitivno</span><span class="en">true positive</span></span></td>
+<td class="fp"><span class="c-narandzasta">FP</span><br />
+<span class="small"><span class="sr">lažno pozitivno</span><span class="en">false positive</span></span></td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th"><span class="sr">model: zdrav</span><span class="en">model: healthy</span></td>
+<td class="fn"><span class="c-roze">FN</span><br />
+<span class="small"><span class="sr">lažno negativno</span><span class="en">false negative</span></span></td>
+<td class="tn"><span class="c-zuta">TN</span><br />
+<span class="small"><span class="sr">istinski negativno</span><span class="en">true negative</span></span></td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:62%;">
+<p><span class="sr"><img src="evaluacija/slike/matrica-tacke-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/matrica-tacke-en.png" class="img-fluid" /></span></p>
+</div>
+</div>
+</section>
+<section id="metrike" class="level2">
+<h2><span class="sr">Tačnost, preciznost, odziv</span><span class="en">Accuracy, precision, recall</span></h2>
+<p><span class="sr"><span class="math display">\[
+\text{tačnost} = \frac{\TP + \TN}{\TP + \TN + \FP + \FN}
+\qquad
+\text{preciznost} = \frac{\TP}{\TP + \FP}
+\]</span></span><span class="en"><span class="math display">\[
+\text{accuracy} = \frac{\TP + \TN}{\TP + \TN + \FP + \FN}
+\qquad
+\text{precision} = \frac{\TP}{\TP + \FP}
+\]</span></span></p>
+<p><span class="sr"><span class="math display">\[
+\TPR = \frac{\TP}{\TP + \FN}
+\qquad
+\FPR = \frac{\FP}{\FP + \TN}
+\qquad
+\text{specifičnost} = \frac{\TN}{\TN + \FP}
+\]</span></span><span class="en"><span class="math display">\[
+\TPR = \frac{\TP}{\TP + \FN}
+\qquad
+\FPR = \frac{\FP}{\FP + \TN}
+\qquad
+\text{specificity} = \frac{\TN}{\TN + \FP}
+\]</span></span></p>
+<p><span class="sr"><span class="math inline">\(\TPR\)</span> se zove i <strong>odziv</strong> ili <strong>senzitivnost</strong>, a <span class="math inline">\(\FPR = 1 - \text{specifičnost}\)</span>.</span><span class="en"><span class="math inline">\(\TPR\)</span> is also called <strong>recall</strong> or <strong>sensitivity</strong>, and <span class="math inline">\(\FPR = 1 - \text{specificity}\)</span>.</span></p>
+<ul>
+<li><span class="sr"><strong>Tačnost:</strong> koliki deo svih odluka je ispravan.</span><span class="en"><strong>Accuracy:</strong> what fraction of all decisions is correct.</span></li>
+<li><span class="sr"><strong>Preciznost:</strong> od svega što je model proglasio pozitivnim, koliko jeste pozitivno.</span><span class="en"><strong>Precision:</strong> of everything the model called positive, how much really is positive.</span></li>
+<li><span class="sr"><strong>Odziv (senzitivnost):</strong> od svih stvarno bolesnih, koliko je model pronašao.</span><span class="en"><strong>Recall (sensitivity):</strong> of all truly diseased cases, how many the model found.</span></li>
+<li><span class="sr"><strong>Specifičnost:</strong> od svih stvarno zdravih, koliko je model ispravno proglasio zdravim. <span class="math inline">\(\FPR\)</span> je njen komplement.</span><span class="en"><strong>Specificity:</strong> of all truly healthy cases, how many the model correctly called healthy. <span class="math inline">\(\FPR\)</span> is its complement.</span></li>
+</ul>
+<p><span class="sr">Više: Google kurs mašinskog učenja, <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy">tačnost</a> i <a href="https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall">preciznost i odziv</a>.</span><span class="en">More: Google Machine Learning Crash Course, <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy">accuracy</a> and <a href="https://developers.google.com/machine-learning/crash-course/classification/precision-and-recall">precision and recall</a>.</span></p>
+</section>
+<section id="nebalansirane" class="level2">
+<h2><span class="sr">Nebalansirane klase</span><span class="en">Imbalanced classes</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/nebalansirane-sr.png" class="img-fluid" style="width:85.0%" /></span><span class="en"><img src="evaluacija/slike/nebalansirane-en.png" class="img-fluid" style="width:85.0%" /></span></p>
+<p><span class="sr">Model koji sve proglašava zdravim ima tačnost 96,9%, a ne pronalazi nijednog bolesnog. Zato tačnost sama nije dovoljna.</span><span class="en">A model that calls everyone healthy has 96.9% accuracy, yet finds no diseased case. That is why accuracy alone is not enough.</span></p>
+</section>
+<section id="macro-f1" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Više klasa: F1 i macro-F1</span><span class="en">Several classes: F1 and macro-F1</span></h2>
+<p><span class="math display">\[
+\text{F1} = \frac{2 \cdot \text{P} \cdot \text{R}}{\text{P} + \text{R}} = \frac{2\,\TP}{2\,\TP + \FP + \FN}
+\qquad
+\text{macro-F1} = \frac{1}{K}\sum_{k=1}^{K} \text{F1}_k
+\]</span></p>
+<p><span class="sr"><img src="evaluacija/slike/macro-f1-sr.png" class="img-fluid" style="width:74.0%" /></span><span class="en"><img src="evaluacija/slike/macro-f1-en.png" class="img-fluid" style="width:74.0%" /></span></p>
+<p><span class="sr">Model skoro ne prepoznaje ulkus (2 od 10), a tačnost je <strong>87%</strong>. Macro-F1 daje svakoj klasi istu težinu, pa to pokazuje: <strong>0,63</strong>.</span><span class="en">The model hardly recognises ulcers (2 of 10), yet accuracy is <strong>87%</strong>. Macro-F1 gives every class the same weight, so it shows: <strong>0.63</strong>.</span></p>
+<p><span class="sr">P je preciznost, a R odziv, računaju se za svaku klasu posebno („ta klasa“ naspram „sve ostalo“). Primer za ulkus: model ga je predvideo 5 puta, od toga 2 tačno, pa je P = 2/5 = 0,40. Stvarnih ulkusa je 10, pa je R = 2/10 = 0,20. Iz toga F1 = 2 · 0,40 · 0,20 / 0,60 ≈ 0,27.</span><span class="en">P is precision and R is recall, computed for each class separately (“this class” versus “everything else”). Example for ulcer: the model predicted it 5 times, 2 of them correct, so P = 2/5 = 0.40. There are 10 true ulcers, so R = 2/10 = 0.20. This gives F1 = 2 · 0.40 · 0.20 / 0.60 ≈ 0.27.</span></p>
+<ul>
+<li><span class="sr">Uz macro-F1 uvek prikažite <strong>odziv po klasi i broj primera</strong> (n). Sa 10 primera u klasi, jedan pacijent menja odziv za 10 poena.</span><span class="en">Next to macro-F1 always show <strong>per-class recall and the number of examples</strong> (n). With 10 examples in a class, a single patient changes recall by 10 points.</span></li>
+<li><span class="sr">Kada svaki primer ima tačno jednu klasu, <em>micro</em>-F1 je isto što i tačnost. Zato proverite koju varijantu biblioteka računa.</span><span class="en">When every example has exactly one class, <em>micro</em>-F1 is the same as accuracy. So check which variant the library computes.</span></li>
+<li><span class="sr">Ako neka klasa nema nijedan primer u testu, njen F1 nije definisan. Napišite kako ste to rešili.</span><span class="en">If a class has no examples in the test set, its F1 is undefined. State how you handled it.</span></li>
+</ul>
+</section>
+<section id="roc" class="level2">
+<h2><span class="sr">Prag odluke i ROC kriva</span><span class="en">Decision threshold and the ROC curve</span></h2>
+<div class="sr">
+<video class="ams-media" src="evaluacija/anim/prag-roc-sr.mp4" poster="evaluacija/anim/prag-roc-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<div class="en">
+<video class="ams-media" src="evaluacija/anim/prag-roc-en.mp4" poster="evaluacija/anim/prag-roc-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<p><span class="sr">Model daje skor <span class="math inline">\(\skor\)</span>, a prag <span class="math inline">\(\prag\)</span> odlučuje šta je „bolestan“. Svaki prag daje jednu tačku <span class="math inline">\((\FPR, \TPR)\)</span>; kad se prag pomeri preko svih vrednosti, tačke čine <strong>ROC krivu</strong>. <strong>AUC</strong>, površina ispod krive, ne zavisi od praga: 1 je savršeno razdvajanje, 0,5 nasumično pogađanje. Izvor ideje: <a href="https://developers.google.com/machine-learning/crash-course/classification">Google ML Crash Course, Classification</a>.</span><span class="en">The model outputs a score <span class="math inline">\(\skor\)</span>, and the threshold <span class="math inline">\(\prag\)</span> decides what counts as “diseased”. Each threshold gives one point <span class="math inline">\((\FPR, \TPR)\)</span>; sweeping the threshold over all values traces the <strong>ROC curve</strong>. <strong>AUC</strong>, the area under the curve, does not depend on the threshold: 1 is perfect separation, 0.5 is random guessing. Idea from: <a href="https://developers.google.com/machine-learning/crash-course/classification">Google ML Crash Course, Classification</a>.</span></p>
+</section>
+<section id="pr" class="level2 smaller">
+<h2 class="smaller"><span class="sr">PR kriva</span><span class="en">The PR curve</span></h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><span class="sr"><img src="evaluacija/slike/pr-kriva-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/pr-kriva-en.png" class="img-fluid" /></span></p>
+</div><div class="column" style="width:45%;">
+<ul>
+<li><span class="sr">Isti model, prevalenca 20%.</span><span class="en">Same model, prevalence 20%.</span></li>
+<li><span class="sr">Visok prag: preciznost visoka, odziv nizak.</span><span class="en">High threshold: high precision, low recall.</span></li>
+<li><span class="sr">Nizak prag: odziv visok, preciznost niska.</span><span class="en">Low threshold: high recall, low precision.</span></li>
+<li><span class="sr"><strong>AP</strong> je površina ispod PR krive; <strong>mAP</strong> je njen prosek po klasama.</span><span class="en"><strong>AP</strong> is the area under the PR curve; <strong>mAP</strong> is its mean over classes.</span></li>
+<li><span class="sr">Kod nebalansiranih klasa PR kriva je informativnija od ROC krive, jer preciznost zavisi od prevalence.</span><span class="en">With imbalanced classes the PR curve is more informative than the ROC curve, because precision depends on prevalence.</span></li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="prediktivnost" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">4 · Pozitivan nalaz i prevalenca</span><span class="en">3 · Positive results and prevalence</span></h1>
+<section id="skrining" class="level2">
+<h2><span class="sr">Scenario: mamografski skrining</span><span class="en">Scenario: mammography screening</span></h2>
+<p><span class="sr">50-godišnja žena bez simptoma, rutinski mamografski pregled. <strong>Rezultat je pozitivan.</strong> Želi da zna koliko su joj šanse da ima rak.</span><span class="en">A 50-year-old woman without symptoms has a routine mammogram. <strong>The result is positive.</strong> She wants to know how likely it is that she has cancer.</span></p>
+<ul>
+<li><span class="sr">Prevalenca: <strong>1%</strong></span><span class="en">Prevalence: <strong>1%</strong></span></li>
+<li><span class="sr">Senzitivnost skrininga: <strong>90%</strong></span><span class="en">Screening sensitivity: <strong>90%</strong></span></li>
+<li><span class="sr">Specifičnost skrininga: <strong>91%</strong></span><span class="en">Screening specificity: <strong>91%</strong></span></li>
+</ul>
+<p><span class="sr"><span class="pitanje">Koja je verovatnoća da osoba sa pozitivnim nalazom ima rak dojke?</span></span><span class="en"><span class="pitanje">What is the probability that a person with a positive result has breast cancer?</span></span></p>
+<p><span class="sr">A) 9/10 · B) 8/10 · C) 1/10 · D) 1/100</span><span class="en">A) 9/10 · B) 8/10 · C) 1/10 · D) 1/100</span></p>
+</section>
+<section id="skrining-resenje" class="level2">
+<h2><span class="sr">Rešenje</span><span class="en">Solution</span></h2>
+<div class="sr">
+<video class="ams-media" src="evaluacija/anim/skrining-ppv-sr.mp4" poster="evaluacija/anim/skrining-ppv-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<div class="en">
+<video class="ams-media" src="evaluacija/anim/skrining-ppv-en.mp4" poster="evaluacija/anim/skrining-ppv-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<p><span class="sr">Na 1000 žena: 10 ima rak, 990 nema. Test pronalazi <span class="math inline">\(0{,}9 \cdot 10 = 9\)</span> bolesnih (<span class="math inline">\(\TP\)</span>), a lažno uzbunjuje <span class="math inline">\(0{,}09 \cdot 990 \approx 89\)</span> zdravih (<span class="math inline">\(\FP\)</span>):</span><span class="en">Out of 1000 women, 10 have cancer and 990 do not. The test finds <span class="math inline">\(0.9 \cdot 10 = 9\)</span> diseased women (<span class="math inline">\(\TP\)</span>) and falsely alarms <span class="math inline">\(0.09 \cdot 990 \approx 89\)</span> healthy ones (<span class="math inline">\(\FP\)</span>):</span></p>
+<p><span class="sr"><span class="math display">\[
+\text{PPV} = \frac{\TP}{\TP + \FP} = \frac{9}{9 + 89} \approx 0{,}09 \approx \frac{1}{10}
+\]</span></span><span class="en"><span class="math display">\[
+\text{PPV} = \frac{\TP}{\TP + \FP} = \frac{9}{9 + 89} \approx 0.09 \approx \frac{1}{10}
+\]</span></span></p>
+<p><span class="sr"><strong>Tačan odgovor je C.</strong> Pri niskoj prevalenci većina pozitivnih nalaza je lažno pozitivna, iako su senzitivnost i specifičnost visoke. Video: <a href="https://www.youtube.com/watch?v=lG4VkPoG3ko">3Blue1Brown, medicinski paradoks</a>.</span><span class="en"><strong>The correct answer is C.</strong> At low prevalence most positive results are false positives, even though sensitivity and specificity are high. Video: <a href="https://www.youtube.com/watch?v=lG4VkPoG3ko">3Blue1Brown, the medical test paradox</a>.</span></p>
+</section>
+<section id="bajes-ppv" class="level2">
+<h2><span class="sr">Bajesovo pravilo: isti test, druga populacija</span><span class="en">Bayes’ rule: same test, different population</span></h2>
+<p><span class="math display">\[
+\text{PPV} = \frac{\text{Se} \cdot \pi}{\text{Se} \cdot \pi + (1 - \text{Sp})(1 - \pi)}
+\]</span></p>
+<p><span class="sr">Se je senzitivnost, Sp specifičnost, a <span class="math inline">\(\pi\)</span> prevalenca. Isti test (Se 90%, Sp 91%) u tri populacije:</span><span class="en">Se is sensitivity, Sp specificity and <span class="math inline">\(\pi\)</span> prevalence. The same test (Se 90%, Sp 91%) in three populations:</span></p>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Populacija</th>
+<th>Prevalenca</th>
+<th>PPV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>skrining</td>
+<td>1%</td>
+<td><strong>9%</strong></td>
+</tr>
+<tr class="even">
+<td>ambulanta sa simptomima</td>
+<td>20%</td>
+<td><strong>71%</strong></td>
+</tr>
+<tr class="odd">
+<td>uravnotežen test skup</td>
+<td>50%</td>
+<td><strong>91%</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Population</th>
+<th>Prevalence</th>
+<th>PPV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>screening</td>
+<td>1%</td>
+<td><strong>9%</strong></td>
+</tr>
+<tr class="even">
+<td>clinic, with symptoms</td>
+<td>20%</td>
+<td><strong>71%</strong></td>
+</tr>
+<tr class="odd">
+<td>balanced test set</td>
+<td>50%</td>
+<td><strong>91%</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr"><span class="pitanje">Vaš test skup ima 50% bolesnih. Šta smete da kažete o primeni u skriningu?</span></span><span class="en"><span class="pitanje">Your test set has 50% diseased cases. What may you claim about use in screening?</span></span></p>
+</section>
+</section>
+<section id="segmentacija-metrike" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">5 · Segmentacija</span><span class="en">4 · Segmentation</span></h1>
+<section id="greska-segmentacija" class="level2">
+<h2><span class="sr">Segmentacija: Dice i IoU</span><span class="en">Segmentation: Dice and IoU</span></h2>
+<div class="sr">
+<video class="ams-media" src="evaluacija/anim/dice-iou-sr.mp4" poster="evaluacija/anim/dice-iou-sr.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<div class="en">
+<video class="ams-media" src="evaluacija/anim/dice-iou-en.mp4" poster="evaluacija/anim/dice-iou-en.jpg" controls muted playsinline preload="metadata" data-autoplay></video>
+</div>
+<p><span class="math display">\[
+\text{IoU} = \frac{\lvert \refy \cap \pred \rvert}{\lvert \refy \cup \pred \rvert}
+\qquad
+\text{Dice} = \frac{2 \lvert \refy \cap \pred \rvert}{\lvert \refy \rvert + \lvert \pred \rvert} = \frac{2\,\text{IoU}}{1 + \text{IoU}}
+\]</span></p>
+<p><span class="sr">Dice je uvek veći ili jednak IoU za isto preklapanje, pa se brojevi iz radova koji koriste različite metrike ne mogu direktno porediti.</span><span class="en">Dice is always greater than or equal to IoU for the same overlap, so numbers from papers that use different metrics cannot be compared directly.</span></p>
+</section>
+<section id="prazne-maske" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Prazne maske: pravilo se bira unapred</span><span class="en">Empty masks: choose the rule in advance</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/prazne-maske-sr.png" class="img-fluid" style="width:88.0%" /></span><span class="en"><img src="evaluacija/slike/prazne-maske-en.png" class="img-fluid" style="width:88.0%" /></span></p>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Referenca</th>
+<th>Predikcija</th>
+<th>Dice</th>
+<th>Dogovor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>prazna</td>
+<td>prazna</td>
+<td>0/0</td>
+<td>1, ili se izostavlja i broji posebno</td>
+</tr>
+<tr class="even">
+<td>prazna</td>
+<td>nije prazna</td>
+<td>0</td>
+<td>lažna uzbuna</td>
+</tr>
+<tr class="odd">
+<td>nije prazna</td>
+<td>prazna</td>
+<td>0</td>
+<td>promašaj</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Reference</th>
+<th>Prediction</th>
+<th>Dice</th>
+<th>Convention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>empty</td>
+<td>empty</td>
+<td>0/0</td>
+<td>1, or left out and counted separately</td>
+</tr>
+<tr class="even">
+<td>empty</td>
+<td>not empty</td>
+<td>0</td>
+<td>false alarm</td>
+</tr>
+<tr class="odd">
+<td>not empty</td>
+<td>empty</td>
+<td>0</td>
+<td>miss</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Isti model i iste slike daju 0,88 ili 0,60, samo zbog pravila za prazne isečke. Nijedno pravilo nije „tačno“, ali mora da bude izabrano <strong>pre testa</strong>, napisano u izveštaju i isto za sve metode koje poredite.</span><span class="en">The same model and the same images give 0.88 or 0.60, purely because of the rule for empty patches. Neither rule is “right”, but it must be chosen <strong>before testing</strong>, stated in the report, and be the same for all methods you compare.</span></p>
+<p><span class="sr">Najčistiji izveštaj razdvaja dva pitanja: Dice na slučajevima koji sadrže strukturu, i posebno broj lažnih uzbuna na slučajevima koji je ne sadrže. Proverite i šta radi vaša biblioteka: neke vraćaju 1, neke 0, a neke NaN koji se tiho preskoči u proseku.</span><span class="en">The cleanest report separates two questions: Dice on cases that contain the structure, and separately the number of false alarms on cases that do not. Also check what your library does: some return 1, some 0, and some NaN that is silently skipped in the mean.</span></p>
+</section>
+<section id="jedinica-dice" class="level2 smaller">
+<h2 class="smaller"><span class="sr">Na čemu se računa Dice?</span><span class="en">What is Dice computed on?</span></h2>
+<p><span class="sr">Dva pacijenta, isti model:</span><span class="en">Two patients, the same model:</span></p>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\lvert\refy\rvert\)</span></th>
+<th><span class="math inline">\(\lvert\pred\rvert\)</span></th>
+<th>presek</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pacijent 1, velika lezija</td>
+<td>10 000</td>
+<td>10 000</td>
+<td>9 500</td>
+<td>0,95</td>
+</tr>
+<tr class="even">
+<td>Pacijent 2, mala lezija</td>
+<td>100</td>
+<td>60</td>
+<td>20</td>
+<td>0,25</td>
+</tr>
+<tr class="odd">
+<td><strong>Prosek po pacijentu</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>0,60</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Svi pikseli zajedno</strong></td>
+<td>10 100</td>
+<td>10 060</td>
+<td>9 520</td>
+<td><strong>0,94</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\lvert\refy\rvert\)</span></th>
+<th><span class="math inline">\(\lvert\pred\rvert\)</span></th>
+<th>overlap</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patient 1, large lesion</td>
+<td>10,000</td>
+<td>10,000</td>
+<td>9,500</td>
+<td>0.95</td>
+</tr>
+<tr class="even">
+<td>Patient 2, small lesion</td>
+<td>100</td>
+<td>60</td>
+<td>20</td>
+<td>0.25</td>
+</tr>
+<tr class="odd">
+<td><strong>Mean per patient</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>0.60</strong></td>
+</tr>
+<tr class="even">
+<td><strong>All pixels together</strong></td>
+<td>10,100</td>
+<td>10,060</td>
+<td>9,520</td>
+<td><strong>0.94</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><span class="sr">Kada se pikseli saberu, velika lezija potpuno sakrije malu.</span><span class="en">When pixels are pooled, the large lesion completely hides the small one.</span></li>
+<li><span class="sr">Računajte po <strong>pacijentu ili volumenu</strong>, ne po isečku ili <em>batch</em>-u, pa usrednjite.</span><span class="en">Compute per <strong>patient or volume</strong>, not per patch or batch, and then average.</span></li>
+<li><span class="sr">Uz prosek prikažite i raspodelu: Dice po veličini lezije, najgori slučajevi.</span><span class="en">Next to the mean also show the distribution: Dice by lesion size, the worst cases.</span></li>
+</ul>
+</section>
+<section id="hd95" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Rastojanje ivica: HD i HD95</span><span class="en">Boundary distance: HD and HD95</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/hd95-sr.png" class="img-fluid" style="width:80.0%" /></span><span class="en"><img src="evaluacija/slike/hd95-en.png" class="img-fluid" style="width:80.0%" /></span></p>
+<p><span class="sr">Dice je skoro isti, a greške su različite. <strong>HD</strong> je najveće rastojanje između dve ivice, u mm. <strong>HD95</strong> uzima 95. percentil, pa ga ne pokvari nekoliko piksela.</span><span class="en">Dice is almost the same, but the errors differ. <strong>HD</strong> is the largest distance between the two boundaries, in mm. <strong>HD95</strong> takes the 95th percentile, so a few pixels do not ruin it.</span></p>
+<p><span class="sr"><span class="pitanje">Malo ostrvo daleko od organa: koju vrednost biste prijavili, i zašto?</span></span><span class="en"><span class="pitanje">A small island far from the organ: which value would you report, and why?</span></span></p>
+<p><span class="sr">Za svaku tačku jedne ivice nađe se najbliža tačka druge ivice, i obrnuto. Obična Hausdorffova udaljenost je najveća od svih tih vrednosti:</span><span class="en">For every point on one boundary the nearest point on the other boundary is found, and vice versa. The ordinary Hausdorff distance is the largest of all these values:</span></p>
+<p><span class="sr"><span class="math display">\[
+\text{HD} = \max\Bigl\{ \max_{a \in \partial \refy} \min_{b \in \partial \pred} \lVert a - b \rVert,\ \max_{b \in \partial \pred} \min_{a \in \partial \refy} \lVert a - b \rVert \Bigr\}
+\]</span></span><span class="en"><span class="math display">\[
+\text{HD} = \max\Bigl\{ \max_{a \in \partial \refy} \min_{b \in \partial \pred} \lVert a - b \rVert,\ \max_{b \in \partial \pred} \min_{a \in \partial \refy} \lVert a - b \rVert \Bigr\}
+\]</span></span></p>
+<p><span class="sr">HD95 umesto unutrašnjeg maksimuma uzima 95. percentil. Na slici je veći od dva usmerena percentila; neki alati percentil računaju na svim rastojanjima zajedno, pa se brojevi malo razlikuju. Zato navedite alat.</span><span class="en">HD95 takes the 95th percentile instead of the inner maximum. The figure uses the larger of the two directed percentiles; some tools compute the percentile over all distances together, so the numbers differ slightly. That is why you should name the tool.</span></p>
+<ul>
+<li><span class="sr">Računa se u <strong>milimetrima</strong>, sa stvarnim razmakom piksela i debljinom preseka.</span><span class="en">It is computed in <strong>millimetres</strong>, with the true pixel spacing and slice thickness.</span></li>
+<li><span class="sr">Ako je jedna maska prazna, HD95 nije definisan. Takve slučajeve prebrojte i prijavite posebno.</span><span class="en">If one mask is empty, HD95 is undefined. Count such cases and report them separately.</span></li>
+<li><span class="sr">HD95 ignoriše malo ostrvo u srednjem primeru. Ako je baš takva greška klinički važna, prijavite i HD ili broj lažnih ostrva.</span><span class="en">HD95 ignores the small island in the middle example. If exactly this error is clinically important, also report HD or the number of false islands.</span></li>
+</ul>
+</section>
+</section>
+<section id="detekcija" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">6 · Detekcija</span><span class="en">5 · Detection</span></h1>
+<section id="uparivanje" class="level2 smaller">
+<h2 class="smaller"><span class="sr">Kada je detekcija pogodak?</span><span class="en">When is a detection a hit?</span></h2>
+<div class="columns">
+<div class="column" style="width:58%;">
+<p><span class="sr"><img src="evaluacija/slike/uparivanje-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/uparivanje-en.png" class="img-fluid" /></span></p>
+</div><div class="column" style="width:42%;">
+<p><span class="sr">Pravilo se piše <strong>pre testa</strong>:</span><span class="en">The rule is written <strong>before testing</strong>:</span></p>
+<ol type="1">
+<li><span class="sr"><strong>Tolerancija:</strong> rastojanje u mm, ili IoU okvira (npr. 0,5).</span><span class="en"><strong>Tolerance:</strong> a distance in mm, or box IoU (e.g. 0.5).</span></li>
+<li><span class="sr"><strong>Jedan prema jedan:</strong> jedna lezija sme da ima jedan pogodak.</span><span class="en"><strong>One to one:</strong> one lesion may have one hit.</span></li>
+<li><span class="sr">Uparuje se <strong>od najsigurnije</strong> detekcije.</span><span class="en">Matching starts <strong>from the most confident</strong> detection.</span></li>
+</ol>
+<p><span class="sr">Na slici: 2 <span class="math inline">\(\TP\)</span>, 3 <span class="math inline">\(\FP\)</span>, 1 <span class="math inline">\(\FN\)</span>. Druga detekcija iste lezije je duplikat i računa se kao <span class="math inline">\(\FP\)</span>.</span><span class="en">In the figure: 2 <span class="math inline">\(\TP\)</span>, 3 <span class="math inline">\(\FP\)</span>, 1 <span class="math inline">\(\FN\)</span>. The second detection of the same lesion is a duplicate and counts as <span class="math inline">\(\FP\)</span>.</span></p>
+<p><span class="sr"><span class="pitanje">Šta bi se promenilo sa dvostruko većom tolerancijom?</span></span><span class="en"><span class="pitanje">What would change with twice the tolerance?</span></span></p>
+</div>
+</div>
+</section>
+<section id="froc" class="level2 smaller">
+<h2 class="smaller"><span class="sr">FROC kriva</span><span class="en">The FROC curve</span></h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<p><span class="sr"><img src="evaluacija/slike/froc-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/froc-en.png" class="img-fluid" /></span></p>
+</div><div class="column" style="width:44%;">
+<ul>
+<li><span class="sr">Svaki prag daje jednu tačku: <strong>osetljivost po leziji</strong> i <strong>broj <span class="math inline">\(\FP\)</span> po slici</strong>.</span><span class="en">Each threshold gives one point: <strong>lesion-level sensitivity</strong> and <strong>the number of <span class="math inline">\(\FP\)</span> per image</strong>.</span></li>
+<li><span class="sr">Osa x nije ograničena na 1: model može da napravi i 5 lažnih nalaza po slici.</span><span class="en">The x axis is not limited to 1: a model can make 5 false findings per image.</span></li>
+<li><span class="sr">Prijavljuje se osetljivost pri dogovorenom broju <span class="math inline">\(\FP\)</span>: ovde <strong>0,83 pri 0,5</strong> i <strong>0,91 pri 1 <span class="math inline">\(\FP\)</span> po slici</strong>.</span><span class="en">Sensitivity is reported at an agreed number of <span class="math inline">\(\FP\)</span>: here <strong>0.83 at 0.5</strong> and <strong>0.91 at 1 <span class="math inline">\(\FP\)</span> per image</strong>.</span></li>
+</ul>
+<p><span class="sr"><span class="math display">\[
+\frac{\FP}{\text{slika}} = \frac{\text{neuparene detekcije}}{\text{broj svih test slika}}
+\]</span></span><span class="en"><span class="math display">\[
+\frac{\FP}{\text{image}} = \frac{\text{unmatched detections}}{\text{number of all test images}}
+\]</span></span></p>
+<p><span class="sr">U imenilac ulaze i slike bez nalaza.</span><span class="en">Images without findings also count in the denominator.</span></p>
+</div>
+</div>
+<p><span class="sr">Kriva ne stiže do 1: na ovom primeru 7% lezija model ne nalazi ni pri najnižem pragu. Uz krivu prijavite i <strong>jednu radnu tačku</strong>: prag izabran na validaciji, pa osetljivost i <span class="math inline">\(\FP\)</span> po slici koji su sa njim ostvareni na testu. Tačku na test krivoj ne birajte naknadno, jer je to podešavanje na testu.</span><span class="en">The curve does not reach 1: in this example the model misses 7% of lesions even at the lowest threshold. Next to the curve also report <strong>one operating point</strong>: a threshold chosen on validation, and the sensitivity and <span class="math inline">\(\FP\)</span> per image achieved with it on the test set. Do not pick a point on the test curve afterwards, because that is tuning on the test set.</span></p>
+<p><span class="sr">U literaturi se sreće i <strong>mAP</strong> (na primer mAP@50: prosečna preciznost sa IoU pragom 0,5). On sažima PR krivu za detekcije, a FROC direktno odgovara na pitanje koliko će lažnih nalaza radiolog videti po slici. Podaci na slici su simulirani.</span><span class="en">The literature also uses <strong>mAP</strong> (for example mAP@50: average precision with an IoU threshold of 0.5). It summarises the PR curve for detections, whereas FROC directly answers how many false findings a radiologist will see per image. The data in the figure are simulated.</span></p>
+</section>
+</section>
+<section id="restauracija" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">7 · Restauracija i merenje</span><span class="en">6 · Restoration and measurement</span></h1>
+<section id="psnr" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">PSNR i SSIM</span><span class="en">PSNR and SSIM</span></h2>
+<p><span class="math display">\[
+\text{PSNR} = 10 \log_{10} \frac{L^2}{\text{MSE}} \;[\text{dB}]
+\qquad
+\text{SSIM} = \frac{(2\mu_{\cPlava{y}}\mu_{\cLjub{\tilde y}} + C_1)(2\sigma_{\cPlava{y}\cLjub{\tilde y}} + C_2)}{(\mu_{\cPlava{y}}^2 + \mu_{\cLjub{\tilde y}}^2 + C_1)(\sigma_{\cPlava{y}}^2 + \sigma_{\cLjub{\tilde y}}^2 + C_2)}
+\]</span></p>
+<ul>
+<li><span class="sr"><strong>PSNR</strong> meri grešku po pikselu. Veći je bolji.</span><span class="en"><strong>PSNR</strong> measures the per-pixel error. Higher is better.</span></li>
+<li><span class="sr"><strong>SSIM</strong> u malom prozoru poredi osvetljenost, kontrast i strukturu, pa usrednjava. Najviše 1.</span><span class="en"><strong>SSIM</strong> compares brightness, contrast and structure in a small window, then averages. At most 1.</span></li>
+<li><span class="sr"><span class="math inline">\(L\)</span> je <strong>opseg intenziteta</strong> i morate da ga napišete. Ista greška na CT-u:</span><span class="en"><span class="math inline">\(L\)</span> is the <strong>intensity range</strong> and you must state it. The same error on CT:</span></li>
+</ul>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(L\)</span></th>
+<th>Primer</th>
+<th>PSNR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>80 HU</td>
+<td>moždani prozor</td>
+<td>30 dB</td>
+</tr>
+<tr class="even">
+<td>4096 HU</td>
+<td>ceo 12-bitni opseg</td>
+<td><strong>64 dB</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(L\)</span></th>
+<th>Example</th>
+<th>PSNR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>80 HU</td>
+<td>brain window</td>
+<td>30 dB</td>
+</tr>
+<tr class="even">
+<td>4096 HU</td>
+<td>full 12-bit range</td>
+<td><strong>64 dB</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Razlika je <span class="math inline">\(20 \log_{10}(4096/80) \approx 34\)</span> dB, a slika je ista. Zato se PSNR iz dva rada ne poredi ako ne znate opseg. U kodu ga uvek zadajte sami (<code>data_range=...</code>), jer ga biblioteka inače pogađa iz tipa podataka ili iz svake slike posebno.</span><span class="en">The difference is <span class="math inline">\(20 \log_{10}(4096/80) \approx 34\)</span> dB, while the image is the same. So PSNR from two papers cannot be compared unless you know the range. In code always set it yourself (<code>data_range=...</code>), because otherwise the library guesses it from the data type or from each image separately.</span></p>
+<p><span class="sr">Ako poređenje ima smisla samo u delu slike (npr. plućno polje u temi 08), metriku računajte samo u toj maski.</span><span class="en">If the comparison only makes sense in part of the image (e.g. the lung field in topic 08), compute the metric only inside that mask.</span></p>
+</section>
+<section id="psnr-lezija" class="level2 zbijeno">
+<h2 class="zbijeno"><span class="sr">Isti PSNR, a lezije nema</span><span class="en">Same PSNR, but the lesion is gone</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/psnr-ssim-sr.png" class="img-fluid" style="width:58.0%" /></span><span class="en"><img src="evaluacija/slike/psnr-ssim-en.png" class="img-fluid" style="width:58.0%" /></span></p>
+<p><span class="sr">Isti PSNR, a SSIM je čak <strong>bolji</strong> kada je lezija izbrisana. Zato uz metriku uvek ide <strong>slika razlike</strong> i merenje na onome što je važno: kontrast lezije, profil preko ivice.</span><span class="en">The PSNR is the same, and SSIM is even <strong>better</strong> when the lesion is erased. So the metric always comes with a <strong>difference image</strong> and a measurement on what matters: lesion contrast, a profile across an edge.</span></p>
+<p><span class="sr">CT presek je stvaran, a lezija je dodata računski. Obe metrike su prosek preko cele slike, a lezija zauzima mali deo, pa njen nestanak jedva utiče na prosek. Šum je mali, ali je svuda. Na slici razlike se odmah vidi šta je metoda uklonila: ako se u njoj prepoznaje anatomija ili lezija, metoda je uklonila i signal, a ne samo šum.</span><span class="en">The CT slice is real and the lesion was added computationally. Both metrics are averages over the whole image, and the lesion covers a small part of it, so its disappearance barely affects the mean. The noise is small, but it is everywhere. The difference image shows immediately what the method removed: if you can recognise anatomy or a lesion in it, the method removed signal as well, not only noise.</span></p>
+</section>
+<section id="merenje" class="level2 smaller">
+<h2 class="smaller"><span class="sr">Merenje: MAE i potpisana greška</span><span class="en">Measurement: MAE and signed error</span></h2>
+<p><span class="math display">\[
+\text{MAE} = \frac{1}{N} \sum_{i=1}^{N} \lvert \cLjub{\tilde y_i} - \cPlava{y_i} \rvert
+\qquad
+\text{RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} (\cLjub{\tilde y_i} - \cPlava{y_i})^2}
+\qquad
+\cCrv{\bar{d}} = \frac{1}{N} \sum_{i=1}^{N} (\cLjub{\tilde y_i} - \cPlava{y_i})
+\]</span></p>
+<div class="sr">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Greške [ml]</th>
+<th>MAE</th>
+<th>RMSE</th>
+<th>Pristrasnost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−2, +2, −2, +2</td>
+<td>2</td>
+<td>2</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>−2, −2, −2, −2</td>
+<td>2</td>
+<td>2</td>
+<td><strong>−2</strong></td>
+</tr>
+<tr class="odd">
+<td>0, 0, 0, +8</td>
+<td>2</td>
+<td><strong>4</strong></td>
+<td>+2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Errors [ml]</th>
+<th>MAE</th>
+<th>RMSE</th>
+<th>Bias</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−2, +2, −2, +2</td>
+<td>2</td>
+<td>2</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>−2, −2, −2, −2</td>
+<td>2</td>
+<td>2</td>
+<td><strong>−2</strong></td>
+</tr>
+<tr class="odd">
+<td>0, 0, 0, +8</td>
+<td>2</td>
+<td><strong>4</strong></td>
+<td>+2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><span class="sr"><strong>MAE i RMSE</strong> kažu kolika je greška, u jedinici merene veličine. RMSE jače kažnjava velike promašaje.</span><span class="en"><strong>MAE and RMSE</strong> say how large the error is, in the unit of the measured quantity. RMSE penalises large misses more.</span></li>
+<li><span class="sr"><strong>Pristrasnost</strong> <span class="math inline">\(\cCrv{\bar{d}}\)</span> (potpisana greška) kaže da li model sistematski precenjuje ili potcenjuje.</span><span class="en"><strong>Bias</strong> <span class="math inline">\(\cCrv{\bar{d}}\)</span> (signed error) says whether the model systematically over- or underestimates.</span></li>
+<li><span class="sr">Kada je važan najgori slučaj, dodajte <strong>95. percentil</strong> i udeo velikih promašaja.</span><span class="en">When the worst case matters, add the <strong>95th percentile</strong> and the share of large misses.</span></li>
+</ul>
+</section>
+<section id="bland-altman" class="level2">
+<h2><span class="sr">Bland–Altman grafikon</span><span class="en">The Bland–Altman plot</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/bland-altman-sr.png" class="img-fluid" style="width:80.0%" /></span><span class="en"><img src="evaluacija/slike/bland-altman-en.png" class="img-fluid" style="width:80.0%" /></span></p>
+<p><span class="sr">Korelacija je 0,99, a model u proseku daje <strong>2,7 ml manje</strong>. Granice slaganja: od −7,8 do +2,4 ml.</span><span class="en">The correlation is 0.99, yet on average the model gives <strong>2.7 ml less</strong>. Limits of agreement: from −7.8 to +2.4 ml.</span></p>
+<p><span class="sr"><span class="pitanje">Da li je to dovoljno dobro? To ne odlučuje statistika, nego klinička primena.</span></span><span class="en"><span class="pitanje">Is that good enough? Statistics does not decide that; the clinical use does.</span></span></p>
+<p><span class="sr">Za svaki slučaj <span class="math inline">\(d = \text{model} - \text{referenca}\)</span> crta se naspram srednje vrednosti dva merenja. Linija je srednja razlika <span class="math inline">\(\bar d\)</span> (pristrasnost), a <strong>granice slaganja</strong> su <span class="math inline">\(\bar d \pm 1{,}96\, s_d\)</span>: očekuje se da između njih bude oko 95% razlika, ako su razlike približno normalno raspodeljene.</span><span class="en">For each case <span class="math inline">\(d = \text{model} - \text{reference}\)</span> is plotted against the mean of the two measurements. The line is the mean difference <span class="math inline">\(\bar d\)</span> (bias), and the <strong>limits of agreement</strong> are <span class="math inline">\(\bar d \pm 1.96\, s_d\)</span>: about 95% of the differences are expected between them, if the differences are approximately normally distributed.</span></p>
+<ul>
+<li><span class="sr">Korelacija meri da li se dve veličine menjaju <strong>zajedno</strong>, a ne da li su <strong>jednake</strong>. Model koji uvek vraća duplu vrednost ima korelaciju 1.</span><span class="en">Correlation measures whether two quantities vary <strong>together</strong>, not whether they are <strong>equal</strong>. A model that always returns twice the value has a correlation of 1.</span></li>
+<li><span class="sr">Na grafikonu se vidi i da greška raste sa veličinom lezije. Tada su jedne granice za ceo opseg gruba procena; prikažite i relativnu grešku.</span><span class="en">The plot also shows that the error grows with lesion size. A single pair of limits for the whole range is then a rough estimate; also show the relative error.</span></li>
+<li><span class="sr">Dozvoljenu razliku odredite <strong>pre</strong> nego što vidite grafikon. Podaci na slici su simulirani (40 lezija).</span><span class="en">Set the acceptable difference <strong>before</strong> you see the plot. The data in the figure are simulated (40 lesions).</span></li>
+</ul>
+</section>
+</section>
+<section id="zakljucak" class="level1" data-background-color="#4a4a4a">
+<h1 data-background-color="#4a4a4a"><span class="sr">8 · Od metrike do zaključka</span><span class="en">7 · From metric to conclusion</span></h1>
+<section id="izbor-metrike" class="level2 smaller">
+<h2 class="smaller"><span class="sr">Koja metrika za koji zadatak</span><span class="en">Which metric for which task</span></h2>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Zadatak</th>
+<th>Glavna metrika</th>
+<th>Obavezno uz nju</th>
+<th>Šta bi sama sakrila</th>
+<th>Teme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Klasifikacija</td>
+<td>macro-F1</td>
+<td>odziv i n po klasi</td>
+<td>promašenu retku klasu</td>
+<td>06, 07</td>
+</tr>
+<tr class="even">
+<td>Segmentacija</td>
+<td>Dice po pacijentu ili slici</td>
+<td>HD95, pravilo za prazne maske</td>
+<td>male lezije, grešku ivice</td>
+<td>02, 09</td>
+</tr>
+<tr class="odd">
+<td>Detekcija</td>
+<td>osetljivost pri zadatom <span class="math inline">\(\FP\)</span> po slici</td>
+<td>FROC, pravilo uparivanja</td>
+<td>broj lažnih uzbuna</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td>Restauracija</td>
+<td>PSNR i SSIM u zadatom opsegu</td>
+<td>slika razlike, profil ivice</td>
+<td>izbrisan detalj</td>
+<td>03, 08</td>
+</tr>
+<tr class="odd">
+<td>Registracija</td>
+<td>greška orijentira u mm, EPE</td>
+<td>provera preklapanja polja</td>
+<td>nemoguću deformaciju</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td>Merenje, geometrija</td>
+<td>MAE</td>
+<td>pristrasnost, 95. percentil</td>
+<td>sistematsku grešku</td>
+<td>01, 10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Main metric</th>
+<th>Must accompany it</th>
+<th>What it would hide alone</th>
+<th>Topics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Classification</td>
+<td>macro-F1</td>
+<td>per-class recall and n</td>
+<td>a missed rare class</td>
+<td>06, 07</td>
+</tr>
+<tr class="even">
+<td>Segmentation</td>
+<td>Dice per patient or image</td>
+<td>HD95, rule for empty masks</td>
+<td>small lesions, boundary error</td>
+<td>02, 09</td>
+</tr>
+<tr class="odd">
+<td>Detection</td>
+<td>sensitivity at a given <span class="math inline">\(\FP\)</span> per image</td>
+<td>FROC, matching rule</td>
+<td>the number of false alarms</td>
+<td>05</td>
+</tr>
+<tr class="even">
+<td>Restoration</td>
+<td>PSNR and SSIM over a stated range</td>
+<td>difference image, edge profile</td>
+<td>an erased detail</td>
+<td>03, 08</td>
+</tr>
+<tr class="odd">
+<td>Registration</td>
+<td>landmark error in mm, EPE</td>
+<td>check for field folding</td>
+<td>an impossible deformation</td>
+<td>04</td>
+</tr>
+<tr class="even">
+<td>Measurement, geometry</td>
+<td>MAE</td>
+<td>bias, 95th percentile</td>
+<td>a systematic error</td>
+<td>01, 10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Klinička posledica greške bira metriku, a ne ono što biblioteka prvo ispiše.</span><span class="en">The clinical consequence of an error chooses the metric, not whatever the library prints first.</span></p>
+</section>
+<section id="prijavljivanje" class="level2">
+<h2><span class="sr">Kako se prijavljuje rezultat</span><span class="en">How to report a result</span></h2>
+<p><span class="sr"><span class="c-crvena">Loše:</span> „Model ima Dice 0,88.“</span><span class="en"><span class="c-crvena">Bad:</span> “The model has a Dice of 0.88.”</span></p>
+<p><span class="sr"><span class="c-zelena">Dobro:</span> „Dice po pacijentu, samo na slučajevima sa tumorom: srednja vrednost 0,60 (n = 24 pacijenta, raspon 0,21–0,83). Na 31 pacijentu bez tumora: 4 lažne uzbune. Prag 0,45 izabran na validaciji. Test otvoren jednom.“</span><span class="en"><span class="c-zelena">Good:</span> “Dice per patient, only on cases with a tumour: mean 0.60 (n = 24 patients, range 0.21–0.83). On 31 patients without a tumour: 4 false alarms. Threshold 0.45 chosen on validation. Test set opened once.”</span></p>
+<ol type="1">
+<li><span class="sr"><strong>Jedinica</strong> na kojoj se metrika računa, i <strong>n</strong> nezavisnih jedinica</span><span class="en"><strong>The unit</strong> the metric is computed on, and <strong>n</strong> independent units</span></li>
+<li><span class="sr"><strong>Pravila</strong>: prazne maske, uparivanje, opseg intenziteta</span><span class="en"><strong>The rules</strong>: empty masks, matching, intensity range</span></li>
+<li><span class="sr"><strong>Prag</strong> i na kom skupu je izabran</span><span class="en"><strong>The threshold</strong>, and the set it was chosen on</span></li>
+<li><span class="sr"><strong>Raspodela</strong>, a ne samo prosek: raspon, podgrupe, najgori slučaj</span><span class="en"><strong>The distribution</strong>, not only the mean: range, subgroups, worst case</span></li>
+<li><span class="sr"><strong>Interval poverenja</strong>: kako se računa, sledeće predavanje (M4)</span><span class="en"><strong>A confidence interval</strong>: how to compute it, next lecture (M4)</span></li>
+</ol>
+</section>
+<section id="zadatak" class="level2">
+<h2><span class="sr">Zadatak: da li biste ovo potpisali?</span><span class="en">Task: would you sign this?</span></h2>
+<p><span class="sr">Agent je napisao: <em>„Detektor mikrokalcifikacija ima osetljivost 0,94 uz 0,3 lažno pozitivna nalaza po slici. Model je spreman za skrining.“</em></span><span class="en">The agent wrote: <em>“The microcalcification detector has a sensitivity of 0.94 at 0.3 false positives per image. The model is ready for screening.”</em></span></p>
+<p><span class="sr">U kodu vidite: lažni nalazi su brojani samo na slikama sa kalcifikacijama, tolerancija je 5 cm, a prag je izabran tako da kriva na testu izgleda najbolje.</span><span class="en">In the code you see: false findings were counted only on images with calcifications, the tolerance is 5 cm, and the threshold was chosen so that the curve on the test set looks best.</span></p>
+<ol type="1">
+<li><span class="sr">Šta svaka od te tri odluke radi broju koji je prijavljen?</span><span class="en">What does each of these three decisions do to the reported number?</span></li>
+<li><span class="sr">Koja dva broja tražite pre nego što odgovorite?</span><span class="en">Which two numbers do you ask for before answering?</span></li>
+<li><span class="sr">Kako bi glasila rečenica koju biste potpisali?</span><span class="en">What would the sentence you would sign look like?</span></li>
+</ol>
+</section>
+<section id="sazetak" class="level2">
+<h2><span class="sr">Pet stvari za pamćenje</span><span class="en">Five things to remember</span></h2>
+<ol type="1">
+<li><span class="sr">Deli se po <strong>nezavisnoj jedinici</strong>, a test se otvara jednom.</span><span class="en">Split by the <strong>independent unit</strong>, and open the test set once.</span></li>
+<li><span class="sr">Svaka metrika ima <strong>jedinicu</strong> na kojoj se računa. Promeni se jedinica, promeni se broj.</span><span class="en">Every metric has a <strong>unit</strong> it is computed on. Change the unit and the number changes.</span></li>
+<li><span class="sr"><strong>Prosek sakriva</strong> retke klase, male lezije i prazne slike.</span><span class="en"><strong>The mean hides</strong> rare classes, small lesions and empty images.</span></li>
+<li><span class="sr"><strong>Pravila</strong> (prazne maske, uparivanje, opseg, prag) pišu se pre testa.</span><span class="en"><strong>The rules</strong> (empty masks, matching, range, threshold) are written before testing.</span></li>
+<li><span class="sr">Uz broj ide i <strong>slika</strong>: najgori slučaj, slika razlike, Bland–Altman.</span><span class="en">A number comes with a <strong>picture</strong>: the worst case, a difference image, Bland–Altman.</span></li>
+</ol>
+<p><span class="sr"><span class="pitanje">Koja metrika je glavna u vašoj temi, i šta bi ona sama sakrila?</span></span><span class="en"><span class="pitanje">Which metric is the main one in your topic, and what would it hide on its own?</span></span></p>
+</section>
+<section id="literatura" class="level2 smaller">
+<h2 class="smaller"><span class="sr">Literatura</span><span class="en">Reading</span></h2>
+<ol type="1">
+<li><span class="sr">Maier-Hein i sar., <a href="https://doi.org/10.1038/s41592-023-02151-z"><em>Metrics Reloaded</em></a>, Nature Methods 2024 (izbor metrike prema zadatku).</span><span class="en">Maier-Hein et al., <a href="https://doi.org/10.1038/s41592-023-02151-z"><em>Metrics Reloaded</em></a>, Nature Methods 2024 (choosing a metric for the task).</span></li>
+<li><span class="sr">Reinke i sar., <a href="https://doi.org/10.1038/s41592-023-02150-0"><em>Understanding metric-related pitfalls in image analysis validation</em></a>, Nature Methods 2024 (zamke, sa slikama).</span><span class="en">Reinke et al., <a href="https://doi.org/10.1038/s41592-023-02150-0"><em>Understanding metric-related pitfalls in image analysis validation</em></a>, Nature Methods 2024 (pitfalls, with figures).</span></li>
+<li><span class="sr">Varoquaux i Cheplygina, <a href="https://doi.org/10.1038/s41746-022-00592-y"><em>Machine learning for medical imaging: methodological failures</em></a>, npj Digital Medicine 2022.</span><span class="en">Varoquaux and Cheplygina, <a href="https://doi.org/10.1038/s41746-022-00592-y"><em>Machine learning for medical imaging: methodological failures</em></a>, npj Digital Medicine 2022.</span></li>
+<li><span class="sr">Menze i sar., <a href="https://doi.org/10.1109/TMI.2014.2377694"><em>The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</em></a>, IEEE TMI 2015 (neslaganje čitača).</span><span class="en">Menze et al., <a href="https://doi.org/10.1109/TMI.2014.2377694"><em>The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)</em></a>, IEEE TMI 2015 (reader disagreement).</span></li>
+<li><span class="sr">Bland i Altman, <em>Statistical methods for assessing agreement between two methods of clinical measurement</em>, Lancet 1986.</span><span class="en">Bland and Altman, <em>Statistical methods for assessing agreement between two methods of clinical measurement</em>, Lancet 1986.</span></li>
+<li><span class="sr">Wang i sar., <a href="https://doi.org/10.1109/TIP.2003.819861"><em>Image quality assessment: from error visibility to structural similarity</em></a>, IEEE TIP 2004 (SSIM).</span><span class="en">Wang et al., <a href="https://doi.org/10.1109/TIP.2003.819861"><em>Image quality assessment: from error visibility to structural similarity</em></a>, IEEE TIP 2004 (SSIM).</span></li>
+<li><span class="sr">Google ML Crash Course: <a href="https://developers.google.com/machine-learning/crash-course/classification">klasifikacija</a>; 3Blue1Brown: <a href="https://www.youtube.com/watch?v=lG4VkPoG3ko">medicinski paradoks</a>.</span><span class="en">Google ML Crash Course: <a href="https://developers.google.com/machine-learning/crash-course/classification">classification</a>; 3Blue1Brown: <a href="https://www.youtube.com/watch?v=lG4VkPoG3ko">the medical test paradox</a>.</span></li>
+</ol>
+</section>
+</section>
+<section id="vise" class="level1">
+<h1><span class="sr">Za one koji žele više</span><span class="en">For those who want more</span></h1>
+<p><span class="sr">Ovaj deo postoji samo na strani, ne i na slajdovima. Nije potreban za test ni za projekat.</span><span class="en">This part exists only on the page, not on the slides. It is not needed for the test or the project.</span></p>
+<section id="box" class="level2 smaller">
+<h2 class="smaller">„All models are wrong, but some are useful.“ — G. Box</h2>
+<p><span class="sr">Mašinsko učenje daje računarima sposobnost da <strong>uče bez eksplicitnog programiranja</strong>: iz podataka se gradi model koji vrši predikcije.</span><span class="en">Machine learning gives computers the ability to <strong>learn without being explicitly programmed</strong>: a model that makes predictions is built from data.</span></p>
+<p><span class="sr"><img src="evaluacija/slike/vrste-ucenja-sr.png" class="img-fluid" style="width:80.0%" /></span><span class="en"><img src="evaluacija/slike/vrste-ucenja-en.png" class="img-fluid" style="width:80.0%" /></span></p>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Nadgledano</th>
+<th>Nenadgledano</th>
+<th>Polunadgledano</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Podaci</strong></td>
+<td>označeni</td>
+<td>neoznačeni</td>
+<td>označeni i neoznačeni</td>
+</tr>
+<tr class="even">
+<td><strong>Svrha</strong></td>
+<td>regresija, klasifikacija</td>
+<td>smanjenje dimenzionalnosti, grupisanje</td>
+<td>označavanje neoznačenih na osnovu malog broja označenih</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Supervised</th>
+<th>Unsupervised</th>
+<th>Semi-supervised</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data</strong></td>
+<td>labelled</td>
+<td>unlabelled</td>
+<td>labelled and unlabelled</td>
+</tr>
+<tr class="even">
+<td><strong>Purpose</strong></td>
+<td>regression, classification</td>
+<td>dimensionality reduction, clustering</td>
+<td>labelling unlabelled data from a small labelled set</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="regresija" class="level2">
+<h2><span class="sr">Regresija</span><span class="en">Regression</span></h2>
+<div class="columns">
+<div class="column" style="width:62%;">
+<p><span class="sr">Utvrđivanje veze (<em>fit</em>) između dve ili više promenljivih.</span><span class="en">Fitting a relationship between two or more variables.</span></p>
+<p><span class="sr"><img src="evaluacija/slike/vrste-regresije-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/vrste-regresije-en.png" class="img-fluid" /></span></p>
+</div><div class="column" style="width:38%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/regresija-bonadonna.png" class="img-fluid" style="width:70.0%" /></p>
+<figcaption><span class="sr">Odnos doze i efekta adjuvantne hemioterapije.</span><span class="en">Dose–response relationship of adjuvant chemotherapy.</span> <a href="https://www.nejm.org/doi/full/10.1056/NEJM198101013040103">Bonadonna <span class="sr">i sar.</span><span class="en">et al.</span> 1981, NEJM</a></figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="tipovi-modela" class="level2">
+<h2><span class="sr">Diskriminativni i generativni modeli</span><span class="en">Discriminative and generative models</span></h2>
+<div class="sr">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/diskriminativni-generativni-sr.png" class="img-fluid" style="width:80.0%" /></p>
+<figcaption>Diskriminativni model uči granicu između klasa, <span class="math inline">\(p(\refy \mid \slika)\)</span>. Generativni uči kako izgledaju podaci svake klase, <span class="math inline">\(p(\slika \mid \refy)\)</span>, pa može i da pravi nove.</figcaption>
+</figure>
+</div>
+</div>
+<div class="en">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/slike/diskriminativni-generativni-en.png" class="img-fluid" style="width:80.0%" /></p>
+<figcaption>A discriminative model learns the boundary between classes, <span class="math inline">\(p(\refy \mid \slika)\)</span>. A generative model learns what the data of each class look like, <span class="math inline">\(p(\slika \mid \refy)\)</span>, so it can also create new samples.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="generativni-primer" class="level2">
+<h2><span class="sr">Primer generativnog modela</span><span class="en">An example of a generative model</span></h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/ldm-modaliteti.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr">Sintetičke slike modela latentne difuzije: mamogram, RTG pluća, retinalni OCT, T1 presek mozga i 3D snimak mozga</span><span class="en">Synthetic images from latent diffusion models: mammogram, chest X-ray, retinal OCT, T1 brain slice and 3D brain volume</span></figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="evaluacija/ldm-cxr.jpg" class="img-fluid" /></p>
+<figcaption><span class="sr">Nasumično izabrani sintetički RTG snimci (LDM treniran na MIMIC-CXR, 200 DDIM koraka)</span><span class="en">Randomly selected synthetic chest X-rays (LDM trained on MIMIC-CXR, 200 DDIM steps)</span></figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="sr">Izvor: <a href="https://arxiv.org/abs/2307.15208">Pinaya i sar. 2023. Generative AI for Medical Imaging: extending the MONAI Framework</a></span><span class="en">Source: <a href="https://arxiv.org/abs/2307.15208">Pinaya et al. 2023. Generative AI for Medical Imaging: extending the MONAI Framework</a></span></p>
+</section>
+<section id="fid" class="level2">
+<h2><span class="sr">Generativni modeli: FID</span><span class="en">Generative models: FID</span></h2>
+<p><span class="math display">\[
+\text{FID} = \lVert \mu_r - \mu_g \rVert_2^2 + \operatorname{Tr}\!\left(\Sigma_r + \Sigma_g - 2\,(\Sigma_r \Sigma_g)^{1/2}\right)
+\]</span></p>
+<p><span class="sr">FID poredi srednje vrednosti <span class="math inline">\(\mu\)</span> i kovarijanse <span class="math inline">\(\Sigma\)</span> obeležja stvarnih (<span class="math inline">\(r\)</span>) i generisanih (<span class="math inline">\(g\)</span>) slika. Manji FID znači sličnije raspodele. Obeležja potiču iz mreže trenirane na prirodnim slikama, pa za medicinske slike FID treba tumačiti oprezno.</span><span class="en">FID compares the means <span class="math inline">\(\mu\)</span> and covariances <span class="math inline">\(\Sigma\)</span> of features of real (<span class="math inline">\(r\)</span>) and generated (<span class="math inline">\(g\)</span>) images. A lower FID means more similar distributions. The features come from a network trained on natural images, so FID should be interpreted with caution for medical images.</span></p>
+</section>
+<section id="mere-slicnosti" class="level2">
+<h2><span class="sr">Mere sličnosti</span><span class="en">Similarity measures</span></h2>
+<p><span class="sr"><strong>Pretpostavka:</strong> elementi iste klase dele slične karakteristike (obeležja). Jedna od često korišćenih mera sličnosti je <strong>rastojanje</strong> između obeležja.</span><span class="en"><strong>Assumption:</strong> elements of the same class share similar characteristics (features). One commonly used similarity measure is the <strong>distance</strong> between features.</span></p>
+<p><span class="sr"><img src="evaluacija/slike/rastojanja-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/rastojanja-en.png" class="img-fluid" /></span></p>
+</section>
+<section id="formule-rastojanja" class="level2">
+<h2><span class="sr">Formule rastojanja</span><span class="en">Distance formulas</span></h2>
+<div class="sr">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rastojanje</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Euklidsko</td>
+<td><span class="math inline">\(d = \sqrt{\sum_i (a_i - b_i)^2}\)</span></td>
+</tr>
+<tr class="even">
+<td>Menhetn</td>
+<td><span class="math inline">\(d = \sum_i \lvert a_i - b_i \rvert\)</span></td>
+</tr>
+<tr class="odd">
+<td>Čebiševljevo</td>
+<td><span class="math inline">\(d = \max_i \lvert a_i - b_i \rvert\)</span></td>
+</tr>
+<tr class="even">
+<td>Minkovskog</td>
+<td><span class="math inline">\(d = \left(\sum_i \lvert a_i - b_i \rvert^p\right)^{1/p}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Kosinusno</td>
+<td><span class="math inline">\(d = 1 - \cos\theta = 1 - \dfrac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="en">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Distance</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Euclidean</td>
+<td><span class="math inline">\(d = \sqrt{\sum_i (a_i - b_i)^2}\)</span></td>
+</tr>
+<tr class="even">
+<td>Manhattan</td>
+<td><span class="math inline">\(d = \sum_i \lvert a_i - b_i \rvert\)</span></td>
+</tr>
+<tr class="odd">
+<td>Chebyshev</td>
+<td><span class="math inline">\(d = \max_i \lvert a_i - b_i \rvert\)</span></td>
+</tr>
+<tr class="even">
+<td>Minkowski</td>
+<td><span class="math inline">\(d = \left(\sum_i \lvert a_i - b_i \rvert^p\right)^{1/p}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Cosine</td>
+<td><span class="math inline">\(d = 1 - \cos\theta = 1 - \dfrac{a \cdot b}{\lVert a \rVert \, \lVert b \rVert}\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="sr">Minkovskog daje Menhetn za <span class="math inline">\(p=1\)</span>, euklidsko za <span class="math inline">\(p=2\)</span> i Čebiševljevo za <span class="math inline">\(p \to \infty\)</span>. Na slici su jedinični „krugovi“ za ta tri slučaja.</span><span class="en">Minkowski gives Manhattan for <span class="math inline">\(p=1\)</span>, Euclidean for <span class="math inline">\(p=2\)</span> and Chebyshev for <span class="math inline">\(p \to \infty\)</span>. The figure shows the unit “circles” for these three cases.</span></p>
+</section>
+<section id="dobar-klasifikator" class="level2">
+<h2><span class="sr">Šta je „dobar klasifikator“?</span><span class="en">What is a “good classifier”?</span></h2>
+<p><span class="sr"><img src="evaluacija/slike/dobar-klasifikator-sr.png" class="img-fluid" /></span><span class="en"><img src="evaluacija/slike/dobar-klasifikator-en.png" class="img-fluid" /></span></p>
+<ol type="1">
+<li><span class="sr">Podeliti bazu na trening i test skup</span><span class="en">Split the dataset into training and test sets</span></li>
+<li><span class="sr">Odrediti metriku za merenje performansi</span><span class="en">Choose a metric to measure performance</span></li>
+</ol>
+<p><span class="sr"><span class="pitanje">Da li je bitnije savršeno naučiti trening podatke, ili da model dobro predviđa nove primere?</span></span><span class="en"><span class="pitanje">Is it more important to learn the training data perfectly, or to predict new examples well?</span></span></p>
+</section>
+<section id="stevan" class="level2">
+<h2><span class="sr">Bibliotekar ili poljoprivrednik?</span><span class="en">Librarian or farmer?</span></h2>
+<div class="sr">
+<blockquote>
+<p>Stevan je vrlo stidljiv i povučen, neizostavno pomaže svima, ali s druge strane nema interes za druge ljude i živi u svom svetu. Blage i uredne naravi. Ima potrebu da sve bude na svom mestu i veliku strast prema detaljima.</p>
+</blockquote>
+</div>
+<div class="en">
+<blockquote>
+<p>Steve is very shy and withdrawn, invariably helpful, but with little interest in people or in the world of reality. A meek and tidy soul, he has a need for order and structure, and a passion for detail.</p>
+</blockquote>
+</div>
+<p><span class="sr"><span class="pitanje">Da li je verovatnije da je Stevan bibliotekar ili poljoprivrednik?</span></span><span class="en"><span class="pitanje">Is Steve more likely to be a librarian or a farmer?</span></span></p>
+</section>
+<section id="stevan-racunica" class="level2">
+<h2><span class="sr">Pretpostavke i računica</span><span class="en">Assumptions and calculation</span></h2>
+<ul>
+<li><span class="sr">Opisu odgovara <strong>40%</strong> bibliotekara i <strong>10%</strong> poljoprivrednika.</span><span class="en"><strong>40%</strong> of librarians and <strong>10%</strong> of farmers fit the description.</span></li>
+<li><span class="sr">Kaneman i Tverski: <strong>90%</strong> ispitanika je reklo da je Stevan bibliotekar.</span><span class="en">Kahneman and Tversky: <strong>90%</strong> of participants said Steve is a librarian.</span></li>
+<li><span class="sr">Većina nije uzela u obzir da je poljoprivrednika (u to vreme u SAD) <strong>20 puta više</strong>: <span class="math inline">\(p = 20\,b\)</span>.</span><span class="en">Most did not take into account that there were (at the time, in the US) <strong>20 times more</strong> farmers: <span class="math inline">\(f = 20\,l\)</span>.</span></li>
+</ul>
+<p><span class="sr"><span class="math display">\[
+P(\text{bibliotekar} \mid E) = \frac{0{,}4\,b}{0{,}4\,b + 0{,}1 \cdot 20\,b} \approx 0{,}17
+\qquad
+P(\text{poljoprivrednik} \mid E) \approx 0{,}83
+\]</span></span><span class="en"><span class="math display">\[
+P(\text{librarian} \mid E) = \frac{0.4\,l}{0.4\,l + 0.1 \cdot 20\,l} \approx 0.17
+\qquad
+P(\text{farmer} \mid E) \approx 0.83
+\]</span></span></p>
+<p><span class="sr">Isti obrazac kao kod skrininga: polazna verovatnoća (prevalenca) menja zaključak.</span><span class="en">Same pattern as in screening: the prior probability (prevalence) changes the conclusion.</span></p>
+</section>
+<section id="naivni-bajes" class="level2">
+<h2><span class="sr">Naivni Bajes</span><span class="en">Naive Bayes</span></h2>
+<p><span class="math display">\[
+P(H \mid E) = \frac{P(E \mid H)\, P(H)}{P(E)}
+\]</span></p>
+<p><span class="sr"><strong>„Naivna“ pretpostavka:</strong> obeležja <span class="math inline">\(E_1, E_2, E_3, \ldots\)</span> su nezavisna za dati ciljni atribut <span class="math inline">\(H\)</span>:</span><span class="en"><strong>The “naive” assumption:</strong> the features <span class="math inline">\(E_1, E_2, E_3, \ldots\)</span> are independent given the target attribute <span class="math inline">\(H\)</span>:</span></p>
+<p><span class="math display">\[
+P(E \mid H) = \prod_i P(E_i \mid H)
+\]</span></p>
+<p><span class="sr">Mnogo olakšava računanje i ubrzava treniranje. Video: <a href="https://www.youtube.com/watch?v=HZGCoVF3YvM">3Blue1Brown, Bajesova teorema</a>.</span><span class="en">It makes computation much easier and speeds up training. Video: <a href="https://www.youtube.com/watch?v=HZGCoVF3YvM">3Blue1Brown, Bayes’ theorem</a>.</span></p>
+</section>
+<section id="izbor" class="level2">
+<h2><span class="sr">Kako izabrati klasifikator?</span><span class="en">How to choose a classifier?</span></h2>
+<p><span class="sr">Svaki metod ima prednosti i mane. Najbolji izbor zavisi od problema, od veličine i prirode skupa podataka i od željene interpretabilnosti modela.</span><span class="en">Every method has strengths and weaknesses. The best choice depends on the problem, on the size and nature of the dataset, and on how interpretable the model needs to be.</span></p>
+<p><span class="sr">Dobra praksa: probati nekoliko metoda, uporediti ih <strong>na istoj podeli</strong> i izabrati najbolji za zadati problem.</span><span class="en">Good practice: try several methods, compare them <strong>on the same split</strong>, and choose the best one for the problem at hand.</span></p>
+<div id="quarto-navigation-envelope" class="hidden">
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1zaWRlYmFyLXRpdGxl">Analiza medicinske slike</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXItdGl0bGU=">Analiza medicinske slike</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W1BsYW4gbmFzdGF2ZV17LnNyfVtTeWxsYWJ1c117LmVufQ=="><span class="sr">Plan nastave</span><span class="en">Syllabus</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L3N5bGxhYnVzLmh0bWw=">/syllabus.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W01vZHVsaV17LnNyfVtNb2R1bGVzXXsuZW59"><span class="sr">Moduli</span><span class="en">Modules</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W01hcGEgcHJlZG1ldGFdey5zcn1bQ291cnNlIG1hcF17LmVufQ=="><span class="sr">Mapa predmeta</span><span class="en">Course map</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9pbmRleC5odG1s">/moduli/index.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6LS0t">—</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W00xIMK3IE9zbm92ZSBtZWRpY2luc2tvZyBzbmltYW5qYV17LnNyfVtNMSDCtyBGdW5kYW1lbnRhbHMgb2YgbWVkaWNhbCBpbWFnaW5nXXsuZW59"><span class="sr">M1 · Osnove medicinskog snimanja</span><span class="en">M1 · Fundamentals of medical imaging</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9tMS1vc25vdmUtc25pbWFuamEuaHRtbA==">/moduli/m1-osnove-snimanja.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W00yIMK3IFphZGFjaSBpIG1ldG9kZSBhbmFsaXplXXsuc3J9W00yIMK3IEFuYWx5c2lzIHRhc2tzIGFuZCBtZXRob2RzXXsuZW59"><span class="sr">M2 · Zadaci i metode analize</span><span class="en">M2 · Analysis tasks and methods</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9tMi16YWRhY2ktaS1tZXRvZGUuaHRtbA==">/moduli/m2-zadaci-i-metode.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W00zIMK3IFBvZGFjaSBpIGV2YWx1YWNpamFdey5zcn1bTTMgwrcgRGF0YSBhbmQgZXZhbHVhdGlvbl17LmVufQ=="><span class="sr">M3 · Podaci i evaluacija</span><span class="en">M3 · Data and evaluation</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9tMy1wb2RhY2ktaS1ldmFsdWFjaWphLmh0bWw=">/moduli/m3-podaci-i-evaluacija.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W000IMK3IFBvdXpkYW5hIGFuYWxpemFdey5zcn1bTTQgwrcgVHJ1c3R3b3J0aHkgYW5hbHlzaXNdey5lbn0="><span class="sr">M4 · Pouzdana analiza</span><span class="en">M4 · Trustworthy analysis</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9tNC1wb3V6ZGFuYS1hbmFsaXphLmh0bWw=">/moduli/m4-pouzdana-analiza.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W001IMK3IFByZXRyZW5pcmFuaSBpIGdlbmVyYXRpdm5pIG1vZGVsaV17LnNyfVtNNSDCtyBQcmV0cmFpbmVkIGFuZCBnZW5lcmF0aXZlIG1vZGVsc117LmVufQ=="><span class="sr">M5 · Pretrenirani i generativni modeli</span><span class="en">M5 · Pretrained and generative models</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9tNS1wcmV0cmVuaXJhbmktaS1nZW5lcmF0aXZuaS5odG1s">/moduli/m5-pretrenirani-i-generativni.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W1Byb3ZlcmEgem5hbmphXXsuc3J9W1ByYWN0aWNlIHF1aXpdey5lbn0="><span class="sr">Provera znanja</span><span class="en">Practice quiz</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L21vZHVsaS9rdml6Lmh0bWw=">/moduli/kviz.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W1Byb2pla3RpXXsuc3J9W1Byb2plY3RzXXsuZW59"><span class="sr">Projekti</span><span class="en">Projects</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W1ByZWdsZWQgdGVtYV17LnNyfVtUb3BpYyBvdmVydmlld117LmVufQ=="><span class="sr">Pregled tema</span><span class="en">Topic overview</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L3Byb2pla3RpL2luZGV4Lmh0bWw=">/projekti/index.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W0xpc3RhIHphIHByYcSHZW5qZV17LnNyfVtUcmFja2luZyBsaXN0XXsuZW59"><span class="sr">Lista za praćenje</span><span class="en">Tracking list</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L3Byb2pla3RpL2xpc3RhLmh0bWw=">/projekti/lista.html</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6W1ByYXZpbGEgaSBvY2Vuaml2YW5qZV17LnNyfVtSdWxlcyBhbmQgZ3JhZGluZ117LmVufQ=="><span class="sr">Pravila i ocenjivanje</span><span class="en">Rules and grading</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLWludC1uYXZiYXI6L3Byb2pla3RpL3ByYXZpbGEuaHRtbA==">/projekti/pravila.html</span></p>
+<div class="hidden quarto-markdown-envelope-contents" data-render-id="Zm9vdGVyLWxlZnQ=">
+<p><span class="sr">Analiza medicinske slike</span><span class="en">Medical Image Analysis</span> · FTN · 2026–27</p>
+</div>
+</div>
+<div id="quarto-meta-markdown" class="hidden">
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW1ldGF0aXRsZQ==">Podaci i evaluacija · Data and evaluation</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLXR3aXR0ZXJjYXJkdGl0bGU=">Podaci i evaluacija · Data and evaluation</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nY2FyZHRpdGxl">Podaci i evaluacija · Data and evaluation</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW1ldGFzaXRlbmFtZQ==">Analiza medicinske slike</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nc2l0ZW5hbWU=">Analiza medicinske slike</span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLXR3aXR0ZXJjYXJkZGVzYw=="><span class="sr">Analiza medicinske slike · M3</span><span class="en">Medical Image Analysis · M3</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW9nY2FyZGRkZXNj"><span class="sr">Analiza medicinske slike · M3</span><span class="en">Medical Image Analysis · M3</span></span></p>
+<p><span class="hidden quarto-markdown-envelope-contents" data-render-id="cXVhcnRvLW1ldGFzaXRlZGVzYw==">Master studije, FTN Novi Sad, 2026–27</span></p>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+  // Prekidači teme i jezika na podstranama. Izbor se čuva u localStorage
+  // pod istim ključevima kao na početnoj, pa važi na celom sajtu.
+  function setLang(lang) {
+    document.documentElement.setAttribute('data-lang', lang);
+    document.documentElement.lang = lang === 'en' ? 'en' : 'sr-Latn';
+    localStorage.setItem('language', lang);
+    var b = document.querySelector('.language-toggle .lang-text');
+    if (b) b.textContent = lang === 'sr' ? 'EN' : 'SR';
+    var brand = document.querySelector('.navbar-title');
+    if (brand) brand.textContent = lang === 'sr' ? 'Analiza medicinske slike' : 'Medical Image Analysis';
+    var t = document.getElementById('toc-title');
+    if (t) t.textContent = lang === 'sr' ? 'Na ovoj strani' : 'On this page';
+  }
+  function toggleLanguage() {
+    setLang(document.documentElement.getAttribute('data-lang') === 'sr' ? 'en' : 'sr');
+  }
+  function toggleTheme() {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    uskladiTemu();
+  }
+  // Quarto tema mora da prati data-theme. Kad se sajt otvori iz fascikle (file://),
+  // Quarto ne čita sačuvan izbor, pa bi bez ovoga strana bila svetla, a boje za tamnu temu.
+  function uskladiTemu() {
+    var tamna = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (window.quartoToggleColorScheme && document.body.classList.contains('quarto-dark') !== tamna) {
+      window.quartoToggleColorScheme();
+    }
+  }
+  setLang(localStorage.getItem('language') || 'sr');
+  uskladiTemu();
+  document.addEventListener('DOMContentLoaded', uskladiTemu);
+  window.addEventListener('load', uskladiTemu);
+</script>
+<script id = "quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Prekidač za tamnu temu");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Prekidač za tamnu temu");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopirano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopirano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/nebojsa-bozanic\.github\.io\/analiza-medicinske-slike\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Kod sa pomeranjem","output":"Izlaz sa pomeranjem"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      <div class='footer-contents'>[Analiza medicinske slike]{.sr}[Medical Image Analysis]{.en} · FTN · 2026–27</div>  
+    </div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+</body>
+
+</html>
